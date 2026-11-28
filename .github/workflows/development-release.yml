@@ -11,6 +11,10 @@ on:
         description: Publish a new Development build (dev only)
         type: boolean
         default: false
+      clean_import:
+        description: Run all checks and build without restoring or saving the Godot import cache
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -75,13 +79,58 @@ jobs:
           mkdir -p /tmp/godot-bin
           unzip -q /tmp/godot-package/godot.zip -d /tmp/godot-bin
           chmod +x /tmp/godot-bin/Godot_v4.5.1-stable_linux.x86_64
+      - name: Fingerprint verified Godot import inputs
+        id: import-key
+        if: inputs.clean_import != true
+        continue-on-error: true
+        shell: bash
+        run: python3 tools/ci_import_cache.py prepare --engine /tmp/godot-bin/Godot_v4.5.1-stable_linux.x86_64
+      - name: Restore exact Godot derived import cache
+        id: import-cache
+        if: steps.import-key.outputs.key != ''
+        continue-on-error: true
+        uses: actions/cache/restore@v5
+        with:
+          path: |
+            .godot/imported
+            .godot/ci_import_sidecars
+          key: ${{ steps.import-key.outputs.key }}
+      - name: Restore generated import sidecars
+        id: import-restore
+        if: steps.import-key.outputs.key != ''
+        shell: bash
+        run: python3 tools/ci_import_cache.py restore --hit=${{ steps.import-cache.outcome == 'success' && steps.import-cache.outputs.cache-hit == 'true' }}
       - name: Import project
         shell: bash
         run: |
           set -euo pipefail
           mkdir -p qa-logs
-          timeout --kill-after=10s 5m /tmp/godot-bin/Godot_v4.5.1-stable_linux.x86_64 --headless --path . --editor --import 2>&1 | tee qa-logs/import.log
-          if grep -Eq 'SCRIPT ERROR:|Parse Error:|Failed to load|^ERROR:' qa-logs/import.log; then exit 1; fi
+          run_import() {
+            timeout --kill-after=10s 5m /tmp/godot-bin/Godot_v4.5.1-stable_linux.x86_64 --headless --path . --editor --import 2>&1 | tee qa-logs/import.log || return 1
+            if grep -Eq 'SCRIPT ERROR:|Parse Error:|Failed to load|^ERROR:' qa-logs/import.log; then return 1; fi
+          }
+          if ! run_import; then
+            if [ "${{ steps.import-restore.outputs.reused }}" != "true" ]; then exit 1; fi
+            echo "Cached import failed; retrying once with clean derived data."
+            mv qa-logs/import.log qa-logs/import-cached-failed.log
+            python3 tools/ci_import_cache.py clear --failed-import
+            run_import
+          fi
+      - name: Prepare derived import cache for saving
+        id: import-pack
+        if: success() && steps.import-key.outputs.key != '' && steps.import-cache.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/dev'
+        continue-on-error: true
+        shell: bash
+        run: python3 tools/ci_import_cache.py pack
+      - name: Save verified Godot derived import cache
+        if: success() && steps.import-pack.outcome == 'success'
+        continue-on-error: true
+        uses: actions/cache/save@v5
+        with:
+          path: |
+            .godot/imported
+            .godot/ci_import_sidecars
+          key: ${{ steps.import-key.outputs.key }}
       - name: Run all Linux suites (no fail-fast)
         run: python3 tools/run_qa_group.py /tmp/godot-bin/Godot_v4.5.1-stable_linux.x86_64 baseline flood other_side gameplay intro-audio entrance-blockout --logs qa-logs
       - uses: actions/upload-artifact@v6
@@ -155,12 +204,58 @@ jobs:
           $version = & $editor --version
           if ($LASTEXITCODE -ne 0 -or "$version" -notmatch '^4\.5\.1\.stable\.official') { throw "Unexpected Godot version: $version" }
           "GODOT_EDITOR=$editor" >> $env:GITHUB_ENV
+      - name: Fingerprint verified Godot import inputs
+        id: import-key
+        if: inputs.clean_import != true
+        continue-on-error: true
+        shell: pwsh
+        run: python tools/ci_import_cache.py prepare --engine "$env:GODOT_EDITOR"
+      - name: Restore exact Godot derived import cache
+        id: import-cache
+        if: steps.import-key.outputs.key != ''
+        continue-on-error: true
+        uses: actions/cache/restore@v5
+        with:
+          path: |
+            .godot/imported
+            .godot/ci_import_sidecars
+          key: ${{ steps.import-key.outputs.key }}
+      - name: Restore generated import sidecars
+        id: import-restore
+        if: steps.import-key.outputs.key != ''
+        shell: pwsh
+        run: python tools/ci_import_cache.py restore --hit=${{ steps.import-cache.outcome == 'success' && steps.import-cache.outputs.cache-hit == 'true' }}
       - name: Import Windows project
-        timeout-minutes: 5
+        timeout-minutes: 12
         shell: pwsh
         run: |
-          & "$env:GODOT_EDITOR" --headless --path . --editor --import 2>&1 | Tee-Object -FilePath import.log
-          if ($LASTEXITCODE -ne 0 -or (Get-Content import.log -Raw) -match '(?m)(SCRIPT ERROR:|Parse Error:|Failed to load|^ERROR:)') { throw 'Godot import failed' }
+          function Invoke-ProjectImport {
+            & "$env:GODOT_EDITOR" --headless --path . --editor --import 2>&1 | Tee-Object -FilePath import.log | Out-Host
+            return ($LASTEXITCODE -eq 0 -and (Get-Content import.log -Raw) -notmatch '(?m)(SCRIPT ERROR:|Parse Error:|Failed to load|^ERROR:)')
+          }
+          if (-not (Invoke-ProjectImport)) {
+            if ('${{ steps.import-restore.outputs.reused }}' -ne 'true') { throw 'Godot import failed' }
+            Write-Warning 'Cached import failed; retrying once with clean derived data.'
+            Move-Item import.log import-cached-failed.log -Force
+            python tools/ci_import_cache.py clear --failed-import
+            if ($LASTEXITCODE -ne 0) { throw 'Could not clear derived import cache' }
+            if (-not (Invoke-ProjectImport)) { throw 'Clean Godot import failed' }
+          }
+      - name: Prepare derived import cache for saving
+        id: import-pack
+        if: success() && steps.import-key.outputs.key != '' && steps.import-cache.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/dev'
+        continue-on-error: true
+        shell: pwsh
+        run: python tools/ci_import_cache.py pack
+      - name: Save verified Godot derived import cache
+        if: success() && steps.import-pack.outcome == 'success'
+        continue-on-error: true
+        uses: actions/cache/save@v5
+        with:
+          path: |
+            .godot/imported
+            .godot/ci_import_sidecars
+          key: ${{ steps.import-key.outputs.key }}
       - name: Run all Windows suites (no fail-fast)
         shell: pwsh
         run: |
@@ -172,6 +267,7 @@ jobs:
           name: qa-logs-windows
           path: |
             import.log
+            import-cached-failed.log
             qa-logs/
           retention-days: 7
 
@@ -310,8 +406,29 @@ jobs:
             } finally { $zip.Dispose() }
           }
 
+      - name: Fingerprint verified Godot import inputs
+        id: import-key
+        if: inputs.clean_import != true
+        continue-on-error: true
+        shell: pwsh
+        run: python tools/ci_import_cache.py prepare --engine "$env:GODOT_EDITOR"
+      - name: Restore exact Godot derived import cache
+        id: import-cache
+        if: steps.import-key.outputs.key != ''
+        continue-on-error: true
+        uses: actions/cache/restore@v5
+        with:
+          path: |
+            .godot/imported
+            .godot/ci_import_sidecars
+          key: ${{ steps.import-key.outputs.key }}
+      - name: Restore generated import sidecars
+        id: import-restore
+        if: steps.import-key.outputs.key != ''
+        shell: pwsh
+        run: python tools/ci_import_cache.py restore --hit=${{ steps.import-cache.outcome == 'success' && steps.import-cache.outputs.cache-hit == 'true' }}
       - name: Import Windows project
-        timeout-minutes: 5
+        timeout-minutes: 12
         id: windows-import
         shell: pwsh
         run: |
@@ -321,12 +438,37 @@ jobs:
           foreach ($flag in @('anti_aliasing/quality/use_taa=true', 'textures/default_filters/anisotropic_filtering_level=3')) {
             if (-not $renderCfg.Contains($flag)) { throw "Required rendering flag missing: $flag" }
           }
-          & "$env:GODOT_EDITOR" --headless --path . --editor --import 2>&1 | Tee-Object -FilePath import.log
-          if ($LASTEXITCODE -ne 0 -or (Get-Content import.log -Raw) -match '(?m)(SCRIPT ERROR:|Parse Error:|Failed to load|^ERROR:)') { throw 'Godot import failed' }
+          function Invoke-ProjectImport {
+            & "$env:GODOT_EDITOR" --headless --path . --editor --import 2>&1 | Tee-Object -FilePath import.log | Out-Host
+            return ($LASTEXITCODE -eq 0 -and (Get-Content import.log -Raw) -notmatch '(?m)(SCRIPT ERROR:|Parse Error:|Failed to load|^ERROR:)')
+          }
+          if (-not (Invoke-ProjectImport)) {
+            if ('${{ steps.import-restore.outputs.reused }}' -ne 'true') { throw 'Godot import failed' }
+            Write-Warning 'Cached import failed; retrying once with clean derived data.'
+            Move-Item import.log import-cached-failed.log -Force
+            python tools/ci_import_cache.py clear --failed-import
+            if ($LASTEXITCODE -ne 0) { throw 'Could not clear derived import cache' }
+            if (-not (Invoke-ProjectImport)) { throw 'Clean Godot import failed' }
+          }
           $decorSource = Get-Content gameplay/tutorial_decor.tscn -Raw
           if ($decorSource.Contains('script = ExtResource("user_selected")')) {
             throw 'Tutorial decor needs explicit editor bake; CI does not rewrite authored scenes'
           }
+      - name: Prepare derived import cache for saving
+        id: import-pack
+        if: success() && steps.import-key.outputs.key != '' && steps.import-cache.outputs.cache-hit != 'true' && github.event_name == 'push' && github.ref == 'refs/heads/dev'
+        continue-on-error: true
+        shell: pwsh
+        run: python tools/ci_import_cache.py pack
+      - name: Save verified Godot derived import cache
+        if: success() && steps.import-pack.outcome == 'success'
+        continue-on-error: true
+        uses: actions/cache/save@v5
+        with:
+          path: |
+            .godot/imported
+            .godot/ci_import_sidecars
+          key: ${{ steps.import-key.outputs.key }}
 
       - name: Export Windows game
         timeout-minutes: 10
