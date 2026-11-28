@@ -3,6 +3,10 @@
     {
       "script": "tests/grand_entrance_hall_qa.gd",
       "marker": "Casino Anomaly Grand Entrance Hall blockout QA PASS"
+    },
+    {
+      "script": "tests/hotel_wing_qa.gd",
+      "marker": "Casino Anomaly Hotel Wing blockout QA PASS"
     }
   ],
   "baseline": [
