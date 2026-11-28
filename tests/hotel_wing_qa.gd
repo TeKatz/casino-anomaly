@@ -112,6 +112,28 @@ func _run() -> void:
                 return
         for z: float in [0.5, 2.0, 4.0, 6.0, 8.0, 9.6, 12.0, 14.4, 16.0, 18.0, 20.0, 22.0, 23.4]:
             points.append(Vector3(0, y, z))
+    # Each authored room door has its own numbered joinery. The details
+    # are visual only: the existing physical architecture remains authoritative.
+    var numbers := {}
+    for floor_name: String in ["GroundFloor", "UpperFloor"]:
+        var floor := hotel.get_node(floor_name) as Node3D
+        if not floor.has_node("ArchitecturalDetails/CeilingJoinery") or not floor.has_node("ArchitecturalDetails/AlcoveJoinery"):
+            _fail("Missing authored architectural detail groups")
+            return
+        for side: String in ["West", "East"]:
+            for i in range(1, 7):
+                var joinery := floor.get_node(side + "Door" + str(i) + "/Joinery")
+                var plaque := joinery.get_node_or_null("RoomNumber") as Label3D
+                if plaque == null or numbers.has(plaque.text) or not joinery.has_node("HandleLever"):
+                    _fail("Missing or duplicate room number / door hardware")
+                    return
+                numbers[plaque.text] = true
+                if not joinery.find_children("*", "CollisionObject3D", true, false).is_empty():
+                    _fail("Decorative door joinery changed the collision contract")
+                    return
+    if numbers.size() != 24 or not hotel.has_node("Stairwell/ArchitecturalDetails/WestWallHandrail"):
+        _fail("Missing hotel architectural finishing")
+        return
     if room_door_count != 24:
         _fail("Expected 24 hotel room doors")
         return
