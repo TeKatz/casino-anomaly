@@ -9,7 +9,7 @@ const Controls = preload("res://gameplay/input_bindings.gd")
 const FitCenter = preload("res://ui/fit_centered_panel.gd")
 const Loc = preload("res://gameplay/localization.gd")
 const ButtonSkin = preload("res://ui/luminous_button.gd")
-const SCENES := ["res://gameplay/tutorial.tscn", "res://gameplay/casino/main.tscn"]
+const SCENES := ["res://gameplay/tutorial.tscn", "res://gameplay/casino/main.tscn", "res://gameplay/hotel_wing/main.tscn"]
 const BACKGROUND_SHADER = preload("res://ui/abstract_menu.gdshader")
 
 var overlay: Control

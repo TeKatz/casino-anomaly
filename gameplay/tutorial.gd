@@ -1,5 +1,6 @@
 extends Node3D
-## Single live tutorial: the existing dialogue and casino handoff.
+## Main lobby: existing dialogue and casino handoff, plus the unlocked hotel wing.
+const HOTEL_SCENE := "res://gameplay/hotel_wing/main.tscn"
 const Controls = preload("res://gameplay/input_bindings.gd")
 const Loc = preload("res://gameplay/localization.gd")
 const Conversation = preload("res://gameplay/croupier_dialogue.gd")
@@ -10,6 +11,7 @@ const ObjectiveHUD = preload("res://ui/objective_hud.gd")
 @onready var player: CharacterBody3D = $Player
 @onready var camera: Camera3D = $Player/Camera3D
 @onready var door: Node3D = $SideGalleries/EastGallery/AccessBays/MainCasinoEntrance
+@onready var hotel_door: Node3D = $SideGalleries/EastGallery/AccessBays/ReservedAccess_3
 @onready var croupier: Node3D = $CroupierStation
 @onready var door_leaf: StaticBody3D = door.get_node("ClosedLeaf")
 @onready var door_shape: CollisionShape3D = door_leaf.get_node("CollisionShape3D")
@@ -46,6 +48,10 @@ func _ready() -> void:
     var settings = get_node_or_null("/root/GameSettings")
     if settings != null:
         settings.options_changed.connect(_on_settings_changed)
+    var profiles := get_node_or_null("/root/ProfileManager")
+    if profiles != null:
+        profiles.profile_changed.connect(_refresh_hint)
+        profiles.progress_changed.connect(_refresh_hint)
     _refresh_hint()
 
 func _exit_tree() -> void:
@@ -62,7 +68,19 @@ func _refresh_hint() -> void:
     for gallery in $SideGalleries.get_children():
         for bay in gallery.get_node("AccessBays").get_children():
             var sign := bay.get_node("TemporarySign") as Label3D
-            sign.text = Loc.t("tutorial.main_casino" if bay == door else "tutorial.under_construction", self)
+            var key := "tutorial.under_construction"
+            if bay == door:
+                key = "tutorial.main_casino"
+            elif bay == hotel_door:
+                key = "tutorial.hotel_wing" if _hotel_unlocked() else "tutorial.hotel_locked"
+            sign.text = Loc.t(key, self)
+
+func _hotel_unlocked() -> bool:
+    var profiles := get_node_or_null("/root/ProfileManager")
+    if profiles == null or int(profiles.get("active_slot")) <= 0:
+        return false
+    var stats: Dictionary = profiles.call("get_stats")
+    return int(stats.get("classic_completions", 0)) > 0
 
 func _on_settings_changed(key: String) -> void:
     if key == "language":
@@ -82,7 +100,11 @@ func _process(delta: float) -> void:
         player.call("set_interaction_locked", false)
     var can_interact := not changing and not _loader_active() and not is_dialogue_open() and not get_tree().paused and bool(Controls.pref(self, "hud_visible", true)) and bool(Controls.pref(self, "interaction_hints", true)) and bool(Controls.pref(self, "tutorial_hints", true))
     croupier.call("set_hint_visible", can_interact and _is_looking_at_croupier())
-    door_prompt.call("set_prompt_visible", can_interact and _is_looking_at_door())
+    var looking_casino := can_interact and _is_looking_at_door()
+    var looking_hotel := can_interact and _hotel_unlocked() and _is_looking_at_access(hotel_door)
+    if looking_casino or looking_hotel:
+        door_prompt.call("set_prompt_text", Loc.t("tutorial.hotel_enter" if looking_hotel else "tutorial.enter", self))
+    door_prompt.call("set_prompt_visible", looking_casino or looking_hotel)
     _update_destination_marker(delta)
 
 func _update_destination_marker(delta: float) -> void:
@@ -103,21 +125,26 @@ func _ray_to(target: Vector3) -> Dictionary:
     return get_world_3d().direct_space_state.intersect_ray(query)
 
 func _is_looking_at_door() -> bool:
+    return _is_looking_at_access(door)
+
+func _is_looking_at_access(access: Node3D) -> bool:
     # Use the actual rotated leaf and its collision dimensions.
-    var eye := door.to_local(camera.global_position)
-    var face := door.to_local(door_shape.global_position)
-    var half := (door_shape.shape as BoxShape3D).size * 0.5
+    var leaf := access.get_node("ClosedLeaf") as StaticBody3D
+    var shape := leaf.get_node("CollisionShape3D") as CollisionShape3D
+    var eye := access.to_local(camera.global_position)
+    var face := access.to_local(shape.global_position)
+    var half := (shape.shape as BoxShape3D).size * 0.5
     var surface_z := face.z + half.z
     if eye.z < surface_z + 0.04 or eye.z > 3.8:
         return false
-    var forward := door.to_local(camera.global_position - camera.global_basis.z) - eye
+    var forward := access.to_local(camera.global_position - camera.global_basis.z) - eye
     if forward.z >= -0.10:
         return false
     var hit := eye + forward * ((surface_z-eye.z)/forward.z)
     if absf(hit.x-face.x)>half.x-0.01 or hit.y<face.y-half.y+0.04 or hit.y>face.y+half.y-0.02:
         return false
-    var ray := _ray_to(door.to_global(hit+forward*0.08))
-    return not ray.is_empty() and ray.get("collider") == door_leaf
+    var ray := _ray_to(access.to_global(hit+forward*0.08))
+    return not ray.is_empty() and ray.get("collider") == leaf
 
 func _is_looking_at_croupier() -> bool:
     var center := model_anchor.to_global(Vector3(0,1.53,0))
@@ -178,15 +205,18 @@ func _unhandled_input(event: InputEvent) -> void:
         get_viewport().set_input_as_handled()
         _open_conversation()
         return
-    if not _is_looking_at_door():
+    var enter_casino := _is_looking_at_door()
+    var enter_hotel := not enter_casino and _hotel_unlocked() and _is_looking_at_access(hotel_door)
+    if not enter_casino and not enter_hotel:
         return
     get_viewport().set_input_as_handled()
     var journal := get_node_or_null("/root/CrashJournal")
     if journal != null:
-        journal.call("record", "casino_door_interacted", {"conversation_completed": has_spoken})
+        journal.call("record", "hotel_door_interacted" if enter_hotel else "casino_door_interacted", {"conversation_completed": has_spoken})
     var loader := get_node_or_null("/root/SceneLoader")
-    if loader == null or not loader.travel_to("res://gameplay/casino/main.tscn", true):
-        push_warning("Could not show the casino loading screen.")
+    var target := HOTEL_SCENE if enter_hotel else "res://gameplay/casino/main.tscn"
+    if loader == null or not loader.travel_to(target, enter_casino):
+        push_warning("Could not show the destination loading screen.")
         return
     player.call("interaction_vibration")
     changing = true
