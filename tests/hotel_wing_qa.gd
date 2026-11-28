@@ -67,6 +67,57 @@ func _run() -> void:
         Vector3(0.89,2.4,-1.35), Vector3(0.89,3.2,0.0),
         Vector3(0.89,3.2,0.3), Vector3(0,3.2,6.5)
     ]
+    # Both corridors are six doors per side with a fully walkable central
+    # recess on either side. Check authored dimensions and real collision,
+    # including the shoulder transitions into the original stairwell.
+    var room_door_count := 0
+    for floor_name: String in ["GroundFloor", "UpperFloor"]:
+        var floor := hotel.get_node(floor_name) as Node3D
+        var y := 0.0 if floor_name == "GroundFloor" else 3.2
+        var slab := floor.get_node("Floor/CollisionShape3D") as CollisionShape3D
+        var slab_size := (slab.shape as BoxShape3D).size
+        if slab_size.x < 5.1 or slab_size.z < 24.0:
+            _fail("Corridor dimensions too small")
+            return
+        for side: String in ["West", "East"]:
+            var sign_x := -1.0 if side == "West" else 1.0
+            var alcove := floor.get_node(side + "Alcove") as Node3D
+            var alcove_slab := alcove.get_node("Floor/CollisionShape3D") as CollisionShape3D
+            var alcove_size := (alcove_slab.shape as BoxShape3D).size
+            if alcove_size.x < 2.0 or alcove_size.z < 4.5:
+                _fail("Alcove has insufficient furniture space")
+                return
+            for i in range(1, 7):
+                var room_door := floor.get_node_or_null(side + "Door" + str(i)) as StaticBody3D
+                if room_door == null:
+                    _fail("Missing room door")
+                    return
+                room_door_count += 1
+                if (i <= 3 and room_door.position.z >= 9.6) or (i > 3 and room_door.position.z <= 14.4):
+                    _fail("Door is inside or on wrong side of alcove")
+                    return
+                points.append(Vector3(sign_x * 2.15, y, room_door.position.z))
+            for z: float in [10.2, 12.0, 13.8]:
+                for x: float in [2.35, 2.8, 3.45, 4.35]:
+                    points.append(Vector3(sign_x * x, y, z))
+            var wall_ray := PhysicsRayQueryParameters3D.create(Vector3(sign_x * 4.4, y + 1.3, 12.0), Vector3(sign_x * 5.5, y + 1.3, 12.0), 1, exclude)
+            var wall_hit := space.intersect_ray(wall_ray)
+            if wall_hit.is_empty() or wall_hit.get("collider") != alcove.get_node("BackWall"):
+                _fail("Alcove rear wall missing collision")
+                return
+            var shoulder_ray := PhysicsRayQueryParameters3D.create(Vector3(sign_x * 2.35, y + 1.3, 0.6), Vector3(sign_x * 2.35, y + 1.3, -0.5), 1, exclude)
+            var shoulder_hit := space.intersect_ray(shoulder_ray)
+            if shoulder_hit.is_empty() or shoulder_hit.get("collider") != floor.get_node(side + "StairShoulder"):
+                _fail("Stair shoulder is open")
+                return
+        for z: float in [0.5, 2.0, 4.0, 6.0, 8.0, 9.6, 12.0, 14.4, 16.0, 18.0, 20.0, 22.0, 23.4]:
+            points.append(Vector3(0, y, z))
+    if room_door_count != 24:
+        _fail("Expected 24 hotel room doors")
+        return
+    if not is_equal_approx(player.position.z, 22.85):
+        _fail("Player spawn must be near new lobby door")
+        return
     var capsule := CapsuleShape3D.new()
     capsule.radius = 0.34
     capsule.height = 1.87

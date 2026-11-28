@@ -1,4 +1,4 @@
-[gd_scene load_steps=52 format=3]
+[gd_scene load_steps=62 format=3]
 
 [ext_resource type="Script" path="res://gameplay/hotel_wing/hotel_wing.gd" id="Hotel"]
 [ext_resource type="Script" path="res://gameplay/player.gd" id="Player"]
@@ -69,38 +69,16 @@ ssao_intensity = 1.05
 radius = 0.34
 height = 1.87
 
-[sub_resource type="BoxMesh" id="Mesh0"]
-size = Vector3(3.4, 0.24, 8)
 
-[sub_resource type="BoxShape3D" id="Shape1"]
-size = Vector3(3.4, 0.24, 8)
 
-[sub_resource type="BoxMesh" id="Mesh2"]
-size = Vector3(0.24, 2.6, 8)
 
-[sub_resource type="BoxShape3D" id="Shape3"]
-size = Vector3(0.24, 2.6, 8)
 
-[sub_resource type="BoxMesh" id="Mesh4"]
-size = Vector3(0.05, 0.96, 8)
 
-[sub_resource type="BoxMesh" id="Mesh5"]
-size = Vector3(0.12, 2.12, 1.05)
 
-[sub_resource type="BoxShape3D" id="Shape6"]
-size = Vector3(0.12, 2.12, 1.05)
 
-[sub_resource type="BoxMesh" id="Mesh7"]
-size = Vector3(3.4, 2.6, 0.24)
 
-[sub_resource type="BoxShape3D" id="Shape8"]
-size = Vector3(3.4, 2.6, 0.24)
 
-[sub_resource type="BoxMesh" id="Mesh9"]
-size = Vector3(1.3, 2.26, 0.12)
 
-[sub_resource type="BoxShape3D" id="Shape10"]
-size = Vector3(1.3, 2.26, 0.12)
 
 [sub_resource type="BoxMesh" id="Mesh11"]
 size = Vector3(0.24, 5.85, 4.3)
@@ -183,6 +161,69 @@ size = Vector3(1.62, 1.72, 0.27)
 [sub_resource type="BoxShape3D" id="Shape37"]
 size = Vector3(1.62, 0.16, 3.138471)
 
+[sub_resource type="BoxMesh" id="HotelLayout_Mesh_0"]
+size = Vector3(5.6, 0.24, 24)
+
+[sub_resource type="BoxShape3D" id="HotelLayout_Shape_1"]
+size = Vector3(5.6, 0.24, 24)
+
+[sub_resource type="BoxMesh" id="HotelLayout_Mesh_2"]
+size = Vector3(0.24, 2.6, 9.6)
+
+[sub_resource type="BoxShape3D" id="HotelLayout_Shape_3"]
+size = Vector3(0.24, 2.6, 9.6)
+
+[sub_resource type="BoxMesh" id="HotelLayout_Mesh_4"]
+size = Vector3(0.05, 0.96, 9.6)
+
+[sub_resource type="BoxMesh" id="HotelLayout_Mesh_5"]
+size = Vector3(0.12, 2.12, 1.05)
+
+[sub_resource type="BoxShape3D" id="HotelLayout_Shape_6"]
+size = Vector3(0.12, 2.12, 1.05)
+
+[sub_resource type="BoxMesh" id="HotelLayout_Mesh_7"]
+size = Vector3(2.2, 0.24, 4.8)
+
+[sub_resource type="BoxShape3D" id="HotelLayout_Shape_8"]
+size = Vector3(2.2, 0.24, 4.8)
+
+[sub_resource type="BoxMesh" id="HotelLayout_Mesh_9"]
+size = Vector3(0.24, 2.6, 5.28)
+
+[sub_resource type="BoxShape3D" id="HotelLayout_Shape_10"]
+size = Vector3(0.24, 2.6, 5.28)
+
+[sub_resource type="BoxMesh" id="HotelLayout_Mesh_11"]
+size = Vector3(0.05, 0.96, 4.8)
+
+[sub_resource type="BoxMesh" id="HotelLayout_Mesh_12"]
+size = Vector3(1.96, 2.6, 0.24)
+
+[sub_resource type="BoxShape3D" id="HotelLayout_Shape_13"]
+size = Vector3(1.96, 2.6, 0.24)
+
+[sub_resource type="BoxMesh" id="HotelLayout_Mesh_14"]
+size = Vector3(1.96, 0.96, 0.05)
+
+[sub_resource type="BoxMesh" id="HotelLayout_Mesh_15"]
+size = Vector3(0.86, 2.6, 0.24)
+
+[sub_resource type="BoxShape3D" id="HotelLayout_Shape_16"]
+size = Vector3(0.86, 2.6, 0.24)
+
+[sub_resource type="BoxMesh" id="HotelLayout_Mesh_17"]
+size = Vector3(5.6, 2.6, 0.24)
+
+[sub_resource type="BoxShape3D" id="HotelLayout_Shape_18"]
+size = Vector3(5.6, 2.6, 0.24)
+
+[sub_resource type="BoxMesh" id="HotelLayout_Mesh_19"]
+size = Vector3(1.3, 2.26, 0.12)
+
+[sub_resource type="BoxShape3D" id="HotelLayout_Shape_20"]
+size = Vector3(1.3, 2.26, 0.12)
+
 [node name="HotelWing" type="Node3D"]
 script = ExtResource("Hotel")
 
@@ -193,136 +234,450 @@ environment = SubResource("HotelEnvironment")
 
 
 [node name="Floor" type="StaticBody3D" parent="GroundFloor"]
-position = Vector3(0, -0.12, 4)
+position = Vector3(0, -0.12, 12)
 
 [node name="Mesh" type="MeshInstance3D" parent="GroundFloor/Floor" groups=["hall_carpet_surface"]]
-mesh = SubResource("Mesh0")
+mesh = SubResource("HotelLayout_Mesh_0")
 material_override = SubResource("Carpet")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GroundFloor/Floor"]
-shape = SubResource("Shape1")
+shape = SubResource("HotelLayout_Shape_1")
 
 [node name="Ceiling" type="StaticBody3D" parent="GroundFloor"]
-position = Vector3(0, 2.72, 4)
+position = Vector3(0, 2.72, 12)
 
 [node name="Mesh" type="MeshInstance3D" parent="GroundFloor/Ceiling"]
-mesh = SubResource("Mesh0")
+mesh = SubResource("HotelLayout_Mesh_0")
 material_override = SubResource("Ceiling")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GroundFloor/Ceiling"]
-shape = SubResource("Shape1")
+shape = SubResource("HotelLayout_Shape_1")
 
-[node name="WestWall" type="StaticBody3D" parent="GroundFloor"]
-position = Vector3(-1.82, 1.3, 4)
+[node name="WestWallStairSide" type="StaticBody3D" parent="GroundFloor"]
+position = Vector3(-2.92, 1.3, 4.8)
 
-[node name="Mesh" type="MeshInstance3D" parent="GroundFloor/WestWall"]
-mesh = SubResource("Mesh2")
+[node name="Mesh" type="MeshInstance3D" parent="GroundFloor/WestWallStairSide"]
+mesh = SubResource("HotelLayout_Mesh_2")
 material_override = SubResource("Wall")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="GroundFloor/WestWall"]
-shape = SubResource("Shape3")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GroundFloor/WestWallStairSide"]
+shape = SubResource("HotelLayout_Shape_3")
 
-[node name="WestWainscot" type="MeshInstance3D" parent="GroundFloor"]
-position = Vector3(-1.69, 0.48, 4)
-mesh = SubResource("Mesh4")
+[node name="WestWainscotStairSide" type="MeshInstance3D" parent="GroundFloor"]
+position = Vector3(-2.775, 0.48, 4.8)
+mesh = SubResource("HotelLayout_Mesh_4")
+material_override = SubResource("Wood")
+
+[node name="WestWallLobbySide" type="StaticBody3D" parent="GroundFloor"]
+position = Vector3(-2.92, 1.3, 19.2)
+
+[node name="Mesh" type="MeshInstance3D" parent="GroundFloor/WestWallLobbySide"]
+mesh = SubResource("HotelLayout_Mesh_2")
+material_override = SubResource("Wall")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GroundFloor/WestWallLobbySide"]
+shape = SubResource("HotelLayout_Shape_3")
+
+[node name="WestWainscotLobbySide" type="MeshInstance3D" parent="GroundFloor"]
+position = Vector3(-2.775, 0.48, 19.2)
+mesh = SubResource("HotelLayout_Mesh_4")
 material_override = SubResource("Wood")
 
 [node name="WestDoor1" type="StaticBody3D" parent="GroundFloor"]
-position = Vector3(-1.625, 1.06, 2.4)
+position = Vector3(-2.725, 1.06, 2)
 
 [node name="Mesh" type="MeshInstance3D" parent="GroundFloor/WestDoor1"]
-mesh = SubResource("Mesh5")
+mesh = SubResource("HotelLayout_Mesh_5")
 material_override = SubResource("Door")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GroundFloor/WestDoor1"]
-shape = SubResource("Shape6")
+shape = SubResource("HotelLayout_Shape_6")
 
 [node name="WestDoor2" type="StaticBody3D" parent="GroundFloor"]
-position = Vector3(-1.625, 1.06, 5.25)
+position = Vector3(-2.725, 1.06, 4.7)
 
 [node name="Mesh" type="MeshInstance3D" parent="GroundFloor/WestDoor2"]
-mesh = SubResource("Mesh5")
+mesh = SubResource("HotelLayout_Mesh_5")
 material_override = SubResource("Door")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GroundFloor/WestDoor2"]
-shape = SubResource("Shape6")
+shape = SubResource("HotelLayout_Shape_6")
 
-[node name="EastWall" type="StaticBody3D" parent="GroundFloor"]
-position = Vector3(1.82, 1.3, 4)
+[node name="WestDoor3" type="StaticBody3D" parent="GroundFloor"]
+position = Vector3(-2.725, 1.06, 7.4)
 
-[node name="Mesh" type="MeshInstance3D" parent="GroundFloor/EastWall"]
-mesh = SubResource("Mesh2")
+[node name="Mesh" type="MeshInstance3D" parent="GroundFloor/WestDoor3"]
+mesh = SubResource("HotelLayout_Mesh_5")
+material_override = SubResource("Door")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GroundFloor/WestDoor3"]
+shape = SubResource("HotelLayout_Shape_6")
+
+[node name="WestDoor4" type="StaticBody3D" parent="GroundFloor"]
+position = Vector3(-2.725, 1.06, 16.6)
+
+[node name="Mesh" type="MeshInstance3D" parent="GroundFloor/WestDoor4"]
+mesh = SubResource("HotelLayout_Mesh_5")
+material_override = SubResource("Door")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GroundFloor/WestDoor4"]
+shape = SubResource("HotelLayout_Shape_6")
+
+[node name="WestDoor5" type="StaticBody3D" parent="GroundFloor"]
+position = Vector3(-2.725, 1.06, 19.3)
+
+[node name="Mesh" type="MeshInstance3D" parent="GroundFloor/WestDoor5"]
+mesh = SubResource("HotelLayout_Mesh_5")
+material_override = SubResource("Door")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GroundFloor/WestDoor5"]
+shape = SubResource("HotelLayout_Shape_6")
+
+[node name="WestDoor6" type="StaticBody3D" parent="GroundFloor"]
+position = Vector3(-2.725, 1.06, 22)
+
+[node name="Mesh" type="MeshInstance3D" parent="GroundFloor/WestDoor6"]
+mesh = SubResource("HotelLayout_Mesh_5")
+material_override = SubResource("Door")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GroundFloor/WestDoor6"]
+shape = SubResource("HotelLayout_Shape_6")
+
+[node name="WestAlcove" type="Node3D" parent="GroundFloor"]
+position = Vector3(-3.9, 0, 12)
+
+[node name="Floor" type="StaticBody3D" parent="GroundFloor/WestAlcove"]
+position = Vector3(0, -0.12, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="GroundFloor/WestAlcove/Floor" groups=["hall_carpet_surface"]]
+mesh = SubResource("HotelLayout_Mesh_7")
+material_override = SubResource("Carpet")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GroundFloor/WestAlcove/Floor"]
+shape = SubResource("HotelLayout_Shape_8")
+
+[node name="Ceiling" type="StaticBody3D" parent="GroundFloor/WestAlcove"]
+position = Vector3(0, 2.72, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="GroundFloor/WestAlcove/Ceiling"]
+mesh = SubResource("HotelLayout_Mesh_7")
+material_override = SubResource("Ceiling")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GroundFloor/WestAlcove/Ceiling"]
+shape = SubResource("HotelLayout_Shape_8")
+
+[node name="BackWall" type="StaticBody3D" parent="GroundFloor/WestAlcove"]
+position = Vector3(-1.22, 1.3, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="GroundFloor/WestAlcove/BackWall"]
+mesh = SubResource("HotelLayout_Mesh_9")
 material_override = SubResource("Wall")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="GroundFloor/EastWall"]
-shape = SubResource("Shape3")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GroundFloor/WestAlcove/BackWall"]
+shape = SubResource("HotelLayout_Shape_10")
 
-[node name="EastWainscot" type="MeshInstance3D" parent="GroundFloor"]
-position = Vector3(1.69, 0.48, 4)
-mesh = SubResource("Mesh4")
+[node name="BackWainscot" type="MeshInstance3D" parent="GroundFloor/WestAlcove"]
+position = Vector3(-1.075, 0.48, 0)
+mesh = SubResource("HotelLayout_Mesh_11")
+material_override = SubResource("Wood")
+
+[node name="StairSideReturn" type="StaticBody3D" parent="GroundFloor/WestAlcove"]
+position = Vector3(-0.12, 1.3, -2.52)
+
+[node name="Mesh" type="MeshInstance3D" parent="GroundFloor/WestAlcove/StairSideReturn"]
+mesh = SubResource("HotelLayout_Mesh_12")
+material_override = SubResource("Wall")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GroundFloor/WestAlcove/StairSideReturn"]
+shape = SubResource("HotelLayout_Shape_13")
+
+[node name="StairSideWainscot" type="MeshInstance3D" parent="GroundFloor/WestAlcove"]
+position = Vector3(-0.12, 0.48, -2.375)
+mesh = SubResource("HotelLayout_Mesh_14")
+material_override = SubResource("Wood")
+
+[node name="LobbySideReturn" type="StaticBody3D" parent="GroundFloor/WestAlcove"]
+position = Vector3(-0.12, 1.3, 2.52)
+
+[node name="Mesh" type="MeshInstance3D" parent="GroundFloor/WestAlcove/LobbySideReturn"]
+mesh = SubResource("HotelLayout_Mesh_12")
+material_override = SubResource("Wall")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GroundFloor/WestAlcove/LobbySideReturn"]
+shape = SubResource("HotelLayout_Shape_13")
+
+[node name="LobbySideWainscot" type="MeshInstance3D" parent="GroundFloor/WestAlcove"]
+position = Vector3(-0.12, 0.48, 2.375)
+mesh = SubResource("HotelLayout_Mesh_14")
+material_override = SubResource("Wood")
+
+[node name="WarmLight" type="OmniLight3D" parent="GroundFloor/WestAlcove"]
+position = Vector3(0, 2.35, 0)
+light_color = Color(1, 0.76, 0.53, 1)
+light_energy = 0.85
+omni_range = 3.8
+omni_attenuation = 1.35
+shadow_enabled = true
+
+[node name="WestStairShoulder" type="StaticBody3D" parent="GroundFloor"]
+position = Vector3(-2.37, 1.3, -0.12)
+
+[node name="Mesh" type="MeshInstance3D" parent="GroundFloor/WestStairShoulder"]
+mesh = SubResource("HotelLayout_Mesh_15")
+material_override = SubResource("Wall")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GroundFloor/WestStairShoulder"]
+shape = SubResource("HotelLayout_Shape_16")
+
+[node name="EastWallStairSide" type="StaticBody3D" parent="GroundFloor"]
+position = Vector3(2.92, 1.3, 4.8)
+
+[node name="Mesh" type="MeshInstance3D" parent="GroundFloor/EastWallStairSide"]
+mesh = SubResource("HotelLayout_Mesh_2")
+material_override = SubResource("Wall")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GroundFloor/EastWallStairSide"]
+shape = SubResource("HotelLayout_Shape_3")
+
+[node name="EastWainscotStairSide" type="MeshInstance3D" parent="GroundFloor"]
+position = Vector3(2.775, 0.48, 4.8)
+mesh = SubResource("HotelLayout_Mesh_4")
+material_override = SubResource("Wood")
+
+[node name="EastWallLobbySide" type="StaticBody3D" parent="GroundFloor"]
+position = Vector3(2.92, 1.3, 19.2)
+
+[node name="Mesh" type="MeshInstance3D" parent="GroundFloor/EastWallLobbySide"]
+mesh = SubResource("HotelLayout_Mesh_2")
+material_override = SubResource("Wall")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GroundFloor/EastWallLobbySide"]
+shape = SubResource("HotelLayout_Shape_3")
+
+[node name="EastWainscotLobbySide" type="MeshInstance3D" parent="GroundFloor"]
+position = Vector3(2.775, 0.48, 19.2)
+mesh = SubResource("HotelLayout_Mesh_4")
 material_override = SubResource("Wood")
 
 [node name="EastDoor1" type="StaticBody3D" parent="GroundFloor"]
-position = Vector3(1.625, 1.06, 2.4)
+position = Vector3(2.725, 1.06, 2)
 
 [node name="Mesh" type="MeshInstance3D" parent="GroundFloor/EastDoor1"]
-mesh = SubResource("Mesh5")
+mesh = SubResource("HotelLayout_Mesh_5")
 material_override = SubResource("Door")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GroundFloor/EastDoor1"]
-shape = SubResource("Shape6")
+shape = SubResource("HotelLayout_Shape_6")
 
 [node name="EastDoor2" type="StaticBody3D" parent="GroundFloor"]
-position = Vector3(1.625, 1.06, 5.25)
+position = Vector3(2.725, 1.06, 4.7)
 
 [node name="Mesh" type="MeshInstance3D" parent="GroundFloor/EastDoor2"]
-mesh = SubResource("Mesh5")
+mesh = SubResource("HotelLayout_Mesh_5")
 material_override = SubResource("Door")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GroundFloor/EastDoor2"]
-shape = SubResource("Shape6")
+shape = SubResource("HotelLayout_Shape_6")
+
+[node name="EastDoor3" type="StaticBody3D" parent="GroundFloor"]
+position = Vector3(2.725, 1.06, 7.4)
+
+[node name="Mesh" type="MeshInstance3D" parent="GroundFloor/EastDoor3"]
+mesh = SubResource("HotelLayout_Mesh_5")
+material_override = SubResource("Door")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GroundFloor/EastDoor3"]
+shape = SubResource("HotelLayout_Shape_6")
+
+[node name="EastDoor4" type="StaticBody3D" parent="GroundFloor"]
+position = Vector3(2.725, 1.06, 16.6)
+
+[node name="Mesh" type="MeshInstance3D" parent="GroundFloor/EastDoor4"]
+mesh = SubResource("HotelLayout_Mesh_5")
+material_override = SubResource("Door")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GroundFloor/EastDoor4"]
+shape = SubResource("HotelLayout_Shape_6")
+
+[node name="EastDoor5" type="StaticBody3D" parent="GroundFloor"]
+position = Vector3(2.725, 1.06, 19.3)
+
+[node name="Mesh" type="MeshInstance3D" parent="GroundFloor/EastDoor5"]
+mesh = SubResource("HotelLayout_Mesh_5")
+material_override = SubResource("Door")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GroundFloor/EastDoor5"]
+shape = SubResource("HotelLayout_Shape_6")
+
+[node name="EastDoor6" type="StaticBody3D" parent="GroundFloor"]
+position = Vector3(2.725, 1.06, 22)
+
+[node name="Mesh" type="MeshInstance3D" parent="GroundFloor/EastDoor6"]
+mesh = SubResource("HotelLayout_Mesh_5")
+material_override = SubResource("Door")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GroundFloor/EastDoor6"]
+shape = SubResource("HotelLayout_Shape_6")
+
+[node name="EastAlcove" type="Node3D" parent="GroundFloor"]
+position = Vector3(3.9, 0, 12)
+
+[node name="Floor" type="StaticBody3D" parent="GroundFloor/EastAlcove"]
+position = Vector3(0, -0.12, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="GroundFloor/EastAlcove/Floor" groups=["hall_carpet_surface"]]
+mesh = SubResource("HotelLayout_Mesh_7")
+material_override = SubResource("Carpet")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GroundFloor/EastAlcove/Floor"]
+shape = SubResource("HotelLayout_Shape_8")
+
+[node name="Ceiling" type="StaticBody3D" parent="GroundFloor/EastAlcove"]
+position = Vector3(0, 2.72, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="GroundFloor/EastAlcove/Ceiling"]
+mesh = SubResource("HotelLayout_Mesh_7")
+material_override = SubResource("Ceiling")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GroundFloor/EastAlcove/Ceiling"]
+shape = SubResource("HotelLayout_Shape_8")
+
+[node name="BackWall" type="StaticBody3D" parent="GroundFloor/EastAlcove"]
+position = Vector3(1.22, 1.3, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="GroundFloor/EastAlcove/BackWall"]
+mesh = SubResource("HotelLayout_Mesh_9")
+material_override = SubResource("Wall")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GroundFloor/EastAlcove/BackWall"]
+shape = SubResource("HotelLayout_Shape_10")
+
+[node name="BackWainscot" type="MeshInstance3D" parent="GroundFloor/EastAlcove"]
+position = Vector3(1.075, 0.48, 0)
+mesh = SubResource("HotelLayout_Mesh_11")
+material_override = SubResource("Wood")
+
+[node name="StairSideReturn" type="StaticBody3D" parent="GroundFloor/EastAlcove"]
+position = Vector3(0.12, 1.3, -2.52)
+
+[node name="Mesh" type="MeshInstance3D" parent="GroundFloor/EastAlcove/StairSideReturn"]
+mesh = SubResource("HotelLayout_Mesh_12")
+material_override = SubResource("Wall")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GroundFloor/EastAlcove/StairSideReturn"]
+shape = SubResource("HotelLayout_Shape_13")
+
+[node name="StairSideWainscot" type="MeshInstance3D" parent="GroundFloor/EastAlcove"]
+position = Vector3(0.12, 0.48, -2.375)
+mesh = SubResource("HotelLayout_Mesh_14")
+material_override = SubResource("Wood")
+
+[node name="LobbySideReturn" type="StaticBody3D" parent="GroundFloor/EastAlcove"]
+position = Vector3(0.12, 1.3, 2.52)
+
+[node name="Mesh" type="MeshInstance3D" parent="GroundFloor/EastAlcove/LobbySideReturn"]
+mesh = SubResource("HotelLayout_Mesh_12")
+material_override = SubResource("Wall")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GroundFloor/EastAlcove/LobbySideReturn"]
+shape = SubResource("HotelLayout_Shape_13")
+
+[node name="LobbySideWainscot" type="MeshInstance3D" parent="GroundFloor/EastAlcove"]
+position = Vector3(0.12, 0.48, 2.375)
+mesh = SubResource("HotelLayout_Mesh_14")
+material_override = SubResource("Wood")
+
+[node name="WarmLight" type="OmniLight3D" parent="GroundFloor/EastAlcove"]
+position = Vector3(0, 2.35, 0)
+light_color = Color(1, 0.76, 0.53, 1)
+light_energy = 0.85
+omni_range = 3.8
+omni_attenuation = 1.35
+shadow_enabled = true
+
+[node name="EastStairShoulder" type="StaticBody3D" parent="GroundFloor"]
+position = Vector3(2.37, 1.3, -0.12)
+
+[node name="Mesh" type="MeshInstance3D" parent="GroundFloor/EastStairShoulder"]
+mesh = SubResource("HotelLayout_Mesh_15")
+material_override = SubResource("Wall")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GroundFloor/EastStairShoulder"]
+shape = SubResource("HotelLayout_Shape_16")
 
 [node name="EndWall" type="StaticBody3D" parent="GroundFloor"]
-position = Vector3(0, 1.3, 8.12)
+position = Vector3(0, 1.3, 24.12)
 
 [node name="Mesh" type="MeshInstance3D" parent="GroundFloor/EndWall"]
-mesh = SubResource("Mesh7")
+mesh = SubResource("HotelLayout_Mesh_17")
 material_override = SubResource("Wall")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GroundFloor/EndWall"]
-shape = SubResource("Shape8")
+shape = SubResource("HotelLayout_Shape_18")
 
 [node name="LobbyDoor" type="StaticBody3D" parent="GroundFloor"]
-position = Vector3(0, 1.13, 7.94)
+position = Vector3(0, 1.13, 23.94)
 
 [node name="Mesh" type="MeshInstance3D" parent="GroundFloor/LobbyDoor"]
-mesh = SubResource("Mesh9")
+mesh = SubResource("HotelLayout_Mesh_19")
 material_override = SubResource("Door")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GroundFloor/LobbyDoor"]
-shape = SubResource("Shape10")
+shape = SubResource("HotelLayout_Shape_20")
 
 [node name="WarmLight1" type="OmniLight3D" parent="GroundFloor"]
 position = Vector3(0, 2.35, 1.35)
 light_color = Color(1, 0.76, 0.53, 1)
-light_energy = 0.85
-omni_range = 3.8
+light_energy = 0.95
+omni_range = 4.8
 omni_attenuation = 1.35
 shadow_enabled = true
 
 [node name="WarmLight2" type="OmniLight3D" parent="GroundFloor"]
-position = Vector3(0, 2.35, 4)
+position = Vector3(0, 2.35, 4.7)
 light_color = Color(1, 0.76, 0.53, 1)
-light_energy = 0.85
-omni_range = 3.8
+light_energy = 0.95
+omni_range = 4.8
 omni_attenuation = 1.35
 shadow_enabled = true
 
 [node name="WarmLight3" type="OmniLight3D" parent="GroundFloor"]
-position = Vector3(0, 2.35, 6.65)
+position = Vector3(0, 2.35, 8)
 light_color = Color(1, 0.76, 0.53, 1)
-light_energy = 0.85
-omni_range = 3.8
+light_energy = 0.95
+omni_range = 4.8
+omni_attenuation = 1.35
+shadow_enabled = true
+
+[node name="WarmLight4" type="OmniLight3D" parent="GroundFloor"]
+position = Vector3(0, 2.35, 12)
+light_color = Color(1, 0.76, 0.53, 1)
+light_energy = 0.95
+omni_range = 4.8
+omni_attenuation = 1.35
+shadow_enabled = true
+
+[node name="WarmLight5" type="OmniLight3D" parent="GroundFloor"]
+position = Vector3(0, 2.35, 16)
+light_color = Color(1, 0.76, 0.53, 1)
+light_energy = 0.95
+omni_range = 4.8
+omni_attenuation = 1.35
+shadow_enabled = true
+
+[node name="WarmLight6" type="OmniLight3D" parent="GroundFloor"]
+position = Vector3(0, 2.35, 19.3)
+light_color = Color(1, 0.76, 0.53, 1)
+light_energy = 0.95
+omni_range = 4.8
+omni_attenuation = 1.35
+shadow_enabled = true
+
+[node name="WarmLight7" type="OmniLight3D" parent="GroundFloor"]
+position = Vector3(0, 2.35, 22.65)
+light_color = Color(1, 0.76, 0.53, 1)
+light_energy = 0.95
+omni_range = 4.8
 omni_attenuation = 1.35
 shadow_enabled = true
 
@@ -330,136 +685,450 @@ shadow_enabled = true
 
 
 [node name="Floor" type="StaticBody3D" parent="UpperFloor"]
-position = Vector3(0, 3.08, 4)
+position = Vector3(0, 3.08, 12)
 
 [node name="Mesh" type="MeshInstance3D" parent="UpperFloor/Floor" groups=["hall_carpet_surface"]]
-mesh = SubResource("Mesh0")
+mesh = SubResource("HotelLayout_Mesh_0")
 material_override = SubResource("Carpet")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="UpperFloor/Floor"]
-shape = SubResource("Shape1")
+shape = SubResource("HotelLayout_Shape_1")
 
 [node name="Ceiling" type="StaticBody3D" parent="UpperFloor"]
-position = Vector3(0, 5.92, 4)
+position = Vector3(0, 5.92, 12)
 
 [node name="Mesh" type="MeshInstance3D" parent="UpperFloor/Ceiling"]
-mesh = SubResource("Mesh0")
+mesh = SubResource("HotelLayout_Mesh_0")
 material_override = SubResource("Ceiling")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="UpperFloor/Ceiling"]
-shape = SubResource("Shape1")
+shape = SubResource("HotelLayout_Shape_1")
 
-[node name="WestWall" type="StaticBody3D" parent="UpperFloor"]
-position = Vector3(-1.82, 4.5, 4)
+[node name="WestWallStairSide" type="StaticBody3D" parent="UpperFloor"]
+position = Vector3(-2.92, 4.5, 4.8)
 
-[node name="Mesh" type="MeshInstance3D" parent="UpperFloor/WestWall"]
-mesh = SubResource("Mesh2")
+[node name="Mesh" type="MeshInstance3D" parent="UpperFloor/WestWallStairSide"]
+mesh = SubResource("HotelLayout_Mesh_2")
 material_override = SubResource("Wall")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="UpperFloor/WestWall"]
-shape = SubResource("Shape3")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="UpperFloor/WestWallStairSide"]
+shape = SubResource("HotelLayout_Shape_3")
 
-[node name="WestWainscot" type="MeshInstance3D" parent="UpperFloor"]
-position = Vector3(-1.69, 3.68, 4)
-mesh = SubResource("Mesh4")
+[node name="WestWainscotStairSide" type="MeshInstance3D" parent="UpperFloor"]
+position = Vector3(-2.775, 3.68, 4.8)
+mesh = SubResource("HotelLayout_Mesh_4")
+material_override = SubResource("Wood")
+
+[node name="WestWallLobbySide" type="StaticBody3D" parent="UpperFloor"]
+position = Vector3(-2.92, 4.5, 19.2)
+
+[node name="Mesh" type="MeshInstance3D" parent="UpperFloor/WestWallLobbySide"]
+mesh = SubResource("HotelLayout_Mesh_2")
+material_override = SubResource("Wall")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="UpperFloor/WestWallLobbySide"]
+shape = SubResource("HotelLayout_Shape_3")
+
+[node name="WestWainscotLobbySide" type="MeshInstance3D" parent="UpperFloor"]
+position = Vector3(-2.775, 3.68, 19.2)
+mesh = SubResource("HotelLayout_Mesh_4")
 material_override = SubResource("Wood")
 
 [node name="WestDoor1" type="StaticBody3D" parent="UpperFloor"]
-position = Vector3(-1.625, 4.26, 2.4)
+position = Vector3(-2.725, 4.26, 2)
 
 [node name="Mesh" type="MeshInstance3D" parent="UpperFloor/WestDoor1"]
-mesh = SubResource("Mesh5")
+mesh = SubResource("HotelLayout_Mesh_5")
 material_override = SubResource("Door")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="UpperFloor/WestDoor1"]
-shape = SubResource("Shape6")
+shape = SubResource("HotelLayout_Shape_6")
 
 [node name="WestDoor2" type="StaticBody3D" parent="UpperFloor"]
-position = Vector3(-1.625, 4.26, 5.25)
+position = Vector3(-2.725, 4.26, 4.7)
 
 [node name="Mesh" type="MeshInstance3D" parent="UpperFloor/WestDoor2"]
-mesh = SubResource("Mesh5")
+mesh = SubResource("HotelLayout_Mesh_5")
 material_override = SubResource("Door")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="UpperFloor/WestDoor2"]
-shape = SubResource("Shape6")
+shape = SubResource("HotelLayout_Shape_6")
 
-[node name="EastWall" type="StaticBody3D" parent="UpperFloor"]
-position = Vector3(1.82, 4.5, 4)
+[node name="WestDoor3" type="StaticBody3D" parent="UpperFloor"]
+position = Vector3(-2.725, 4.26, 7.4)
 
-[node name="Mesh" type="MeshInstance3D" parent="UpperFloor/EastWall"]
-mesh = SubResource("Mesh2")
+[node name="Mesh" type="MeshInstance3D" parent="UpperFloor/WestDoor3"]
+mesh = SubResource("HotelLayout_Mesh_5")
+material_override = SubResource("Door")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="UpperFloor/WestDoor3"]
+shape = SubResource("HotelLayout_Shape_6")
+
+[node name="WestDoor4" type="StaticBody3D" parent="UpperFloor"]
+position = Vector3(-2.725, 4.26, 16.6)
+
+[node name="Mesh" type="MeshInstance3D" parent="UpperFloor/WestDoor4"]
+mesh = SubResource("HotelLayout_Mesh_5")
+material_override = SubResource("Door")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="UpperFloor/WestDoor4"]
+shape = SubResource("HotelLayout_Shape_6")
+
+[node name="WestDoor5" type="StaticBody3D" parent="UpperFloor"]
+position = Vector3(-2.725, 4.26, 19.3)
+
+[node name="Mesh" type="MeshInstance3D" parent="UpperFloor/WestDoor5"]
+mesh = SubResource("HotelLayout_Mesh_5")
+material_override = SubResource("Door")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="UpperFloor/WestDoor5"]
+shape = SubResource("HotelLayout_Shape_6")
+
+[node name="WestDoor6" type="StaticBody3D" parent="UpperFloor"]
+position = Vector3(-2.725, 4.26, 22)
+
+[node name="Mesh" type="MeshInstance3D" parent="UpperFloor/WestDoor6"]
+mesh = SubResource("HotelLayout_Mesh_5")
+material_override = SubResource("Door")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="UpperFloor/WestDoor6"]
+shape = SubResource("HotelLayout_Shape_6")
+
+[node name="WestAlcove" type="Node3D" parent="UpperFloor"]
+position = Vector3(-3.9, 3.2, 12)
+
+[node name="Floor" type="StaticBody3D" parent="UpperFloor/WestAlcove"]
+position = Vector3(0, -0.12, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="UpperFloor/WestAlcove/Floor" groups=["hall_carpet_surface"]]
+mesh = SubResource("HotelLayout_Mesh_7")
+material_override = SubResource("Carpet")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="UpperFloor/WestAlcove/Floor"]
+shape = SubResource("HotelLayout_Shape_8")
+
+[node name="Ceiling" type="StaticBody3D" parent="UpperFloor/WestAlcove"]
+position = Vector3(0, 2.72, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="UpperFloor/WestAlcove/Ceiling"]
+mesh = SubResource("HotelLayout_Mesh_7")
+material_override = SubResource("Ceiling")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="UpperFloor/WestAlcove/Ceiling"]
+shape = SubResource("HotelLayout_Shape_8")
+
+[node name="BackWall" type="StaticBody3D" parent="UpperFloor/WestAlcove"]
+position = Vector3(-1.22, 1.3, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="UpperFloor/WestAlcove/BackWall"]
+mesh = SubResource("HotelLayout_Mesh_9")
 material_override = SubResource("Wall")
 
-[node name="CollisionShape3D" type="CollisionShape3D" parent="UpperFloor/EastWall"]
-shape = SubResource("Shape3")
+[node name="CollisionShape3D" type="CollisionShape3D" parent="UpperFloor/WestAlcove/BackWall"]
+shape = SubResource("HotelLayout_Shape_10")
 
-[node name="EastWainscot" type="MeshInstance3D" parent="UpperFloor"]
-position = Vector3(1.69, 3.68, 4)
-mesh = SubResource("Mesh4")
+[node name="BackWainscot" type="MeshInstance3D" parent="UpperFloor/WestAlcove"]
+position = Vector3(-1.075, 0.48, 0)
+mesh = SubResource("HotelLayout_Mesh_11")
+material_override = SubResource("Wood")
+
+[node name="StairSideReturn" type="StaticBody3D" parent="UpperFloor/WestAlcove"]
+position = Vector3(-0.12, 1.3, -2.52)
+
+[node name="Mesh" type="MeshInstance3D" parent="UpperFloor/WestAlcove/StairSideReturn"]
+mesh = SubResource("HotelLayout_Mesh_12")
+material_override = SubResource("Wall")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="UpperFloor/WestAlcove/StairSideReturn"]
+shape = SubResource("HotelLayout_Shape_13")
+
+[node name="StairSideWainscot" type="MeshInstance3D" parent="UpperFloor/WestAlcove"]
+position = Vector3(-0.12, 0.48, -2.375)
+mesh = SubResource("HotelLayout_Mesh_14")
+material_override = SubResource("Wood")
+
+[node name="LobbySideReturn" type="StaticBody3D" parent="UpperFloor/WestAlcove"]
+position = Vector3(-0.12, 1.3, 2.52)
+
+[node name="Mesh" type="MeshInstance3D" parent="UpperFloor/WestAlcove/LobbySideReturn"]
+mesh = SubResource("HotelLayout_Mesh_12")
+material_override = SubResource("Wall")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="UpperFloor/WestAlcove/LobbySideReturn"]
+shape = SubResource("HotelLayout_Shape_13")
+
+[node name="LobbySideWainscot" type="MeshInstance3D" parent="UpperFloor/WestAlcove"]
+position = Vector3(-0.12, 0.48, 2.375)
+mesh = SubResource("HotelLayout_Mesh_14")
+material_override = SubResource("Wood")
+
+[node name="WarmLight" type="OmniLight3D" parent="UpperFloor/WestAlcove"]
+position = Vector3(0, 2.35, 0)
+light_color = Color(1, 0.76, 0.53, 1)
+light_energy = 0.85
+omni_range = 3.8
+omni_attenuation = 1.35
+shadow_enabled = true
+
+[node name="WestStairShoulder" type="StaticBody3D" parent="UpperFloor"]
+position = Vector3(-2.37, 4.5, -0.12)
+
+[node name="Mesh" type="MeshInstance3D" parent="UpperFloor/WestStairShoulder"]
+mesh = SubResource("HotelLayout_Mesh_15")
+material_override = SubResource("Wall")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="UpperFloor/WestStairShoulder"]
+shape = SubResource("HotelLayout_Shape_16")
+
+[node name="EastWallStairSide" type="StaticBody3D" parent="UpperFloor"]
+position = Vector3(2.92, 4.5, 4.8)
+
+[node name="Mesh" type="MeshInstance3D" parent="UpperFloor/EastWallStairSide"]
+mesh = SubResource("HotelLayout_Mesh_2")
+material_override = SubResource("Wall")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="UpperFloor/EastWallStairSide"]
+shape = SubResource("HotelLayout_Shape_3")
+
+[node name="EastWainscotStairSide" type="MeshInstance3D" parent="UpperFloor"]
+position = Vector3(2.775, 3.68, 4.8)
+mesh = SubResource("HotelLayout_Mesh_4")
+material_override = SubResource("Wood")
+
+[node name="EastWallLobbySide" type="StaticBody3D" parent="UpperFloor"]
+position = Vector3(2.92, 4.5, 19.2)
+
+[node name="Mesh" type="MeshInstance3D" parent="UpperFloor/EastWallLobbySide"]
+mesh = SubResource("HotelLayout_Mesh_2")
+material_override = SubResource("Wall")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="UpperFloor/EastWallLobbySide"]
+shape = SubResource("HotelLayout_Shape_3")
+
+[node name="EastWainscotLobbySide" type="MeshInstance3D" parent="UpperFloor"]
+position = Vector3(2.775, 3.68, 19.2)
+mesh = SubResource("HotelLayout_Mesh_4")
 material_override = SubResource("Wood")
 
 [node name="EastDoor1" type="StaticBody3D" parent="UpperFloor"]
-position = Vector3(1.625, 4.26, 2.4)
+position = Vector3(2.725, 4.26, 2)
 
 [node name="Mesh" type="MeshInstance3D" parent="UpperFloor/EastDoor1"]
-mesh = SubResource("Mesh5")
+mesh = SubResource("HotelLayout_Mesh_5")
 material_override = SubResource("Door")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="UpperFloor/EastDoor1"]
-shape = SubResource("Shape6")
+shape = SubResource("HotelLayout_Shape_6")
 
 [node name="EastDoor2" type="StaticBody3D" parent="UpperFloor"]
-position = Vector3(1.625, 4.26, 5.25)
+position = Vector3(2.725, 4.26, 4.7)
 
 [node name="Mesh" type="MeshInstance3D" parent="UpperFloor/EastDoor2"]
-mesh = SubResource("Mesh5")
+mesh = SubResource("HotelLayout_Mesh_5")
 material_override = SubResource("Door")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="UpperFloor/EastDoor2"]
-shape = SubResource("Shape6")
+shape = SubResource("HotelLayout_Shape_6")
+
+[node name="EastDoor3" type="StaticBody3D" parent="UpperFloor"]
+position = Vector3(2.725, 4.26, 7.4)
+
+[node name="Mesh" type="MeshInstance3D" parent="UpperFloor/EastDoor3"]
+mesh = SubResource("HotelLayout_Mesh_5")
+material_override = SubResource("Door")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="UpperFloor/EastDoor3"]
+shape = SubResource("HotelLayout_Shape_6")
+
+[node name="EastDoor4" type="StaticBody3D" parent="UpperFloor"]
+position = Vector3(2.725, 4.26, 16.6)
+
+[node name="Mesh" type="MeshInstance3D" parent="UpperFloor/EastDoor4"]
+mesh = SubResource("HotelLayout_Mesh_5")
+material_override = SubResource("Door")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="UpperFloor/EastDoor4"]
+shape = SubResource("HotelLayout_Shape_6")
+
+[node name="EastDoor5" type="StaticBody3D" parent="UpperFloor"]
+position = Vector3(2.725, 4.26, 19.3)
+
+[node name="Mesh" type="MeshInstance3D" parent="UpperFloor/EastDoor5"]
+mesh = SubResource("HotelLayout_Mesh_5")
+material_override = SubResource("Door")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="UpperFloor/EastDoor5"]
+shape = SubResource("HotelLayout_Shape_6")
+
+[node name="EastDoor6" type="StaticBody3D" parent="UpperFloor"]
+position = Vector3(2.725, 4.26, 22)
+
+[node name="Mesh" type="MeshInstance3D" parent="UpperFloor/EastDoor6"]
+mesh = SubResource("HotelLayout_Mesh_5")
+material_override = SubResource("Door")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="UpperFloor/EastDoor6"]
+shape = SubResource("HotelLayout_Shape_6")
+
+[node name="EastAlcove" type="Node3D" parent="UpperFloor"]
+position = Vector3(3.9, 3.2, 12)
+
+[node name="Floor" type="StaticBody3D" parent="UpperFloor/EastAlcove"]
+position = Vector3(0, -0.12, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="UpperFloor/EastAlcove/Floor" groups=["hall_carpet_surface"]]
+mesh = SubResource("HotelLayout_Mesh_7")
+material_override = SubResource("Carpet")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="UpperFloor/EastAlcove/Floor"]
+shape = SubResource("HotelLayout_Shape_8")
+
+[node name="Ceiling" type="StaticBody3D" parent="UpperFloor/EastAlcove"]
+position = Vector3(0, 2.72, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="UpperFloor/EastAlcove/Ceiling"]
+mesh = SubResource("HotelLayout_Mesh_7")
+material_override = SubResource("Ceiling")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="UpperFloor/EastAlcove/Ceiling"]
+shape = SubResource("HotelLayout_Shape_8")
+
+[node name="BackWall" type="StaticBody3D" parent="UpperFloor/EastAlcove"]
+position = Vector3(1.22, 1.3, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="UpperFloor/EastAlcove/BackWall"]
+mesh = SubResource("HotelLayout_Mesh_9")
+material_override = SubResource("Wall")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="UpperFloor/EastAlcove/BackWall"]
+shape = SubResource("HotelLayout_Shape_10")
+
+[node name="BackWainscot" type="MeshInstance3D" parent="UpperFloor/EastAlcove"]
+position = Vector3(1.075, 0.48, 0)
+mesh = SubResource("HotelLayout_Mesh_11")
+material_override = SubResource("Wood")
+
+[node name="StairSideReturn" type="StaticBody3D" parent="UpperFloor/EastAlcove"]
+position = Vector3(0.12, 1.3, -2.52)
+
+[node name="Mesh" type="MeshInstance3D" parent="UpperFloor/EastAlcove/StairSideReturn"]
+mesh = SubResource("HotelLayout_Mesh_12")
+material_override = SubResource("Wall")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="UpperFloor/EastAlcove/StairSideReturn"]
+shape = SubResource("HotelLayout_Shape_13")
+
+[node name="StairSideWainscot" type="MeshInstance3D" parent="UpperFloor/EastAlcove"]
+position = Vector3(0.12, 0.48, -2.375)
+mesh = SubResource("HotelLayout_Mesh_14")
+material_override = SubResource("Wood")
+
+[node name="LobbySideReturn" type="StaticBody3D" parent="UpperFloor/EastAlcove"]
+position = Vector3(0.12, 1.3, 2.52)
+
+[node name="Mesh" type="MeshInstance3D" parent="UpperFloor/EastAlcove/LobbySideReturn"]
+mesh = SubResource("HotelLayout_Mesh_12")
+material_override = SubResource("Wall")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="UpperFloor/EastAlcove/LobbySideReturn"]
+shape = SubResource("HotelLayout_Shape_13")
+
+[node name="LobbySideWainscot" type="MeshInstance3D" parent="UpperFloor/EastAlcove"]
+position = Vector3(0.12, 0.48, 2.375)
+mesh = SubResource("HotelLayout_Mesh_14")
+material_override = SubResource("Wood")
+
+[node name="WarmLight" type="OmniLight3D" parent="UpperFloor/EastAlcove"]
+position = Vector3(0, 2.35, 0)
+light_color = Color(1, 0.76, 0.53, 1)
+light_energy = 0.85
+omni_range = 3.8
+omni_attenuation = 1.35
+shadow_enabled = true
+
+[node name="EastStairShoulder" type="StaticBody3D" parent="UpperFloor"]
+position = Vector3(2.37, 4.5, -0.12)
+
+[node name="Mesh" type="MeshInstance3D" parent="UpperFloor/EastStairShoulder"]
+mesh = SubResource("HotelLayout_Mesh_15")
+material_override = SubResource("Wall")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="UpperFloor/EastStairShoulder"]
+shape = SubResource("HotelLayout_Shape_16")
 
 [node name="EndWall" type="StaticBody3D" parent="UpperFloor"]
-position = Vector3(0, 4.5, 8.12)
+position = Vector3(0, 4.5, 24.12)
 
 [node name="Mesh" type="MeshInstance3D" parent="UpperFloor/EndWall"]
-mesh = SubResource("Mesh7")
+mesh = SubResource("HotelLayout_Mesh_17")
 material_override = SubResource("Wall")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="UpperFloor/EndWall"]
-shape = SubResource("Shape8")
+shape = SubResource("HotelLayout_Shape_18")
 
 [node name="LobbyDoor" type="StaticBody3D" parent="UpperFloor"]
-position = Vector3(0, 4.33, 7.94)
+position = Vector3(0, 4.33, 23.94)
 
 [node name="Mesh" type="MeshInstance3D" parent="UpperFloor/LobbyDoor"]
-mesh = SubResource("Mesh9")
+mesh = SubResource("HotelLayout_Mesh_19")
 material_override = SubResource("Door")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="UpperFloor/LobbyDoor"]
-shape = SubResource("Shape10")
+shape = SubResource("HotelLayout_Shape_20")
 
 [node name="WarmLight1" type="OmniLight3D" parent="UpperFloor"]
 position = Vector3(0, 5.55, 1.35)
 light_color = Color(1, 0.76, 0.53, 1)
-light_energy = 0.85
-omni_range = 3.8
+light_energy = 0.95
+omni_range = 4.8
 omni_attenuation = 1.35
 shadow_enabled = true
 
 [node name="WarmLight2" type="OmniLight3D" parent="UpperFloor"]
-position = Vector3(0, 5.55, 4)
+position = Vector3(0, 5.55, 4.7)
 light_color = Color(1, 0.76, 0.53, 1)
-light_energy = 0.85
-omni_range = 3.8
+light_energy = 0.95
+omni_range = 4.8
 omni_attenuation = 1.35
 shadow_enabled = true
 
 [node name="WarmLight3" type="OmniLight3D" parent="UpperFloor"]
-position = Vector3(0, 5.55, 6.65)
+position = Vector3(0, 5.55, 8)
 light_color = Color(1, 0.76, 0.53, 1)
-light_energy = 0.85
-omni_range = 3.8
+light_energy = 0.95
+omni_range = 4.8
+omni_attenuation = 1.35
+shadow_enabled = true
+
+[node name="WarmLight4" type="OmniLight3D" parent="UpperFloor"]
+position = Vector3(0, 5.55, 12)
+light_color = Color(1, 0.76, 0.53, 1)
+light_energy = 0.95
+omni_range = 4.8
+omni_attenuation = 1.35
+shadow_enabled = true
+
+[node name="WarmLight5" type="OmniLight3D" parent="UpperFloor"]
+position = Vector3(0, 5.55, 16)
+light_color = Color(1, 0.76, 0.53, 1)
+light_energy = 0.95
+omni_range = 4.8
+omni_attenuation = 1.35
+shadow_enabled = true
+
+[node name="WarmLight6" type="OmniLight3D" parent="UpperFloor"]
+position = Vector3(0, 5.55, 19.3)
+light_color = Color(1, 0.76, 0.53, 1)
+light_energy = 0.95
+omni_range = 4.8
+omni_attenuation = 1.35
+shadow_enabled = true
+
+[node name="WarmLight7" type="OmniLight3D" parent="UpperFloor"]
+position = Vector3(0, 5.55, 22.65)
+light_color = Color(1, 0.76, 0.53, 1)
+light_energy = 0.95
+omni_range = 4.8
 omni_attenuation = 1.35
 shadow_enabled = true
 
@@ -701,13 +1370,13 @@ omni_attenuation = 1.35
 shadow_enabled = true
 
 [node name="HotelVoxelGI" type="VoxelGI" parent="."]
-position = Vector3(0, 2.85, 1.8)
-size = Vector3(4.5, 6.7, 13.8)
+position = Vector3(0, 2.85, 9.9)
+size = Vector3(10.9, 6.7, 30.5)
 subdiv = 1
 visible = false
 
 [node name="Player" type="CharacterBody3D" parent="."]
-position = Vector3(0, 1.02, 6.85)
+position = Vector3(0, 1.02, 22.85)
 floor_snap_length = 0.45
 script = ExtResource("Player")
 
