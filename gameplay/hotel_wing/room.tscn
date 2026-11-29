@@ -1,10 +1,11 @@
-[gd_scene load_steps=148 format=3]
+[gd_scene load_steps=167 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/quatrefoil_jacquard_fabric/quatrefoil_jacquard_fabric_diff_2k.jpg" id="Carpet"]
 [ext_resource type="Texture2D" path="res://assets/smoke_speckled_veneer/smoke_speckled_veneer_diff_2k.jpg" id="Wood"]
 [ext_resource type="Texture2D" path="res://assets/plaster002/Plaster002_4K-JPG_Color.jpg" id="Plaster"]
 
 [ext_resource type="PackedScene" path="res://gameplay/hotel_wing/elevator.tscn" id="Elevator"]
+[ext_resource type="PackedScene" path="res://gameplay/hotel_wing/city_exterior.tscn" id="CityExterior"]
 
 [sub_resource type="StandardMaterial3D" id="Wall"]
 albedo_color = Color(0.62, 0.51, 0.41, 1)
@@ -60,11 +61,7 @@ size = Vector3(0.24, 5.85, 4.3)
 [sub_resource type="BoxShape3D" id="Shape12"]
 size = Vector3(0.24, 5.85, 4.3)
 
-[sub_resource type="BoxMesh" id="Mesh13"]
-size = Vector3(3.88, 5.85, 0.24)
 
-[sub_resource type="BoxShape3D" id="Shape14"]
-size = Vector3(3.88, 5.85, 0.24)
 
 [sub_resource type="BoxMesh" id="Mesh15"]
 size = Vector3(3.88, 0.24, 4.3)
@@ -515,14 +512,8 @@ size = Vector3(3.4, 0.085, 0.075)
 [sub_resource type="BoxMesh" id="DetailMesh_85"]
 size = Vector3(3.4, 0.15, 0.075)
 
-[sub_resource type="BoxMesh" id="DetailMesh_86"]
-size = Vector3(2.55, 1.05, 0.025)
 
-[sub_resource type="BoxMesh" id="DetailMesh_87"]
-size = Vector3(0.06, 1.11, 0.06)
 
-[sub_resource type="BoxMesh" id="DetailMesh_88"]
-size = Vector3(2.5, 0.06, 0.06)
 
 [sub_resource type="BoxMesh" id="DetailMesh_89"]
 size = Vector3(1.62, 0.075, 0.22)
@@ -541,6 +532,81 @@ size = Vector3(1.9, 0.35, 0.24)
 
 [sub_resource type="BoxShape3D" id="LiftHeaderShape"]
 size = Vector3(1.9, 0.35, 0.24)
+
+[sub_resource type="StandardMaterial3D" id="WindowGlass"]
+transparency = 1
+albedo_color = Color(0.63, 0.77, 0.88, 0.075)
+metallic = 0.05
+metallic_specular = 0.65
+roughness = 0.16
+cull_mode = 2
+
+[sub_resource type="StandardMaterial3D" id="WindowSeal"]
+albedo_color = Color(0.075, 0.055, 0.04, 1)
+roughness = 0.68
+
+[sub_resource type="BoxMesh" id="Window_Mesh_0"]
+size = Vector3(3.88, 2.7, 0.24)
+
+[sub_resource type="BoxShape3D" id="Window_Shape_1"]
+size = Vector3(3.88, 2.7, 0.24)
+
+[sub_resource type="BoxMesh" id="Window_Mesh_2"]
+size = Vector3(3.88, 1.73, 0.24)
+
+[sub_resource type="BoxShape3D" id="Window_Shape_3"]
+size = Vector3(3.88, 1.73, 0.24)
+
+[sub_resource type="BoxMesh" id="Window_Mesh_4"]
+size = Vector3(0.54, 1.42, 0.24)
+
+[sub_resource type="BoxShape3D" id="Window_Shape_5"]
+size = Vector3(0.54, 1.42, 0.24)
+
+[sub_resource type="BoxMesh" id="Window_Mesh_6"]
+size = Vector3(0.115, 1.53, 0.1)
+
+[sub_resource type="BoxMesh" id="Window_Mesh_7"]
+size = Vector3(0.024, 1.38, 0.025)
+
+[sub_resource type="BoxMesh" id="Window_Mesh_8"]
+size = Vector3(0.03, 1.42, 0.24)
+
+[sub_resource type="BoxMesh" id="Window_Mesh_9"]
+size = Vector3(0.1, 1.52, 0.07)
+
+[sub_resource type="BoxMesh" id="Window_Mesh_10"]
+size = Vector3(2.91, 0.115, 0.1)
+
+[sub_resource type="BoxMesh" id="Window_Mesh_11"]
+size = Vector3(2.67, 0.024, 0.025)
+
+[sub_resource type="BoxMesh" id="Window_Mesh_12"]
+size = Vector3(2.99, 0.1, 0.39)
+
+[sub_resource type="BoxMesh" id="Window_Mesh_13"]
+size = Vector3(2.99, 0.045, 0.025)
+
+[sub_resource type="BoxMesh" id="Window_Mesh_14"]
+size = Vector3(2.8, 0.03, 0.24)
+
+[sub_resource type="BoxMesh" id="Window_Mesh_15"]
+size = Vector3(2.89, 0.1, 0.07)
+
+[sub_resource type="BoxMesh" id="Window_Mesh_16"]
+size = Vector3(2.9, 0.09, 0.16)
+
+[sub_resource type="BoxMesh" id="Window_Mesh_17"]
+size = Vector3(0.046, 1.42, 0.16)
+
+[sub_resource type="BoxMesh" id="Window_Mesh_18"]
+size = Vector3(0.028, 1.38, 0.025)
+
+[sub_resource type="BoxMesh" id="Window_Mesh_19"]
+size = Vector3(2.8, 1.42, 0.045)
+
+[sub_resource type="BoxShape3D" id="Window_Shape_20"]
+size = Vector3(2.8, 1.42, 0.045)
 
 [node name="HotelRoom" type="Node3D"]
 
@@ -1428,16 +1494,6 @@ material_override = SubResource("Wall")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Stairwell/EastWall"]
 shape = SubResource("Shape12")
-
-[node name="LandingWall" type="StaticBody3D" parent="Stairwell"]
-position = Vector3(0, 2.925, -4.42)
-
-[node name="Mesh" type="MeshInstance3D" parent="Stairwell/LandingWall"]
-mesh = SubResource("Mesh13")
-material_override = SubResource("Wall")
-
-[node name="CollisionShape3D" type="CollisionShape3D" parent="Stairwell/LandingWall"]
-shape = SubResource("Shape14")
 
 [node name="Ceiling" type="StaticBody3D" parent="Stairwell"]
 position = Vector3(0, 5.97, -2.15)
@@ -7243,7 +7299,7 @@ mesh = SubResource("DetailMesh_81")
 material_override = SubResource("DetailRaised")
 
 [node name="LandingChairRail" type="MeshInstance3D" parent="Stairwell/ArchitecturalDetails"]
-position = Vector3(0, 2.6, -4.255)
+position = Vector3(0, 2.54, -4.255)
 mesh = SubResource("DetailMesh_84")
 material_override = SubResource("DetailRaised")
 
@@ -7251,31 +7307,6 @@ material_override = SubResource("DetailRaised")
 position = Vector3(0, 1.675, -4.255)
 mesh = SubResource("DetailMesh_85")
 material_override = SubResource("DetailDark")
-
-[node name="LandingUpperPanel" type="MeshInstance3D" parent="Stairwell/ArchitecturalDetails"]
-position = Vector3(0, 3.26, -4.283)
-mesh = SubResource("DetailMesh_86")
-material_override = SubResource("DetailIvory")
-
-[node name="LandingStile0" type="MeshInstance3D" parent="Stairwell/ArchitecturalDetails"]
-position = Vector3(-1.28, 3.26, -4.245)
-mesh = SubResource("DetailMesh_87")
-material_override = SubResource("DetailWalnut")
-
-[node name="LandingStile1" type="MeshInstance3D" parent="Stairwell/ArchitecturalDetails"]
-position = Vector3(1.28, 3.26, -4.245)
-mesh = SubResource("DetailMesh_87")
-material_override = SubResource("DetailWalnut")
-
-[node name="LandingRail0" type="MeshInstance3D" parent="Stairwell/ArchitecturalDetails"]
-position = Vector3(0, 2.72, -4.245)
-mesh = SubResource("DetailMesh_88")
-material_override = SubResource("DetailWalnut")
-
-[node name="LandingRail1" type="MeshInstance3D" parent="Stairwell/ArchitecturalDetails"]
-position = Vector3(0, 3.8, -4.245)
-mesh = SubResource("DetailMesh_88")
-material_override = SubResource("DetailWalnut")
 
 [node name="UpperGuardCap" type="MeshInstance3D" parent="Stairwell/ArchitecturalDetails"]
 position = Vector3(-0.89, 4.34, -0.08)
@@ -7447,3 +7478,175 @@ shape = SubResource("LiftHeaderShape")
 
 [node name="Elevator" parent="UpperFloor" instance=ExtResource("Elevator")]
 position = Vector3(0, 3.2, 24)
+
+[node name="LandingWindow" type="Node3D" parent="Stairwell"]
+position = Vector3(0, 0, -4.42)
+
+[node name="WallSections" type="Node3D" parent="Stairwell/LandingWindow"]
+
+
+[node name="Lower" type="StaticBody3D" parent="Stairwell/LandingWindow/WallSections"]
+position = Vector3(0, 1.35, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Stairwell/LandingWindow/WallSections/Lower"]
+mesh = SubResource("Window_Mesh_0")
+material_override = SubResource("Wall")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Stairwell/LandingWindow/WallSections/Lower"]
+shape = SubResource("Window_Shape_1")
+
+[node name="Upper" type="StaticBody3D" parent="Stairwell/LandingWindow/WallSections"]
+position = Vector3(0, 4.985, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Stairwell/LandingWindow/WallSections/Upper"]
+mesh = SubResource("Window_Mesh_2")
+material_override = SubResource("Wall")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Stairwell/LandingWindow/WallSections/Upper"]
+shape = SubResource("Window_Shape_3")
+
+[node name="West" type="StaticBody3D" parent="Stairwell/LandingWindow/WallSections"]
+position = Vector3(-1.67, 3.41, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Stairwell/LandingWindow/WallSections/West"]
+mesh = SubResource("Window_Mesh_4")
+material_override = SubResource("Wall")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Stairwell/LandingWindow/WallSections/West"]
+shape = SubResource("Window_Shape_5")
+
+[node name="East" type="StaticBody3D" parent="Stairwell/LandingWindow/WallSections"]
+position = Vector3(1.67, 3.41, 0)
+
+[node name="Mesh" type="MeshInstance3D" parent="Stairwell/LandingWindow/WallSections/East"]
+mesh = SubResource("Window_Mesh_4")
+material_override = SubResource("Wall")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Stairwell/LandingWindow/WallSections/East"]
+shape = SubResource("Window_Shape_5")
+
+[node name="Frame" type="Node3D" parent="Stairwell/LandingWindow"]
+
+
+[node name="WestCasing" type="MeshInstance3D" parent="Stairwell/LandingWindow/Frame"]
+position = Vector3(-1.4, 3.41, 0.148)
+mesh = SubResource("Window_Mesh_6")
+material_override = SubResource("DetailWalnut")
+
+[node name="WestBead" type="MeshInstance3D" parent="Stairwell/LandingWindow/Frame"]
+position = Vector3(-1.337, 3.41, 0.188)
+mesh = SubResource("Window_Mesh_7")
+material_override = SubResource("DetailBrass")
+
+[node name="WestReveal" type="MeshInstance3D" parent="Stairwell/LandingWindow/Frame"]
+position = Vector3(-1.385, 3.41, 0)
+mesh = SubResource("Window_Mesh_8")
+material_override = SubResource("DetailDark")
+
+[node name="WestOuterFrame" type="MeshInstance3D" parent="Stairwell/LandingWindow/Frame"]
+position = Vector3(-1.4, 3.41, -0.135)
+mesh = SubResource("Window_Mesh_9")
+material_override = SubResource("DetailDark")
+
+[node name="EastCasing" type="MeshInstance3D" parent="Stairwell/LandingWindow/Frame"]
+position = Vector3(1.4, 3.41, 0.148)
+mesh = SubResource("Window_Mesh_6")
+material_override = SubResource("DetailWalnut")
+
+[node name="EastBead" type="MeshInstance3D" parent="Stairwell/LandingWindow/Frame"]
+position = Vector3(1.337, 3.41, 0.188)
+mesh = SubResource("Window_Mesh_7")
+material_override = SubResource("DetailBrass")
+
+[node name="EastReveal" type="MeshInstance3D" parent="Stairwell/LandingWindow/Frame"]
+position = Vector3(1.385, 3.41, 0)
+mesh = SubResource("Window_Mesh_8")
+material_override = SubResource("DetailDark")
+
+[node name="EastOuterFrame" type="MeshInstance3D" parent="Stairwell/LandingWindow/Frame"]
+position = Vector3(1.4, 3.41, -0.135)
+mesh = SubResource("Window_Mesh_9")
+material_override = SubResource("DetailDark")
+
+[node name="Lintel" type="MeshInstance3D" parent="Stairwell/LandingWindow/Frame"]
+position = Vector3(0, 4.12, 0.148)
+mesh = SubResource("Window_Mesh_10")
+material_override = SubResource("DetailWalnut")
+
+[node name="LintelBead" type="MeshInstance3D" parent="Stairwell/LandingWindow/Frame"]
+position = Vector3(0, 4.057, 0.188)
+mesh = SubResource("Window_Mesh_11")
+material_override = SubResource("DetailBrass")
+
+[node name="Sill" type="MeshInstance3D" parent="Stairwell/LandingWindow/Frame"]
+position = Vector3(0, 2.69, 0.105)
+mesh = SubResource("Window_Mesh_12")
+material_override = SubResource("DetailRaised")
+
+[node name="SillEdge" type="MeshInstance3D" parent="Stairwell/LandingWindow/Frame"]
+position = Vector3(0, 2.66, 0.301)
+mesh = SubResource("Window_Mesh_13")
+material_override = SubResource("DetailWalnut")
+
+[node name="TopReveal" type="MeshInstance3D" parent="Stairwell/LandingWindow/Frame"]
+position = Vector3(0, 4.105, 0)
+mesh = SubResource("Window_Mesh_14")
+material_override = SubResource("DetailDark")
+
+[node name="BottomReveal" type="MeshInstance3D" parent="Stairwell/LandingWindow/Frame"]
+position = Vector3(0, 2.715, 0)
+mesh = SubResource("Window_Mesh_14")
+material_override = SubResource("DetailDark")
+
+[node name="OuterLintel" type="MeshInstance3D" parent="Stairwell/LandingWindow/Frame"]
+position = Vector3(0, 4.12, -0.135)
+mesh = SubResource("Window_Mesh_15")
+material_override = SubResource("DetailDark")
+
+[node name="OuterSill" type="MeshInstance3D" parent="Stairwell/LandingWindow/Frame"]
+position = Vector3(0, 2.7, -0.16)
+mesh = SubResource("Window_Mesh_16")
+material_override = SubResource("DetailDark")
+
+[node name="Mullion0" type="MeshInstance3D" parent="Stairwell/LandingWindow/Frame"]
+position = Vector3(-0.91, 3.41, 0.015)
+mesh = SubResource("Window_Mesh_17")
+material_override = SubResource("WindowSeal")
+
+[node name="MullionTrim0" type="MeshInstance3D" parent="Stairwell/LandingWindow/Frame"]
+position = Vector3(-0.91, 3.41, 0.105)
+mesh = SubResource("Window_Mesh_18")
+material_override = SubResource("DetailBrass")
+
+[node name="Mullion1" type="MeshInstance3D" parent="Stairwell/LandingWindow/Frame"]
+position = Vector3(0.91, 3.41, 0.015)
+mesh = SubResource("Window_Mesh_17")
+material_override = SubResource("WindowSeal")
+
+[node name="MullionTrim1" type="MeshInstance3D" parent="Stairwell/LandingWindow/Frame"]
+position = Vector3(0.91, 3.41, 0.105)
+mesh = SubResource("Window_Mesh_18")
+material_override = SubResource("DetailBrass")
+
+[node name="Glass" type="StaticBody3D" parent="Stairwell/LandingWindow"]
+position = Vector3(0, 3.41, -0.025)
+
+[node name="Mesh" type="MeshInstance3D" parent="Stairwell/LandingWindow/Glass"]
+mesh = SubResource("Window_Mesh_19")
+material_override = SubResource("WindowGlass")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Stairwell/LandingWindow/Glass"]
+shape = SubResource("Window_Shape_20")
+
+[node name="CoolWindowFill" type="OmniLight3D" parent="Stairwell/LandingWindow"]
+position = Vector3(0, 3.57, 0.31)
+light_color = Color(0.57, 0.72, 1, 1)
+light_energy = 0.19
+omni_range = 2.7
+omni_attenuation = 1.6
+light_bake_mode = 0
+shadow_enabled = false
+
+[node name="CityExterior" parent="." instance=ExtResource("CityExterior")]

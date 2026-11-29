@@ -10,7 +10,7 @@ const RoomDisposal = preload("res://gameplay/room_disposal.gd")
 const State = preload("res://gameplay/hotel_wing/hotel_loop_state.gd")
 const ROOM = preload("res://gameplay/hotel_wing/room.tscn")
 const LOBBY := "res://gameplay/tutorial.tscn"
-const STAGE_SECTIONS := ["GroundFloor", "UpperFloor", "Stairwell",
+const STAGE_SECTIONS := ["GroundFloor", "UpperFloor", "Stairwell", "CityExterior",
     "GroundFloor/ArchitecturalDetails", "UpperFloor/ArchitecturalDetails",
     "Stairwell/ArchitecturalDetails",
     "GroundFloor/ArchitecturalDetails/WallJoinery", "GroundFloor/ArchitecturalDetails/CeilingJoinery",

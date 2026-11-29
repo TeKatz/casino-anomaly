@@ -60,6 +60,37 @@ func _run() -> void:
         return
     var exclude: Array[RID] = [player.get_rid()]
     var space := hotel.get_world_3d().direct_space_state
+    # The former decorative wall panel is now a real glazed opening.
+    var window := room.get_node("Stairwell/LandingWindow") as Node3D
+    var glass := window.get_node("Glass") as StaticBody3D
+    var city := room.get_node("CityExterior") as Node3D
+    var sight_from := room.to_global(Vector3(0, 3.3, -3.55))
+    var sight_to := room.to_global(Vector3(0, 3.3, -6.0))
+    var window_hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(sight_from, sight_to, 1, exclude))
+    if window_hit.is_empty() or window_hit.get("collider") != glass:
+        _fail("Landing window has no solid safety glazing")
+        return
+    var through_glass: Array[RID] = [player.get_rid(), glass.get_rid()]
+    if not space.intersect_ray(PhysicsRayQueryParameters3D.create(sight_from, sight_to, 1, through_glass)).is_empty():
+        _fail("Opaque landing wall still blocks the actual window opening")
+        return
+    for x: float in [-1.6, 1.6]:
+        var side_hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(room.to_global(Vector3(x, 3.3, -3.55)), room.to_global(Vector3(x, 3.3, -6.0)), 1, exclude))
+        if side_hit.is_empty() or not window.is_ancestor_of(side_hit.get("collider")):
+            _fail("Window side wall lost its collision")
+            return
+    if city.find_children("*", "CollisionObject3D", true, false).size() != 0 or city.find_children("*", "Light3D", true, false).size() != 0:
+        _fail("Exterior skyline must be render-only without dynamic lights")
+        return
+    for tier: String in ["Near", "Middle", "Far"]:
+        if city.get_node(tier).get_child_count() < 5:
+            _fail("Missing depth layer in city exterior: " + tier)
+            return
+    var near_tower := city.get_node("Near/WestResidential/MainMass") as MeshInstance3D
+    var far_tower := city.get_node("Far/NorthCenter/MainMass") as MeshInstance3D
+    if near_tower.mesh == null or far_tower.mesh == null or near_tower.global_position.z - far_tower.global_position.z < 35.0:
+        _fail("City exterior has no actual 3D depth")
+        return
     # Sample actual ramp heights, landing, both corridors and their joins.
     var points := [
         Vector3(-0.89,0,0.3), Vector3(-0.89,0,0.0),
@@ -245,6 +276,10 @@ func _run() -> void:
         _fail("Elevator did not hand off to forced next anomaly")
         return
     var second := hotel.get("room") as Node3D
+    var next_city := second.get_node_or_null("CityExterior") as Node3D
+    if next_city == null or not next_city.is_visible_in_tree() or not next_city.has_node("Near/WestResidential/MainMass") or not next_city.has_node("Far/NorthCenter/MainMass"):
+        _fail("City exterior did not survive staged room assembly and elevator handoff")
+        return
     if second.get_instance_id() == first_room_id or player.get_parent() != hotel or (second.get_node("UpperFloor/EastDoor3/Joinery/RoomNumber") as Label3D).text != "606":
         _fail("Persistent player or anomaly failed")
         return
