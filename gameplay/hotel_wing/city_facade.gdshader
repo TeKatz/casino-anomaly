@@ -110,10 +110,15 @@ void fragment() {
         float curtain_side = step(0.5, window_random(cell + vec2(7.0, 9.0), seed));
         float fabric = smoothstep(0.03, 0.10, p.x * (curtain_side * 2.0 - 1.0));
         interior *= mix(1.0, 0.32, curtain * fabric * detail_weight);
-        float tv_pick = step(0.995, window_random(cell + vec2(79.0, 101.0), seed));
-        float tv_time = TIME + tone * 23.0;
-        float tv_wave = 0.60 + 0.23 * sin(tv_time * 1.6) + 0.12 * sin(tv_time * 2.9);
-        vec3 tv_glow = vec3(0.08, 0.14, 0.24) * (0.48 + 0.30 * tv_wave);
+        // Subtle television flicker: rare, irregular and phase-varied so it
+        // never reads as a synchronized effect across the skyline.
+        float tv_pick = step(0.991, window_random(cell + vec2(79.0, 101.0), seed));
+        float tv_phase = tone * 23.0 + window_random(cell + vec2(3.0, 71.0), seed) * 11.0;
+        float tv_time = TIME + tv_phase;
+        float tv_wave = 0.60 + 0.23 * sin(tv_time * (1.35 + 0.55 * tone))
+                + 0.12 * sin(tv_time * (2.55 + 0.35 * tone));
+        vec3 tv_base = mix(vec3(0.06, 0.12, 0.22), vec3(0.10, 0.16, 0.26), tone);
+        vec3 tv_glow = tv_base * (0.48 + 0.30 * tv_wave);
         float tv_mask = rectangle(p - vec2(0.05, -0.06), vec2(0.16, 0.12), aa);
         vec3 panes = mix(glass_color.rgb * (0.68 + 0.32 * tone), interior, lit);
         panes += tv_glow * tv_pick * tv_mask * detail_weight * (1.0 - lit * 0.7);
@@ -135,8 +140,11 @@ void fragment() {
         color *= abs(n.y) > 0.5 ? 0.64 : (n.x < -0.5 ? 0.48 : side ? 0.68 : 0.86);
     }
     if (aviation_beacon) {
-        float pulse = 0.5 + 0.5 * cos(TIME * 2.0 + beacon_phase);
-        color = mix(vec3(0.055, 0.004, 0.002), vec3(1.2, 0.045, 0.015), smoothstep(0.35, 0.90, pulse));
+        // Slow, phase- and frequency-varied red beacon. Each high building
+        // pulses independently so the skyline does not flash in unison.
+        float beacon_frequency = 1.45 + 0.95 * fract(beacon_phase * 0.37 + 0.13);
+        float pulse = 0.5 + 0.5 * cos(TIME * beacon_frequency + beacon_phase);
+        color = mix(vec3(0.055, 0.004, 0.002), vec3(1.15, 0.05, 0.02), smoothstep(0.40, 0.92, pulse));
     }
     // Exterior-only distance + height fog. All opaque architecture,
     // rooftop props and street geometry use the same aerial perspective.

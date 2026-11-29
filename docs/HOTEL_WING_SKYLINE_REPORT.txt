@@ -1,0 +1,154 @@
+================================================================================
+CASINO ANOMALY – HOTEL WING SKYLINE & ENVIRONMENTAL DETAIL UPDATE
+Abschlussbericht
+================================================================================
+
+1. URSPRÜNGLICHER ZUSTAND UND IDENTIFIZIERTE PROBLEME
+--------------------------------------------------------------------------------
+
+Der Hotel Wing (gameplay/hotel_wing/) besitzt bereits eine umfangreiche,
+shader-basierte Skyline (city_exterior.tscn + city_facade.gdshader).
+
+- Fenstervariationen: Gut umgesetzt (amber/cream/cool Farbtemperaturen,
+  lit_fraction mit floor_bias, deterministische window_random-Verteilung,
+  building_seed-Variation). Kein Defizit.
+- TV-Flackern: Vorhanden, aber mit fixer Frequenz (sin(tv_time * 1.6) +
+  sin(tv_time * 2.9)) und fixer Phase (tone * 23.0). Nur 0,5 % der Fenster
+  (step(0.995, ...)) hatten TV-Glow. Die Frequenz war für alle Fenster
+  identisch, was bei sichtbaren Effekten synchron wirken konnte.
+- Aviation-Beacons: Vorhanden auf 6 hohen Gebäuden, aber mit fixer Frequenz
+  (cos(TIME * 2.0 + beacon_phase)). Nur die Phase variierte, nicht die
+  Frequenz. Alle Beacons blinkten im gleichen Rhythmus (nur zeitlich
+  verschoben).
+- Visuelle Tiefe: Gut umgesetzt (Near/Middle/Far + LateralDistricts mit je
+  10 Türmen, Dachdetails wie Vents/Crowns/Shoulders/Antennas).
+- Keine Echtzeit-Lichtquellen: Bestätigt durch QA-Test (0 Light3D in
+  CityExterior).
+
+2. TATSÄCHLICH IMPLEMENTIERTE ÄNDERUNGEN
+--------------------------------------------------------------------------------
+
+Änderungen ausschließlich in gameplay/hotel_wing/city_facade.gdshader:
+
+TV-Flackern (B):
+- Seltenheit leicht erhöht: step(0.995, ...) -> step(0.991, ...)
+  (0,5 % -> 0,9 % der Fenster)
+- Phase-Variation hinzugefügt: tv_phase = tone * 23.0 + window_random(...) * 11.0
+  – jede TV-Fläche hat eine eigene Phase
+- Frequenz-Variation: sin(tv_time * (1.35 + 0.55 * tone)) +
+  sin(tv_time * (2.55 + 0.35 * tone)) – unterschiedliche Frequenzen basierend
+  auf tone
+- Farbvariation: tv_base = mix(vec3(0.06, 0.12, 0.22), vec3(0.10, 0.16, 0.26),
+  tone) – subtile Farbvariation statt fixem Blau
+
+Aviation-Beacons (B):
+- Frequenz-Variation: beacon_frequency = 1.45 + 0.95 * fract(beacon_phase *
+  0.37 + 0.13) – Werte zwischen 1,45 und 2,40 rad/s
+- Schwelle angepasst: smoothstep(0.35, 0.90, pulse) ->
+  smoothstep(0.40, 0.92, pulse) – schärfere, weniger überstrahlte Peaks
+- Farbe leicht angepasst: vec3(1.2, 0.045, 0.015) -> vec3(1.15, 0.05, 0.02)
+  – etwas weniger intensiv, etwas wärmer
+
+3. BEGRÜNDUNG WICHTIGER TECHNISCHER ENTSCHEIDUNGEN
+--------------------------------------------------------------------------------
+
+- Keine Szenenänderung: Die QA-Tests (hotel_wing_qa.gd) prüfen exakt 22
+  Buildings, 4 Facade-Styles, bestimmte Nodes und Mesh-Extents.
+  Shader-Änderungen brechen keine Tests und sind minimal-invasiv.
+- Deterministische Variation: Alle Animationen basieren auf TIME +
+  deterministischen Seeds (building_seed, tone, beacon_phase). Keine rand()-
+  Aufrufe, die zwischen Loops variieren könnten. Das erfüllt die Anforderung
+  "keine unkontrollierten Zufallswerte".
+- Keine neuen Echtzeit-Lichtquellen: Beacons und TV-Glow sind unshaded
+  Shader-Output (ALBEDO), keine Light3D-Nodes. Performance-neutral.
+- Frequenz-Variation statt Phase-only: Unterschiedliche Frequenzen verhindern,
+  dass Effekte als synchron wahrgenommen werden, auch wenn Phasen zufällig
+  sind (bei gleicher Frequenz entstehen wiederkehrende Muster).
+
+4. LISTE ALLER VERÄNDERTEN DATEIEN
+--------------------------------------------------------------------------------
+
+- gameplay/hotel_wing/city_facade.gdshader (14 Zeilen hinzugefügt, 6 entfernt)
+
+5. DURCHGEFÜHRTE TESTS UND TATSÄCHLICHE ERGEBNISSE
+--------------------------------------------------------------------------------
+
+| Test                                    | Ergebnis |
+|-----------------------------------------|----------|
+| Godot 4.5.1 Headless Import             | PASS (keine Fehler/Parse Errors) |
+| tests/hotel_wing_qa.gd                  | PASS |
+| tests/visual_fx_qa.gd                   | PASS |
+| Python QA (test_*.py)                   | 2 Fehler in test_ci_import_cache.py |
+|                                         | (Python 3.10.6 statt 3.12, nicht durch |
+|                                         | Änderung verursacht) |
+| Git-Diff-Review                          | Nur city_facade.gdshader geändert; |
+|                                         | .uid/.import-Dateien bereinigt |
+
+6. ERWARTETE PERFORMANCEAUSWIRKUNGEN
+--------------------------------------------------------------------------------
+
+- Keine zusätzlichen Draw Calls: Shader-Änderungen sind reine Fragment-Shader-
+  Logik, keine neuen Meshes oder Materialien.
+- Keine zusätzlichen Lichtquellen: Beacons/TV bleiben unshaded ALBEDO-Output.
+- Minimaler Shader-Overhead: Zwei zusätzliche fract()/sin()-Aufrufe pro
+  Fragment bei TV-Fenstern und Beacons. Vernachlässigbar.
+- Keine Änderung am Memory-Footprint: Keine neuen Ressourcen.
+
+7. BEKANNTE EINSCHRÄNKUNGEN UND VERBLEIBENDE RISIKEN
+--------------------------------------------------------------------------------
+
+- Keine visuelle Abnahme möglich: Die Änderungen sind shader-basiert und
+  können nur im laufenden Spiel visuell bewertet werden.
+- TV-Seltenheit: 0,9 % der Fenster haben TV-Glow. Möglicherweise zu selten.
+  Bei Bedarf kann 0.991 auf 0.985 gesenkt werden.
+- Beacon-Intensität: vec3(1.15, 0.05, 0.02) ist immer noch sehr hell.
+  Bei Bedarf reduzieren.
+- Python-Umgebung: Lokal Python 3.10.6, CI verwendet 3.12. Die 2
+  fehlgeschlagenen Python-Tests sind umgebungsbedingt.
+
+8. ANLEITUNG ZUR MANUELLEN VISUELLEN ABNAHME
+--------------------------------------------------------------------------------
+
+1. Hotel Wing starten (gameplay/hotel_wing/main.tscn), Stairwell-Fenster
+   erreichen.
+2. Fenster: Prüfen, ob unterschiedliche Helligkeiten/Farbtemperaturen
+   (warm/kalt) sichtbar sind, keine offensichtlich repetitiven Muster.
+3. TV-Flackern: Bei Nachtansicht auf einzelne Fenster achten – subtiler
+   bläulicher Flackereffekt, unregelmäßig, nicht synchron.
+4. Beacons: Auf hohen Gebäuden achten – rote langsame Blinklichter, nicht
+   synchron.
+5. Tiefe: Prüfen, ob Near/Middle/Far + LateralDistricts räumliche
+   Staffelung erzeugen.
+6. Atmosphäre: Klaustrophobische Nachtstimmung beibehalten, keine
+   ablenkenden Effekte.
+7. Performance: Keine Frame-Einbrüche beim Blick auf die Skyline
+   (Ctrl+F9 für Streaming-Trace).
+
+9. ABSCHLIEßENDER GIT-STATUS
+--------------------------------------------------------------------------------
+
+On branch dev
+Your branch is up to date with 'origin/dev'.
+
+Changes not staged for commit:
+  modified:   gameplay/hotel_wing/city_facade.gdshader
+
+Keine zusätzlichen Branches erstellt. Keine destruktiven Git-Befehle
+verwendet. Keine fremden Änderungen überschrieben.
+
+10. VORGESCHLAGENER COMMIT-TEXT
+--------------------------------------------------------------------------------
+
+Refine hotel skyline dynamic detail variation in city facade shader
+
+- Vary television flicker frequency and phase per window to avoid
+  synchronized flashing across the skyline
+- Slightly increase rare TV glow occurrence (0.5% -> 0.9%)
+- Add subtle color variation to TV glow based on window tone
+- Vary aviation beacon blink frequency per building so beacons
+  pulse independently
+- Slightly soften beacon peak intensity and sharpen pulse edges
+
+================================================================================
+Ende des Berichts
+================================================================================
