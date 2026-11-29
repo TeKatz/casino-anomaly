@@ -1,9 +1,10 @@
 extends SceneTree
-## Temporary Forward+ capture harness for the Midnight Pool rebuild.
-## Run with: Godot --path . --script res://tools/pool_build/capture.gd
-## Writes review images outside the project; deleted after the rebuild.
+## Optional rendered review of the authored pool scene; never runs in CI.
+## Run with: Godot --path . --script res://tools/capture_midnight_pool.gd
+## Output lives under Godot user data, not in the repository.
 
-const OUT := "C:/Users/timos/AppData/Local/Temp/opencode/pool_shots"
+const OUT := "user://midnight_pool_review"
+const EmptyBasin = preload("res://gameplay/midnight_pool/empty_basin_anomaly.gd")
 const SHOTS := [
 	{"name": "01_reception", "pos": Vector3(-1.4, 1.65, 16.7), "yaw": -58.0, "pitch": -4.0},
 	{"name": "02_reception_to_corridor", "pos": Vector3(0, 1.65, 16.9), "yaw": 0.0, "pitch": -1.0},
@@ -19,7 +20,18 @@ const SHOTS := [
 
 
 func _initialize() -> void:
-	DirAccess.make_dir_recursive_absolute(OUT)
+	call_deferred("_run")
+
+
+func _run() -> void:
+	if DisplayServer.get_name() == "headless":
+		push_error("Midnight Pool capture needs a real renderer, not --headless.")
+		quit(1)
+		return
+	if DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(OUT)) != OK:
+		push_error("Could not create screenshot directory: " + OUT)
+		quit(1)
+		return
 	var window := root
 	window.size = Vector2i(1600, 900)
 	var packed: PackedScene = load("res://gameplay/midnight_pool/room.tscn")
@@ -31,22 +43,30 @@ func _initialize() -> void:
 	camera.far = 120.0
 	camera.current = true
 	root.add_child(camera)
-	var water := room.get_node_or_null("PoolWater") as MeshInstance3D
+	var handler := EmptyBasin.new()
 	for shot in SHOTS:
-		var anomaly: bool = shot["name"] == "10_basin_anomaly"
-		if water != null:
-			if anomaly:
-				water.position.y = -1.2
-				water.scale.y = 0.05
-			else:
-				water.position.y = 0.0
-				water.scale.y = 1.0
+		if shot["name"] == "10_basin_anomaly":
+			handler.apply(room, {})
+		else:
+			handler.revert(room, {})
 		camera.position = shot["pos"]
 		camera.rotation_degrees = Vector3(shot["pitch"], shot["yaw"], 0.0)
 		for i in range(24):
 			await process_frame
+		await RenderingServer.frame_post_draw
 		var image := root.get_texture().get_image()
-		var path := OUT.path_join(shot["name"] + ".png")
+		if image == null or image.is_empty():
+			push_error("No rendered image for " + str(shot["name"]))
+			quit(1)
+			return
+		var path := OUT.path_join(str(shot["name"]) + ".png")
 		var result := image.save_png(path)
-		print("CAPTURE %s -> %s (%s)" % [shot["name"], path, result])
+		if result != OK:
+			push_error("Screenshot save failed: " + path + " (" + str(result) + ")")
+			quit(1)
+			return
+		print("CAPTURE %s -> %s" % [shot["name"], ProjectSettings.globalize_path(path)])
+	room.queue_free()
+	camera.queue_free()
+	await process_frame
 	quit()

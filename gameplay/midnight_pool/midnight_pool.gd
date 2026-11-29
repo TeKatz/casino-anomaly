@@ -5,7 +5,6 @@ const Loc = preload("res://gameplay/localization.gd")
 const DoorPrompt = preload("res://ui/door_prompt.gd")
 const DevMenu = preload("res://ui/anomaly_dev_menu.gd")
 const State = preload("res://gameplay/midnight_pool/midnight_pool_loop_state.gd")
-const ROOM = preload("res://gameplay/midnight_pool/room.tscn")
 const LOBBY := "res://gameplay/tutorial.tscn"
 
 enum Phase { WALK, TRANSITION, COMPLETE, LEAVING }
@@ -25,20 +24,17 @@ var finishing := false
 var choice_taken := false
 var _return_requested := false
 var fade_rect: ColorRect
-var _transitioning := false
-var debug_visit := false
+var debug_visit := true
 
 func _ready() -> void:
 	var loader := get_node_or_null("/root/SceneLoader")
-	debug_visit = loader != null and bool(loader.get("debug_visit")) and str(loader.get("target_path")) == scene_file_path
+	# Direct editor launches and frozen visits are isolated from profile saves.
+	debug_visit = loader == null or not bool(loader.call("pool_public_access_enabled")) or bool(loader.get("debug_visit")) or str(loader.get("target_path")) != scene_file_path
 	prompt = DoorPrompt.new()
 	add_child(prompt)
 	var dev := DevMenu.new()
 	dev.name = "AnomalyDevMenu"
 	player.add_child(dev)
-	var settings := get_node_or_null("/root/GameSettings")
-	if settings != null:
-		settings.options_changed.connect(_on_settings_changed)
 	_build_fade()
 	_configure_room(room, true)
 	_fade_to(0.0, 0.9)
@@ -69,9 +65,6 @@ func _sync_exit() -> void:
 
 func _apply_anomaly(target: Node3D, id: String) -> void:
 	state.apply(target, id)
-
-func _on_settings_changed(_key: String) -> void:
-	pass
 
 func _loader_active() -> bool:
 	var loader := get_node_or_null("/root/SceneLoader")
@@ -139,7 +132,6 @@ func _commit_choice(is_anomaly: bool) -> bool:
 	last_choice = 1 if is_anomaly else 0
 	choice_taken = true
 	phase = Phase.TRANSITION
-	_transitioning = true
 	player.call("interaction_vibration")
 	player.call("set_interaction_locked", true)
 	prompt.call("set_prompt_visible", false)
@@ -169,7 +161,6 @@ func _next_round() -> void:
 	_reset_round()
 	await _fade_to(0.0, 0.70)
 	phase = Phase.WALK
-	_transitioning = false
 	player.call("set_interaction_locked", false)
 
 func _reset_round() -> void:
@@ -266,5 +257,3 @@ func pool_restart() -> void:
 		phase = Phase.LEAVING
 		player.call("set_interaction_locked", true)
 
-func _exit_tree() -> void:
-	pass

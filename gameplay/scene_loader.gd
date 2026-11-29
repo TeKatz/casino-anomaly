@@ -10,6 +10,8 @@ const FitCenter = preload("res://ui/fit_centered_panel.gd")
 const Loc = preload("res://gameplay/localization.gd")
 const ButtonSkin = preload("res://ui/luminous_button.gd")
 const POOL_SCENE := "res://gameplay/midnight_pool/main.tscn"
+# Frozen prototype. Re-enable only after the dedicated pool acceptance pass.
+const POOL_PUBLIC_ACCESS := false
 const SCENES := ["res://gameplay/tutorial.tscn", "res://gameplay/casino/main.tscn", "res://gameplay/hotel_wing/main.tscn", POOL_SCENE]
 const BACKGROUND_SHADER = preload("res://ui/abstract_menu.gdshader")
 
@@ -185,8 +187,14 @@ func _build_screen() -> void:
     _refresh_locale()
 
 
+func pool_public_access_enabled() -> bool:
+    return POOL_PUBLIC_ACCESS
+
+
 func travel_to(path: String, complete_intro: bool = false, test_visit: bool = false) -> bool:
     if active or not SCENES.has(path) or (test_visit and path != POOL_SCENE):
+        return false
+    if path == POOL_SCENE and not POOL_PUBLIC_ACCESS and not test_visit:
         return false
     active = true
     failed = false

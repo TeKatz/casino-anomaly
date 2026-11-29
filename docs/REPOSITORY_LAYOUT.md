@@ -7,6 +7,8 @@ runtime algorithms, save data or Windows distribution layout.
 | Location | Responsibility |
 |---|---|
 | `gameplay/casino/` | Main casino scene, hall, atmosphere and furniture placement |
+| `gameplay/hotel_wing/` | Hotel Wing, active next development area |
+| `gameplay/midnight_pool/` | Frozen prototype, developer-only; see [handoff](MIDNIGHT_POOL_HANDOFF.md) |
 | `gameplay/` | Player, tutorial, dialogue, progression, anomalies, streaming and settings |
 | `ui/` | Main menu scene and script, HUD, dialogs, UI components |
 | `assets/materials/` | Shared authored PBR materials formerly at the root |

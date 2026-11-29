@@ -57,7 +57,6 @@ func _run() -> void:
     if not exit_door.has_node("LoopPanel/Display"):
         _fail("Pool exit loop panel missing")
         return
-    var exit_script = exit_door.get_script()
     exit_door.call("set_selectable", true)
     var normal_button := exit_door.get_node("NormalButton")
     var anomaly_button := exit_door.get_node("AnomalyButton")
@@ -181,21 +180,13 @@ func _test_lobby_entry() -> bool:
     profiles.set("stats", {"classic_completions": 1, "hotel_wing_completions": 1})
     lobby.call("_refresh_hint")
     lobby.call("_unhandled_input", interact)
-    if not bool(loader.get("active")) or str(loader.get("target_path")) != POOL_PATH:
-        _fail("Unlocked pool door did not start the scene transition")
+    if bool(loader.get("active")) or bool(lobby.call("_midnight_pool_unlocked")):
+        _fail("Frozen pool door opened after hotel completion")
         return false
-    if not await _wait_scene(POOL_PATH, loader):
-        _fail("Pool scene transition failed")
-        return false
-    if bool(current_scene.get("debug_visit")):
-        _fail("Regular door incorrectly created a debug visit")
-        return false
-    current_scene.call("_return_to_lobby")
-    if not await _wait_scene(LOBBY_PATH, loader):
-        _fail("Pool return to lobby failed")
+    if bool(loader.call("travel_to", POOL_PATH)):
+        _fail("SceneLoader accepted a non-developer visit to the frozen pool")
         return false
     profiles.set("stats", {"classic_completions": 1})
-    lobby = current_scene as Node3D
     lobby.call("_refresh_hint")
     var menu := lobby.get_node("Player/AnomalyDevMenu")
     menu.call("_open_menu")
@@ -204,6 +195,9 @@ func _test_lobby_entry() -> bool:
         _fail("Lobby developer test entry missing")
         return false
     button.pressed.emit()
+    if not bool(loader.get("active")) or not bool(loader.get("debug_visit")) or str(loader.get("target_path")) != POOL_PATH:
+        _fail("Developer entry did not request isolated pool travel")
+        return false
     if not await _wait_scene(POOL_PATH, loader):
         _fail("Developer pool entry did not load")
         return false
@@ -213,6 +207,10 @@ func _test_lobby_entry() -> bool:
     current_scene.call("_record_completion")
     if int((profiles.get("stats") as Dictionary).get("midnight_pool_completions", 0)) != 0:
         _fail("Developer visit wrote completion progress")
+        return false
+    current_scene.call("_return_to_lobby")
+    if not await _wait_scene(LOBBY_PATH, loader):
+        _fail("Developer pool return to lobby failed")
         return false
     profiles.set("active_slot", old_slot)
     profiles.set("stats", old_stats)

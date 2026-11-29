@@ -79,7 +79,7 @@ func _refresh_hint() -> void:
                 key = "tutorial.main_casino"
             elif bay == hotel_door:
                 key = "tutorial.hotel_wing" if _hotel_unlocked() else "tutorial.hotel_locked"
-            elif bay == midnight_pool_door:
+            elif bay == midnight_pool_door and _midnight_pool_public():
                 key = "tutorial.midnight_pool" if _midnight_pool_unlocked() else "tutorial.midnight_pool_locked"
             sign.text = Loc.t(key, self)
 
@@ -90,7 +90,14 @@ func _hotel_unlocked() -> bool:
     var stats: Dictionary = profiles.call("get_stats")
     return int(stats.get("classic_completions", 0)) > 0
 
+func _midnight_pool_public() -> bool:
+    var loader := get_node_or_null("/root/SceneLoader")
+    return loader != null and bool(loader.call("pool_public_access_enabled"))
+
+
 func _midnight_pool_unlocked() -> bool:
+    if not _midnight_pool_public():
+        return false
     var profiles := get_node_or_null("/root/ProfileManager")
     if profiles == null or int(profiles.get("active_slot")) <= 0:
         return false
