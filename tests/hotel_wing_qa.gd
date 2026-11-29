@@ -120,11 +120,21 @@ func _run() -> void:
         if mat == null or mat.shader == null:
             _fail("City geometry bypasses unified exterior fog")
             return
-        if mat.shader.resource_path.ends_with("city_facade.gdshader") and not bool(mat.get_shader_parameter("solid_surface")):
-            var cuboid := mesh_node.mesh as BoxMesh
-            if cuboid == null or mesh_node.get_instance_shader_parameter("building_extent") != cuboid.size:
-                _fail("Facade window layout does not match mesh extents: " + str(mesh_node.get_path()))
+        if mat.shader.resource_path.ends_with("city_facade.gdshader"):
+            # Headless RenderingServer does not supply implicit shader
+            # defaults. Every facade/trim material declares this explicitly.
+            var solid: Variant = mat.get_shader_parameter("solid_surface")
+            if typeof(solid) != TYPE_BOOL:
+                _fail("Missing explicit facade surface type: " + str(mesh_node.get_path()))
                 return
+            if solid == false:
+                var cuboid := mesh_node.mesh as BoxMesh
+                if cuboid == null or mesh_node.get_instance_shader_parameter("building_extent") != cuboid.size:
+                    _fail("Facade window layout does not match mesh extents: " + str(mesh_node.get_path()))
+                    return
+        elif mat.shader.resource_path != "res://gameplay/hotel_wing/city_sky.gdshader":
+            _fail("Unexpected shader without exterior fog: " + str(mesh_node.get_path()))
+            return
         if str(mesh_node.name).begins_with("MetalFin") or str(mesh_node.name).begins_with("FrontPier"):
             _fail("Old scaffold-like facade geometry remains")
             return

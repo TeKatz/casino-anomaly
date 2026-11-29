@@ -12,6 +12,8 @@ shader_parameter/window_size = Vector2(0.62, 0.65)
 shader_parameter/lit_fraction = 0.26
 shader_parameter/light_strength = 0.82
 shader_parameter/facade_style = 0
+shader_parameter/solid_surface = false
+
 
 [sub_resource type="ShaderMaterial" id="NearBlue"]
 shader = ExtResource("Facade")
@@ -22,6 +24,7 @@ shader_parameter/window_size = Vector2(0.8, 0.75)
 shader_parameter/lit_fraction = 0.32
 shader_parameter/light_strength = 0.76
 shader_parameter/facade_style = 1
+shader_parameter/solid_surface = false
 
 
 [sub_resource type="ShaderMaterial" id="Far"]
@@ -33,6 +36,8 @@ shader_parameter/window_size = Vector2(0.68, 0.64)
 shader_parameter/lit_fraction = 0.23
 shader_parameter/light_strength = 0.52
 shader_parameter/facade_style = 1
+shader_parameter/solid_surface = false
+
 
 [sub_resource type="ShaderMaterial" id="RoofNear"]
 shader = ExtResource("Facade")
@@ -314,6 +319,8 @@ shader_parameter/window_size = Vector2(0.67, 0.67)
 shader_parameter/lit_fraction = 0.27
 shader_parameter/light_strength = 0.78
 shader_parameter/facade_style = 2
+shader_parameter/solid_surface = false
+
 
 [sub_resource type="ShaderMaterial" id="MiddleDeco"]
 shader = ExtResource("Facade")
@@ -324,6 +331,8 @@ shader_parameter/window_size = Vector2(0.48, 0.7)
 shader_parameter/lit_fraction = 0.22
 shader_parameter/light_strength = 0.76
 shader_parameter/facade_style = 3
+shader_parameter/solid_surface = false
+
 
 [sub_resource type="ShaderMaterial" id="MiddleOffice"]
 shader = ExtResource("Facade")
@@ -334,6 +343,8 @@ shader_parameter/window_size = Vector2(0.83, 0.77)
 shader_parameter/lit_fraction = 0.32
 shader_parameter/light_strength = 0.72
 shader_parameter/facade_style = 1
+shader_parameter/solid_surface = false
+
 
 [sub_resource type="ShaderMaterial" id="MiddleResidential"]
 shader = ExtResource("Facade")
@@ -344,6 +355,8 @@ shader_parameter/window_size = Vector2(0.66, 0.61)
 shader_parameter/lit_fraction = 0.25
 shader_parameter/light_strength = 0.66
 shader_parameter/facade_style = 2
+shader_parameter/solid_surface = false
+
 
 [sub_resource type="ShaderMaterial" id="FarStone"]
 shader = ExtResource("Facade")
@@ -354,6 +367,7 @@ shader_parameter/window_size = Vector2(0.5, 0.65)
 shader_parameter/lit_fraction = 0.2
 shader_parameter/light_strength = 0.53
 shader_parameter/facade_style = 3
+shader_parameter/solid_surface = false
 
 
 [sub_resource type="ShaderMaterial" id="StoneTrim"]
