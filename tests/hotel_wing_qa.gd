@@ -91,6 +91,28 @@ func _run() -> void:
     if near_tower.mesh == null or far_tower.mesh == null or near_tower.global_position.z - far_tower.global_position.z < 35.0:
         _fail("City exterior has no actual 3D depth")
         return
+    var pane_mesh := glass.get_node("Mesh") as MeshInstance3D
+    var pane_material := pane_mesh.material_override as ShaderMaterial
+    if pane_material == null or pane_material.shader == null or pane_material.shader.resource_path != "res://gameplay/hotel_wing/window_glass.gdshader":
+        _fail("Window must use the dedicated low-glare glass shader")
+        return
+    var facade_styles: Dictionary = {}
+    var building_count := 0
+    for tier: String in ["Near", "Middle", "Far"]:
+        for tower in city.get_node(tier).get_children():
+            var mass := tower.get_node_or_null("MainMass") as MeshInstance3D
+            if mass == null:
+                _fail("City building lost its authored main mass")
+                return
+            var material := mass.material_override as ShaderMaterial
+            if material == null or material.shader == null:
+                _fail("City building lost its facade shader")
+                return
+            facade_styles[material.get_shader_parameter("facade_style")] = true
+            building_count += 1
+    if building_count != 22 or facade_styles.size() != 4 or not city.has_node("Middle/CentralTower/FacadeArchitecture/DecoCrownUpper"):
+        _fail("City phase two architectural variety is incomplete")
+        return
     # Sample actual ramp heights, landing, both corridors and their joins.
     var points := [
         Vector3(-0.89,0,0.3), Vector3(-0.89,0,0.0),
