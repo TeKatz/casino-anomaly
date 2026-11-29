@@ -245,7 +245,8 @@ func _run() -> void:
                     return
                 points.append(Vector3(sign_x * 2.15, y, room_door.position.z))
             for z: float in [10.2, 12.0, 13.8]:
-                for x: float in [2.35, 2.8, 3.45, 4.35]:
+                # Furniture now occupies the rear of each alcove. Preserve the full front approach.
+                for x: float in [2.35, 2.8, 3.45]:
                     points.append(Vector3(sign_x * x, y, z))
             var wall_ray := PhysicsRayQueryParameters3D.create(Vector3(sign_x * 4.4, y + 1.3, 12.0), Vector3(sign_x * 5.5, y + 1.3, 12.0), 1, exclude)
             var wall_hit := space.intersect_ray(wall_ray)
@@ -259,6 +260,29 @@ func _run() -> void:
                 return
         for z: float in [0.5, 2.0, 4.0, 6.0, 8.0, 9.6, 12.0, 14.4, 16.0, 18.0, 20.0, 22.0, 23.4]:
             points.append(Vector3(0, y, z))
+    # Each uniquely furnished alcove has a collision body in its intended
+    # footprint, without replacing the open approach tested above.
+    for entry in [
+        ["GroundFloor/WestAlcove/LoungeFurnishings/Sofa", Vector3(-4.45, 0.38, 11.44)],
+        ["GroundFloor/EastAlcove/ConsoleFurnishings/Console", Vector3(4.52, 0.45, 12.0)],
+        ["UpperFloor/WestAlcove/ReadingFurnishings/Armchair0", Vector3(-4.44, 3.65, 10.75)],
+        ["UpperFloor/EastAlcove/GalleryFurnishings/PortraitPedestal", Vector3(4.49, 3.7, 12.0)]
+    ]:
+        var furnishing := room.get_node_or_null(entry[0]) as StaticBody3D
+        var center: Vector3 = entry[1]
+        var furniture_hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(0, center.y, center.z), center, 1, exclude))
+        if furnishing == null or furniture_hit.is_empty() or furniture_hit.get("collider") != furnishing:
+            _fail("Missing or incorrect furniture collision: " + str(entry[0]))
+            return
+    for floor_name: String in ["GroundFloor", "UpperFloor"]:
+        var portals := room.get_node(floor_name + "/ArchitecturalDetails/SpatialPortals")
+        if portals.get_child_count() != 4:
+            _fail("Missing corridor spatial portals")
+            return
+        for portal in portals.get_children():
+            if not portal.has_node("WestPier/CollisionShape3D") or not portal.has_node("EastPier/CollisionShape3D") or not portal.has_node("Transom/CollisionShape3D"):
+                _fail("Incomplete structural portal")
+                return
     # Each authored room door has its own numbered joinery. The details
     # are visual only: the existing physical architecture remains authoritative.
     var numbers := {}
