@@ -1,4 +1,4 @@
-[gd_scene load_steps=144 format=3]
+[gd_scene load_steps=171 format=3]
 
 [ext_resource type="Shader" path="res://gameplay/hotel_wing/city_facade.gdshader" id="Facade"]
 [ext_resource type="Shader" path="res://gameplay/hotel_wing/city_sky.gdshader" id="Sky"]
@@ -7,11 +7,9 @@
 shader = ExtResource("Facade")
 shader_parameter/facade_color = Color(0.11, 0.12, 0.135, 1)
 shader_parameter/glass_color = Color(0.025, 0.035, 0.05, 1)
-shader_parameter/haze_color = Color(0.095, 0.13, 0.19, 1)
 shader_parameter/window_pitch = Vector2(1.55, 2.85)
 shader_parameter/window_size = Vector2(0.62, 0.65)
 shader_parameter/lit_fraction = 0.26
-shader_parameter/haze_amount = 0.08
 shader_parameter/light_strength = 0.82
 shader_parameter/facade_style = 0
 
@@ -19,77 +17,59 @@ shader_parameter/facade_style = 0
 shader = ExtResource("Facade")
 shader_parameter/facade_color = Color(0.075, 0.105, 0.15, 1)
 shader_parameter/glass_color = Color(0.018, 0.032, 0.055, 1)
-shader_parameter/haze_color = Color(0.095, 0.13, 0.19, 1)
 shader_parameter/window_pitch = Vector2(1.85, 3.1)
 shader_parameter/window_size = Vector2(0.8, 0.75)
 shader_parameter/lit_fraction = 0.32
-shader_parameter/haze_amount = 0.12
 shader_parameter/light_strength = 0.76
 shader_parameter/facade_style = 1
 
-[sub_resource type="ShaderMaterial" id="Middle"]
-shader = ExtResource("Facade")
-shader_parameter/facade_color = Color(0.1, 0.12, 0.15, 1)
-shader_parameter/glass_color = Color(0.027, 0.04, 0.06, 1)
-shader_parameter/haze_color = Color(0.095, 0.13, 0.19, 1)
-shader_parameter/window_pitch = Vector2(1.65, 2.95)
-shader_parameter/window_size = Vector2(0.58, 0.65)
-shader_parameter/lit_fraction = 0.25
-shader_parameter/haze_amount = 0.25
-shader_parameter/light_strength = 0.68
-shader_parameter/facade_style = 0
 
 [sub_resource type="ShaderMaterial" id="Far"]
 shader = ExtResource("Facade")
 shader_parameter/facade_color = Color(0.085, 0.11, 0.15, 1)
 shader_parameter/glass_color = Color(0.035, 0.05, 0.075, 1)
-shader_parameter/haze_color = Color(0.095, 0.13, 0.19, 1)
 shader_parameter/window_pitch = Vector2(1.95, 3.05)
 shader_parameter/window_size = Vector2(0.68, 0.64)
 shader_parameter/lit_fraction = 0.23
-shader_parameter/haze_amount = 0.47
 shader_parameter/light_strength = 0.52
 shader_parameter/facade_style = 1
 
-[sub_resource type="StandardMaterial3D" id="RoofNear"]
-shading_mode = 0
-albedo_color = Color(0.075, 0.09, 0.115, 1)
-roughness = 1.0
+[sub_resource type="ShaderMaterial" id="RoofNear"]
+shader = ExtResource("Facade")
+shader_parameter/facade_color = Color(0.065, 0.077, 0.095, 1)
+shader_parameter/solid_surface = true
 
-[sub_resource type="StandardMaterial3D" id="RoofMiddle"]
-shading_mode = 0
-albedo_color = Color(0.085, 0.105, 0.14, 1)
-roughness = 1.0
+[sub_resource type="ShaderMaterial" id="RoofMiddle"]
+shader = ExtResource("Facade")
+shader_parameter/facade_color = Color(0.067, 0.082, 0.107, 1)
+shader_parameter/solid_surface = true
 
-[sub_resource type="StandardMaterial3D" id="RoofFar"]
-shading_mode = 0
-albedo_color = Color(0.095, 0.13, 0.19, 1)
-roughness = 1.0
+[sub_resource type="ShaderMaterial" id="RoofFar"]
+shader = ExtResource("Facade")
+shader_parameter/facade_color = Color(0.06, 0.075, 0.1, 1)
+shader_parameter/solid_surface = true
 
-[sub_resource type="StandardMaterial3D" id="BeaconRed"]
-shading_mode = 0
-albedo_color = Color(0.95, 0.16, 0.1, 1)
-roughness = 1.0
-emission_enabled = true
-emission = Color(0.85, 0.08, 0.04, 1)
-emission_energy_multiplier = 1.0
+[sub_resource type="ShaderMaterial" id="BeaconRed"]
+shader = ExtResource("Facade")
+shader_parameter/facade_color = Color(0.75, 0.035, 0.02, 1)
+shader_parameter/solid_surface = true
 
-[sub_resource type="StandardMaterial3D" id="StreetDark"]
-shading_mode = 0
-albedo_color = Color(0.045, 0.055, 0.075, 1)
-roughness = 1.0
+[sub_resource type="ShaderMaterial" id="StreetDark"]
+shader = ExtResource("Facade")
+shader_parameter/facade_color = Color(0.03, 0.037, 0.052, 1)
+shader_parameter/solid_surface = true
 
 [sub_resource type="ShaderMaterial" id="SkyMaterial"]
 shader = ExtResource("Sky")
 
 [sub_resource type="SphereMesh" id="SkyMesh"]
-radius = 140.0
-height = 280.0
+radius = 205.0
+height = 410.0
 radial_segments = 48
 rings = 24
 
 [sub_resource type="BoxMesh" id="CityBox_0"]
-size = Vector3(160, 0.5, 110)
+size = Vector3(300, 0.5, 150)
 
 [sub_resource type="BoxMesh" id="CityBox_1"]
 size = Vector3(5.8, 30.6, 7.4)
@@ -329,11 +309,9 @@ size = Vector3(5.43, 0.24, 6.45)
 shader = ExtResource("Facade")
 shader_parameter/facade_color = Color(0.13, 0.115, 0.1, 1)
 shader_parameter/glass_color = Color(0.035, 0.038, 0.045, 1)
-shader_parameter/haze_color = Color(0.095, 0.13, 0.19, 1)
 shader_parameter/window_pitch = Vector2(1.68, 2.7)
 shader_parameter/window_size = Vector2(0.67, 0.67)
 shader_parameter/lit_fraction = 0.27
-shader_parameter/haze_amount = 0.09
 shader_parameter/light_strength = 0.78
 shader_parameter/facade_style = 2
 
@@ -341,11 +319,9 @@ shader_parameter/facade_style = 2
 shader = ExtResource("Facade")
 shader_parameter/facade_color = Color(0.13, 0.125, 0.11, 1)
 shader_parameter/glass_color = Color(0.029, 0.038, 0.053, 1)
-shader_parameter/haze_color = Color(0.095, 0.13, 0.19, 1)
 shader_parameter/window_pitch = Vector2(1.45, 3.05)
 shader_parameter/window_size = Vector2(0.48, 0.7)
 shader_parameter/lit_fraction = 0.22
-shader_parameter/haze_amount = 0.25
 shader_parameter/light_strength = 0.76
 shader_parameter/facade_style = 3
 
@@ -353,11 +329,9 @@ shader_parameter/facade_style = 3
 shader = ExtResource("Facade")
 shader_parameter/facade_color = Color(0.08, 0.115, 0.16, 1)
 shader_parameter/glass_color = Color(0.02, 0.04, 0.07, 1)
-shader_parameter/haze_color = Color(0.095, 0.13, 0.19, 1)
 shader_parameter/window_pitch = Vector2(2.12, 3.22)
 shader_parameter/window_size = Vector2(0.83, 0.77)
 shader_parameter/lit_fraction = 0.32
-shader_parameter/haze_amount = 0.29
 shader_parameter/light_strength = 0.72
 shader_parameter/facade_style = 1
 
@@ -365,11 +339,9 @@ shader_parameter/facade_style = 1
 shader = ExtResource("Facade")
 shader_parameter/facade_color = Color(0.125, 0.105, 0.1, 1)
 shader_parameter/glass_color = Color(0.03, 0.04, 0.055, 1)
-shader_parameter/haze_color = Color(0.095, 0.13, 0.19, 1)
 shader_parameter/window_pitch = Vector2(1.8, 2.72)
 shader_parameter/window_size = Vector2(0.66, 0.61)
 shader_parameter/lit_fraction = 0.25
-shader_parameter/haze_amount = 0.28
 shader_parameter/light_strength = 0.66
 shader_parameter/facade_style = 2
 
@@ -377,99 +349,63 @@ shader_parameter/facade_style = 2
 shader = ExtResource("Facade")
 shader_parameter/facade_color = Color(0.1, 0.115, 0.14, 1)
 shader_parameter/glass_color = Color(0.04, 0.05, 0.07, 1)
-shader_parameter/haze_color = Color(0.095, 0.13, 0.19, 1)
 shader_parameter/window_pitch = Vector2(1.6, 3.12)
 shader_parameter/window_size = Vector2(0.5, 0.65)
 shader_parameter/lit_fraction = 0.2
-shader_parameter/haze_amount = 0.5
 shader_parameter/light_strength = 0.53
 shader_parameter/facade_style = 3
 
-[sub_resource type="StandardMaterial3D" id="NearMetal"]
-shading_mode = 0
-albedo_color = Color(0.14, 0.17, 0.21, 1)
-roughness = 1.0
 
-[sub_resource type="StandardMaterial3D" id="StoneTrim"]
-shading_mode = 0
-albedo_color = Color(0.15, 0.145, 0.13, 1)
-roughness = 1.0
+[sub_resource type="ShaderMaterial" id="StoneTrim"]
+shader = ExtResource("Facade")
+shader_parameter/facade_color = Color(0.1, 0.091, 0.077, 1)
+shader_parameter/solid_surface = true
 
-[sub_resource type="StandardMaterial3D" id="MiddleTrim"]
-shading_mode = 0
-albedo_color = Color(0.115, 0.13, 0.155, 1)
-roughness = 1.0
+[sub_resource type="ShaderMaterial" id="MiddleTrim"]
+shader = ExtResource("Facade")
+shader_parameter/facade_color = Color(0.078, 0.09, 0.11, 1)
+shader_parameter/solid_surface = true
 
-[sub_resource type="StandardMaterial3D" id="FarTrim"]
-shading_mode = 0
-albedo_color = Color(0.1, 0.13, 0.18, 1)
-roughness = 1.0
+[sub_resource type="ShaderMaterial" id="FarTrim"]
+shader = ExtResource("Facade")
+shader_parameter/facade_color = Color(0.062, 0.081, 0.11, 1)
+shader_parameter/solid_surface = true
 
-[sub_resource type="StandardMaterial3D" id="RoadSurface"]
-shading_mode = 0
-albedo_color = Color(0.028, 0.036, 0.052, 1)
-roughness = 1.0
+[sub_resource type="ShaderMaterial" id="RoadSurface"]
+shader = ExtResource("Facade")
+shader_parameter/facade_color = Color(0.022, 0.028, 0.04, 1)
+shader_parameter/solid_surface = true
 
-[sub_resource type="StandardMaterial3D" id="RoadMark"]
-shading_mode = 0
-albedo_color = Color(0.13, 0.12, 0.085, 1)
-roughness = 1.0
+[sub_resource type="ShaderMaterial" id="RoadMark"]
+shader = ExtResource("Facade")
+shader_parameter/facade_color = Color(0.085, 0.079, 0.055, 1)
+shader_parameter/solid_surface = true
 
-[sub_resource type="StandardMaterial3D" id="RoofVent"]
-shading_mode = 0
-albedo_color = Color(0.065, 0.085, 0.11, 1)
-roughness = 1.0
+[sub_resource type="ShaderMaterial" id="RoofVent"]
+shader = ExtResource("Facade")
+shader_parameter/facade_color = Color(0.046, 0.057, 0.075, 1)
+shader_parameter/solid_surface = true
 
-[sub_resource type="BoxMesh" id="CityDetail_0"]
-size = Vector3(6.04, 0.15, 7.64)
 
-[sub_resource type="BoxMesh" id="CityDetail_1"]
-size = Vector3(0.15, 30.25, 0.1)
 
-[sub_resource type="BoxMesh" id="CityDetail_2"]
-size = Vector3(0.1, 30.25, 0.16)
 
-[sub_resource type="BoxMesh" id="CityDetail_3"]
-size = Vector3(6.54, 0.15, 8.44)
 
-[sub_resource type="BoxMesh" id="CityDetail_4"]
-size = Vector3(0.08, 35.82, 0.14)
 
-[sub_resource type="BoxMesh" id="CityDetail_5"]
-size = Vector3(7.84, 0.15, 8.84)
 
-[sub_resource type="BoxMesh" id="CityDetail_6"]
-size = Vector3(0.15, 43.15, 0.1)
 
-[sub_resource type="BoxMesh" id="CityDetail_7"]
-size = Vector3(0.1, 43.15, 0.16)
 
-[sub_resource type="BoxMesh" id="CityDetail_8"]
-size = Vector3(8.34, 0.15, 10.24)
 
-[sub_resource type="BoxMesh" id="CityDetail_9"]
-size = Vector3(0.15, 32.35, 0.1)
 
-[sub_resource type="BoxMesh" id="CityDetail_10"]
-size = Vector3(0.1, 32.35, 0.16)
 
 [sub_resource type="BoxMesh" id="CityDetail_11"]
 size = Vector3(1.053, 0.68, 1.7)
 
-[sub_resource type="BoxMesh" id="CityDetail_12"]
-size = Vector3(5.44, 0.15, 5.64)
 
-[sub_resource type="BoxMesh" id="CityDetail_13"]
-size = Vector3(0.15, 22.55, 0.1)
 
-[sub_resource type="BoxMesh" id="CityDetail_14"]
-size = Vector3(0.1, 22.55, 0.16)
 
 [sub_resource type="BoxMesh" id="CityDetail_15"]
 size = Vector3(0.676, 0.68, 0.918)
 
-[sub_resource type="BoxMesh" id="CityDetail_16"]
-size = Vector3(0.15, 41.45, 0.1)
 
 [sub_resource type="BoxMesh" id="CityDetail_17"]
 size = Vector3(6.612, 0.64, 7.052)
@@ -480,44 +416,20 @@ size = Vector3(3.268, 0.56, 3.698)
 [sub_resource type="BoxMesh" id="CityDetail_19"]
 size = Vector3(0.24, 1.42, 0.27)
 
-[sub_resource type="BoxMesh" id="CityDetail_20"]
-size = Vector3(7.34, 0.15, 8.24)
 
-[sub_resource type="BoxMesh" id="CityDetail_21"]
-size = Vector3(0.08, 34.62, 0.14)
 
-[sub_resource type="BoxMesh" id="CityDetail_22"]
-size = Vector3(6.64, 0.15, 7.24)
 
-[sub_resource type="BoxMesh" id="CityDetail_23"]
-size = Vector3(0.15, 31.25, 0.1)
 
-[sub_resource type="BoxMesh" id="CityDetail_24"]
-size = Vector3(9.24, 0.15, 10.74)
 
-[sub_resource type="BoxMesh" id="CityDetail_25"]
-size = Vector3(0.15, 46.65, 0.1)
 
-[sub_resource type="BoxMesh" id="CityDetail_26"]
-size = Vector3(9.44, 0.15, 9.24)
 
-[sub_resource type="BoxMesh" id="CityDetail_27"]
-size = Vector3(0.08, 43.62, 0.14)
 
-[sub_resource type="BoxMesh" id="CityDetail_28"]
-size = Vector3(6.24, 0.15, 7.54)
 
-[sub_resource type="BoxMesh" id="CityDetail_29"]
-size = Vector3(0.15, 29.45, 0.1)
 
 [sub_resource type="BoxMesh" id="CityDetail_30"]
 size = Vector3(0.78, 0.68, 1.241)
 
-[sub_resource type="BoxMesh" id="CityDetail_31"]
-size = Vector3(4.74, 0.15, 7.04)
 
-[sub_resource type="BoxMesh" id="CityDetail_32"]
-size = Vector3(0.08, 50.62, 0.14)
 
 [sub_resource type="BoxMesh" id="CityDetail_33"]
 size = Vector3(9.28, 0.42, 12.28)
@@ -537,6 +449,174 @@ size = Vector3(116, 0.026, 4.2)
 [sub_resource type="BoxMesh" id="CityDetail_38"]
 size = Vector3(0.1, 0.007, 2.15)
 
+[sub_resource type="BoxMesh" id="Phase3Box_0"]
+size = Vector3(5.88, 0.28, 7.48)
+
+[sub_resource type="BoxMesh" id="Phase3Box_1"]
+size = Vector3(5.92, 0.075, 7.52)
+
+[sub_resource type="BoxMesh" id="Phase3Box_2"]
+size = Vector3(0.16, 29.85, 0.035)
+
+[sub_resource type="BoxMesh" id="Phase3Box_3"]
+size = Vector3(0.25, 0.18, 0.075)
+
+[sub_resource type="BoxMesh" id="Phase3Box_4"]
+size = Vector3(6.38, 0.28, 8.28)
+
+[sub_resource type="BoxMesh" id="Phase3Box_5"]
+size = Vector3(6.42, 0.075, 8.32)
+
+[sub_resource type="BoxMesh" id="Phase3Box_6"]
+size = Vector3(0.16, 35.45, 0.035)
+
+[sub_resource type="BoxMesh" id="Phase3Box_7"]
+size = Vector3(7.68, 0.28, 8.68)
+
+[sub_resource type="BoxMesh" id="Phase3Box_8"]
+size = Vector3(7.72, 0.075, 8.72)
+
+[sub_resource type="BoxMesh" id="Phase3Box_9"]
+size = Vector3(0.16, 42.75, 0.035)
+
+[sub_resource type="BoxMesh" id="Phase3Box_10"]
+size = Vector3(8.18, 0.28, 10.08)
+
+[sub_resource type="BoxMesh" id="Phase3Box_11"]
+size = Vector3(8.22, 0.075, 10.12)
+
+[sub_resource type="BoxMesh" id="Phase3Box_12"]
+size = Vector3(0.16, 31.95, 0.035)
+
+[sub_resource type="BoxMesh" id="Phase3Box_13"]
+size = Vector3(5.28, 0.28, 5.48)
+
+[sub_resource type="BoxMesh" id="Phase3Box_14"]
+size = Vector3(5.32, 0.075, 5.52)
+
+[sub_resource type="BoxMesh" id="Phase3Box_15"]
+size = Vector3(0.16, 22.15, 0.035)
+
+[sub_resource type="BoxMesh" id="Phase3Box_16"]
+size = Vector3(7.18, 0.28, 8.08)
+
+[sub_resource type="BoxMesh" id="Phase3Box_17"]
+size = Vector3(7.22, 0.075, 8.12)
+
+[sub_resource type="BoxMesh" id="Phase3Box_18"]
+size = Vector3(6.48, 0.28, 7.08)
+
+[sub_resource type="BoxMesh" id="Phase3Box_19"]
+size = Vector3(6.52, 0.075, 7.12)
+
+[sub_resource type="BoxMesh" id="Phase3Box_20"]
+size = Vector3(9.08, 0.28, 10.58)
+
+[sub_resource type="BoxMesh" id="Phase3Box_21"]
+size = Vector3(9.12, 0.075, 10.62)
+
+[sub_resource type="BoxMesh" id="Phase3Box_22"]
+size = Vector3(9.28, 0.28, 9.08)
+
+[sub_resource type="BoxMesh" id="Phase3Box_23"]
+size = Vector3(9.32, 0.075, 9.12)
+
+[sub_resource type="BoxMesh" id="Phase3Box_24"]
+size = Vector3(6.08, 0.28, 7.38)
+
+[sub_resource type="BoxMesh" id="Phase3Box_25"]
+size = Vector3(6.12, 0.075, 7.42)
+
+[sub_resource type="BoxMesh" id="Phase3Box_26"]
+size = Vector3(4.58, 0.28, 6.88)
+
+[sub_resource type="BoxMesh" id="Phase3Box_27"]
+size = Vector3(4.62, 0.075, 6.92)
+
+[sub_resource type="BoxMesh" id="Phase3Box_28"]
+size = Vector3(6.8, 30, 5.4)
+
+[sub_resource type="BoxMesh" id="Phase3Box_29"]
+size = Vector3(6.96, 0.24, 5.56)
+
+[sub_resource type="BoxMesh" id="Phase3Box_30"]
+size = Vector3(3.944, 1.3, 3.132)
+
+[sub_resource type="BoxMesh" id="Phase3Box_31"]
+size = Vector3(4.08, 0.16, 3.24)
+
+[sub_resource type="BoxMesh" id="Phase3Box_32"]
+size = Vector3(8.2, 39, 6.8)
+
+[sub_resource type="BoxMesh" id="Phase3Box_33"]
+size = Vector3(8.36, 0.24, 6.96)
+
+[sub_resource type="BoxMesh" id="Phase3Box_34"]
+size = Vector3(9, 34.5, 8)
+
+[sub_resource type="BoxMesh" id="Phase3Box_35"]
+size = Vector3(9.16, 0.24, 8.16)
+
+[sub_resource type="BoxMesh" id="Phase3Box_36"]
+size = Vector3(10.2, 46, 8.6)
+
+[sub_resource type="BoxMesh" id="Phase3Box_37"]
+size = Vector3(10.36, 0.24, 8.76)
+
+[sub_resource type="BoxMesh" id="Phase3Box_38"]
+size = Vector3(5.916, 1.3, 4.988)
+
+[sub_resource type="BoxMesh" id="Phase3Box_39"]
+size = Vector3(6.12, 0.16, 5.16)
+
+[sub_resource type="BoxMesh" id="Phase3Box_40"]
+size = Vector3(7.8, 41.4, 8)
+
+[sub_resource type="BoxMesh" id="Phase3Box_41"]
+size = Vector3(7.96, 0.24, 8.16)
+
+[sub_resource type="BoxMesh" id="Phase3Box_42"]
+size = Vector3(9.5, 50, 10)
+
+[sub_resource type="BoxMesh" id="Phase3Box_43"]
+size = Vector3(9.66, 0.24, 10.16)
+
+[sub_resource type="BoxMesh" id="Phase3Box_44"]
+size = Vector3(12, 58, 11)
+
+[sub_resource type="BoxMesh" id="Phase3Box_45"]
+size = Vector3(12.16, 0.24, 11.16)
+
+[sub_resource type="BoxMesh" id="Phase3Box_46"]
+size = Vector3(6.96, 1.3, 6.38)
+
+[sub_resource type="BoxMesh" id="Phase3Box_47"]
+size = Vector3(7.2, 0.16, 6.6)
+
+[sub_resource type="BoxMesh" id="Phase3Box_48"]
+size = Vector3(12.5, 52, 10.4)
+
+[sub_resource type="BoxMesh" id="Phase3Box_49"]
+size = Vector3(12.66, 0.24, 10.56)
+
+[sub_resource type="BoxMesh" id="Phase3Box_50"]
+size = Vector3(14, 64, 12)
+
+[sub_resource type="BoxMesh" id="Phase3Box_51"]
+size = Vector3(14.16, 0.24, 12.16)
+
+[sub_resource type="BoxMesh" id="Phase3Box_52"]
+size = Vector3(14, 61, 15)
+
+[sub_resource type="BoxMesh" id="Phase3Box_53"]
+size = Vector3(14.16, 0.24, 15.16)
+
+[sub_resource type="BoxMesh" id="Phase3Box_54"]
+size = Vector3(8.12, 1.3, 8.7)
+
+[sub_resource type="BoxMesh" id="Phase3Box_55"]
+size = Vector3(8.4, 0.16, 9)
+
 [node name="CityExterior" type="Node3D"]
 
 
@@ -548,7 +628,7 @@ cast_shadow = 0
 gi_mode = 0
 
 [node name="StreetBase" type="MeshInstance3D" parent="."]
-position = Vector3(0, -24.3, -52)
+position = Vector3(0, -24.3, -70)
 mesh = SubResource("CityBox_0")
 material_override = SubResource("StreetDark")
 cast_shadow = 0
@@ -567,6 +647,7 @@ material_override = SubResource("NearResidential")
 cast_shadow = 0
 gi_mode = 0
 instance_shader_parameters/building_seed = 1
+instance_shader_parameters/building_extent = Vector3(5.8, 30.6, 7.4)
 
 [node name="RoofCoping" type="MeshInstance3D" parent="Near/WestResidential"]
 position = Vector3(0, 6.73, 0)
@@ -582,6 +663,7 @@ material_override = SubResource("NearResidential")
 cast_shadow = 0
 gi_mode = 0
 instance_shader_parameters/building_seed = 2
+instance_shader_parameters/building_extent = Vector3(3.828, 1.55, 4.662)
 
 [node name="UpperCoping" type="MeshInstance3D" parent="Near/WestResidential"]
 position = Vector3(0, 8.53, 0)
@@ -600,6 +682,7 @@ material_override = SubResource("NearBlue")
 cast_shadow = 0
 gi_mode = 0
 instance_shader_parameters/building_seed = 3
+instance_shader_parameters/building_extent = Vector3(6.3, 36.2, 8.2)
 
 [node name="RoofCoping" type="MeshInstance3D" parent="Near/EastOffice"]
 position = Vector3(0, 12.33, 0)
@@ -615,6 +698,7 @@ material_override = SubResource("NearBlue")
 cast_shadow = 0
 gi_mode = 0
 instance_shader_parameters/building_seed = 4
+instance_shader_parameters/building_extent = Vector3(4.158, 1.55, 5.166)
 
 [node name="UpperCoping" type="MeshInstance3D" parent="Near/EastOffice"]
 position = Vector3(0, 14.13, 0)
@@ -633,6 +717,7 @@ material_override = SubResource("NearBlue")
 cast_shadow = 0
 gi_mode = 0
 instance_shader_parameters/building_seed = 5
+instance_shader_parameters/building_extent = Vector3(7.6, 43.5, 8.6)
 
 [node name="RoofCoping" type="MeshInstance3D" parent="Near/WestSideTower"]
 position = Vector3(0, 19.63, 0)
@@ -648,6 +733,7 @@ material_override = SubResource("NearBlue")
 cast_shadow = 0
 gi_mode = 0
 instance_shader_parameters/building_seed = 6
+instance_shader_parameters/building_extent = Vector3(5.016, 1.55, 5.418)
 
 [node name="UpperCoping" type="MeshInstance3D" parent="Near/WestSideTower"]
 position = Vector3(0, 21.43, 0)
@@ -680,6 +766,7 @@ material_override = SubResource("NearResidential")
 cast_shadow = 0
 gi_mode = 0
 instance_shader_parameters/building_seed = 7
+instance_shader_parameters/building_extent = Vector3(8.1, 32.7, 10)
 
 [node name="RoofCoping" type="MeshInstance3D" parent="Near/EastSideTower"]
 position = Vector3(0, 8.83, 0)
@@ -705,6 +792,7 @@ material_override = SubResource("NearStone")
 cast_shadow = 0
 gi_mode = 0
 instance_shader_parameters/building_seed = 8
+instance_shader_parameters/building_extent = Vector3(5.2, 22.9, 5.4)
 
 [node name="RoofCoping" type="MeshInstance3D" parent="Near/LowCenter"]
 position = Vector3(0, -0.97, 0)
@@ -733,6 +821,7 @@ material_override = SubResource("MiddleDeco")
 cast_shadow = 0
 gi_mode = 0
 instance_shader_parameters/building_seed = 9
+instance_shader_parameters/building_extent = Vector3(7.6, 41.8, 8.6)
 
 [node name="RoofCoping" type="MeshInstance3D" parent="Middle/CentralTower"]
 position = Vector3(0, 17.93, 0)
@@ -748,6 +837,7 @@ material_override = SubResource("MiddleDeco")
 cast_shadow = 0
 gi_mode = 0
 instance_shader_parameters/building_seed = 10
+instance_shader_parameters/building_extent = Vector3(5.016, 2.4, 5.418)
 
 [node name="UpperCoping" type="MeshInstance3D" parent="Middle/CentralTower"]
 position = Vector3(0, 20.58, 0)
@@ -780,6 +870,7 @@ material_override = SubResource("MiddleOffice")
 cast_shadow = 0
 gi_mode = 0
 instance_shader_parameters/building_seed = 11
+instance_shader_parameters/building_extent = Vector3(7.1, 35, 8)
 
 [node name="RoofCoping" type="MeshInstance3D" parent="Middle/WestOffice"]
 position = Vector3(0, 11.13, 0)
@@ -795,6 +886,7 @@ material_override = SubResource("MiddleOffice")
 cast_shadow = 0
 gi_mode = 0
 instance_shader_parameters/building_seed = 12
+instance_shader_parameters/building_extent = Vector3(4.686, 2.4, 5.04)
 
 [node name="UpperCoping" type="MeshInstance3D" parent="Middle/WestOffice"]
 position = Vector3(0, 13.78, 0)
@@ -813,6 +905,7 @@ material_override = SubResource("MiddleResidential")
 cast_shadow = 0
 gi_mode = 0
 instance_shader_parameters/building_seed = 13
+instance_shader_parameters/building_extent = Vector3(6.4, 31.6, 7)
 
 [node name="RoofCoping" type="MeshInstance3D" parent="Middle/EastResidential"]
 position = Vector3(0, 7.73, 0)
@@ -838,6 +931,7 @@ material_override = SubResource("MiddleDeco")
 cast_shadow = 0
 gi_mode = 0
 instance_shader_parameters/building_seed = 14
+instance_shader_parameters/building_extent = Vector3(9, 47, 10.5)
 
 [node name="RoofCoping" type="MeshInstance3D" parent="Middle/WestHighrise"]
 position = Vector3(0, 23.13, 0)
@@ -853,6 +947,7 @@ material_override = SubResource("MiddleDeco")
 cast_shadow = 0
 gi_mode = 0
 instance_shader_parameters/building_seed = 15
+instance_shader_parameters/building_extent = Vector3(5.94, 2.4, 6.615)
 
 [node name="UpperCoping" type="MeshInstance3D" parent="Middle/WestHighrise"]
 position = Vector3(0, 25.78, 0)
@@ -885,6 +980,7 @@ material_override = SubResource("MiddleOffice")
 cast_shadow = 0
 gi_mode = 0
 instance_shader_parameters/building_seed = 16
+instance_shader_parameters/building_extent = Vector3(9.2, 44, 9)
 
 [node name="RoofCoping" type="MeshInstance3D" parent="Middle/EastHighrise"]
 position = Vector3(0, 20.13, 0)
@@ -900,6 +996,7 @@ material_override = SubResource("MiddleOffice")
 cast_shadow = 0
 gi_mode = 0
 instance_shader_parameters/building_seed = 17
+instance_shader_parameters/building_extent = Vector3(6.072, 2.4, 5.67)
 
 [node name="UpperCoping" type="MeshInstance3D" parent="Middle/EastHighrise"]
 position = Vector3(0, 22.78, 0)
@@ -918,6 +1015,7 @@ material_override = SubResource("MiddleResidential")
 cast_shadow = 0
 gi_mode = 0
 instance_shader_parameters/building_seed = 18
+instance_shader_parameters/building_extent = Vector3(6, 29.8, 7.3)
 
 [node name="RoofCoping" type="MeshInstance3D" parent="Middle/CentralLow"]
 position = Vector3(0, 5.93, 0)
@@ -943,6 +1041,7 @@ material_override = SubResource("MiddleOffice")
 cast_shadow = 0
 gi_mode = 0
 instance_shader_parameters/building_seed = 19
+instance_shader_parameters/building_extent = Vector3(4.5, 51, 6.8)
 
 [node name="RoofCoping" type="MeshInstance3D" parent="Middle/EastSlim"]
 position = Vector3(0, 27.13, 0)
@@ -958,6 +1057,7 @@ material_override = SubResource("MiddleOffice")
 cast_shadow = 0
 gi_mode = 0
 instance_shader_parameters/building_seed = 20
+instance_shader_parameters/building_extent = Vector3(2.97, 2.4, 4.284)
 
 [node name="UpperCoping" type="MeshInstance3D" parent="Middle/EastSlim"]
 position = Vector3(0, 29.78, 0)
@@ -993,6 +1093,7 @@ material_override = SubResource("Far")
 cast_shadow = 0
 gi_mode = 0
 instance_shader_parameters/building_seed = 21
+instance_shader_parameters/building_extent = Vector3(10, 48, 12)
 
 [node name="RoofCoping" type="MeshInstance3D" parent="Far/NorthWest"]
 position = Vector3(0, 24.13, 0)
@@ -1008,6 +1109,7 @@ material_override = SubResource("Far")
 cast_shadow = 0
 gi_mode = 0
 instance_shader_parameters/building_seed = 22
+instance_shader_parameters/building_extent = Vector3(6.6, 2.9, 7.56)
 
 [node name="UpperCoping" type="MeshInstance3D" parent="Far/NorthWest"]
 position = Vector3(0, 27.28, 0)
@@ -1026,6 +1128,7 @@ material_override = SubResource("Far")
 cast_shadow = 0
 gi_mode = 0
 instance_shader_parameters/building_seed = 23
+instance_shader_parameters/building_extent = Vector3(9, 42, 10)
 
 [node name="RoofCoping" type="MeshInstance3D" parent="Far/WestCluster"]
 position = Vector3(0, 18.13, 0)
@@ -1044,6 +1147,7 @@ material_override = SubResource("FarStone")
 cast_shadow = 0
 gi_mode = 0
 instance_shader_parameters/building_seed = 24
+instance_shader_parameters/building_extent = Vector3(9, 62, 12)
 
 [node name="RoofCoping" type="MeshInstance3D" parent="Far/WestSpire"]
 position = Vector3(0, 38.13, 0)
@@ -1059,6 +1163,7 @@ material_override = SubResource("FarStone")
 cast_shadow = 0
 gi_mode = 0
 instance_shader_parameters/building_seed = 25
+instance_shader_parameters/building_extent = Vector3(5.94, 2.9, 7.56)
 
 [node name="UpperCoping" type="MeshInstance3D" parent="Far/WestSpire"]
 position = Vector3(0, 41.28, 0)
@@ -1091,6 +1196,7 @@ material_override = SubResource("FarStone")
 cast_shadow = 0
 gi_mode = 0
 instance_shader_parameters/building_seed = 26
+instance_shader_parameters/building_extent = Vector3(10, 53, 10)
 
 [node name="RoofCoping" type="MeshInstance3D" parent="Far/NorthCenter"]
 position = Vector3(0, 29.13, 0)
@@ -1106,6 +1212,7 @@ material_override = SubResource("FarStone")
 cast_shadow = 0
 gi_mode = 0
 instance_shader_parameters/building_seed = 27
+instance_shader_parameters/building_extent = Vector3(6.6, 2.9, 6.3)
 
 [node name="UpperCoping" type="MeshInstance3D" parent="Far/NorthCenter"]
 position = Vector3(0, 32.28, 0)
@@ -1124,6 +1231,7 @@ material_override = SubResource("Far")
 cast_shadow = 0
 gi_mode = 0
 instance_shader_parameters/building_seed = 28
+instance_shader_parameters/building_extent = Vector3(11, 58, 12)
 
 [node name="RoofCoping" type="MeshInstance3D" parent="Far/NorthEast"]
 position = Vector3(0, 34.13, 0)
@@ -1139,6 +1247,7 @@ material_override = SubResource("Far")
 cast_shadow = 0
 gi_mode = 0
 instance_shader_parameters/building_seed = 29
+instance_shader_parameters/building_extent = Vector3(7.26, 2.9, 7.56)
 
 [node name="UpperCoping" type="MeshInstance3D" parent="Far/NorthEast"]
 position = Vector3(0, 37.28, 0)
@@ -1171,6 +1280,7 @@ material_override = SubResource("Far")
 cast_shadow = 0
 gi_mode = 0
 instance_shader_parameters/building_seed = 30
+instance_shader_parameters/building_extent = Vector3(9.3, 43, 11)
 
 [node name="RoofCoping" type="MeshInstance3D" parent="Far/EastCluster"]
 position = Vector3(0, 19.13, 0)
@@ -1186,6 +1296,7 @@ material_override = SubResource("Far")
 cast_shadow = 0
 gi_mode = 0
 instance_shader_parameters/building_seed = 31
+instance_shader_parameters/building_extent = Vector3(6.138, 2.9, 6.93)
 
 [node name="UpperCoping" type="MeshInstance3D" parent="Far/EastCluster"]
 position = Vector3(0, 22.28, 0)
@@ -1204,6 +1315,7 @@ material_override = SubResource("Far")
 cast_shadow = 0
 gi_mode = 0
 instance_shader_parameters/building_seed = 32
+instance_shader_parameters/building_extent = Vector3(13, 51, 12)
 
 [node name="RoofCoping" type="MeshInstance3D" parent="Far/OuterEast"]
 position = Vector3(0, 27.13, 0)
@@ -1222,6 +1334,7 @@ material_override = SubResource("FarStone")
 cast_shadow = 0
 gi_mode = 0
 instance_shader_parameters/building_seed = 33
+instance_shader_parameters/building_extent = Vector3(13, 45, 13)
 
 [node name="RoofCoping" type="MeshInstance3D" parent="Far/OuterWest"]
 position = Vector3(0, 21.13, 0)
@@ -1240,6 +1353,7 @@ material_override = SubResource("FarStone")
 cast_shadow = 0
 gi_mode = 0
 instance_shader_parameters/building_seed = 34
+instance_shader_parameters/building_extent = Vector3(7, 63, 9)
 
 [node name="RoofCoping" type="MeshInstance3D" parent="Far/FarEastSlim"]
 position = Vector3(0, 39.13, 0)
@@ -1255,6 +1369,7 @@ material_override = SubResource("FarStone")
 cast_shadow = 0
 gi_mode = 0
 instance_shader_parameters/building_seed = 35
+instance_shader_parameters/building_extent = Vector3(4.62, 2.9, 5.67)
 
 [node name="UpperCoping" type="MeshInstance3D" parent="Far/FarEastSlim"]
 position = Vector3(0, 42.28, 0)
@@ -1287,6 +1402,7 @@ material_override = SubResource("Far")
 cast_shadow = 0
 gi_mode = 0
 instance_shader_parameters/building_seed = 36
+instance_shader_parameters/building_extent = Vector3(8, 58, 10)
 
 [node name="RoofCoping" type="MeshInstance3D" parent="Far/FarWestSlim"]
 position = Vector3(0, 34.13, 0)
@@ -1302,6 +1418,7 @@ material_override = SubResource("Far")
 cast_shadow = 0
 gi_mode = 0
 instance_shader_parameters/building_seed = 37
+instance_shader_parameters/building_extent = Vector3(5.28, 2.9, 6.3)
 
 [node name="UpperCoping" type="MeshInstance3D" parent="Far/FarWestSlim"]
 position = Vector3(0, 37.28, 0)
@@ -1312,200 +1429,11 @@ gi_mode = 0
 
 [node name="FacadeArchitecture" type="Node3D" parent="Near/WestResidential"]
 
-[node name="Cornice0" type="MeshInstance3D" parent="Near/WestResidential/FacadeArchitecture"]
-position = Vector3(0, 5.8, 0)
-mesh = SubResource("CityDetail_0")
-material_override = SubResource("StoneTrim")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="Cornice1" type="MeshInstance3D" parent="Near/WestResidential/FacadeArchitecture"]
-position = Vector3(0, -4.416, 0)
-mesh = SubResource("CityDetail_0")
-material_override = SubResource("StoneTrim")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="Cornice2" type="MeshInstance3D" parent="Near/WestResidential/FacadeArchitecture"]
-position = Vector3(0, -14.208, 0)
-mesh = SubResource("CityDetail_0")
-material_override = SubResource("StoneTrim")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="FrontPier0" type="MeshInstance3D" parent="Near/WestResidential/FacadeArchitecture"]
-position = Vector3(-2.71, -8.7, 3.718)
-mesh = SubResource("CityDetail_1")
-material_override = SubResource("StoneTrim")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="SidePier0" type="MeshInstance3D" parent="Near/WestResidential/FacadeArchitecture"]
-position = Vector3(-2.918, -8.7, -1.48)
-mesh = SubResource("CityDetail_2")
-material_override = SubResource("StoneTrim")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="FrontPier1" type="MeshInstance3D" parent="Near/WestResidential/FacadeArchitecture"]
-position = Vector3(2.71, -8.7, 3.718)
-mesh = SubResource("CityDetail_1")
-material_override = SubResource("StoneTrim")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="SidePier1" type="MeshInstance3D" parent="Near/WestResidential/FacadeArchitecture"]
-position = Vector3(2.918, -8.7, -1.48)
-mesh = SubResource("CityDetail_2")
-material_override = SubResource("StoneTrim")
-cast_shadow = 0
-gi_mode = 0
-
 [node name="FacadeArchitecture" type="Node3D" parent="Near/EastOffice"]
-
-[node name="Cornice0" type="MeshInstance3D" parent="Near/EastOffice/FacadeArchitecture"]
-position = Vector3(0, 11.4, 0)
-mesh = SubResource("CityDetail_3")
-material_override = SubResource("NearMetal")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="Cornice1" type="MeshInstance3D" parent="Near/EastOffice/FacadeArchitecture"]
-position = Vector3(0, -0.832, 0)
-mesh = SubResource("CityDetail_3")
-material_override = SubResource("NearMetal")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="Cornice2" type="MeshInstance3D" parent="Near/EastOffice/FacadeArchitecture"]
-position = Vector3(0, -12.416, 0)
-mesh = SubResource("CityDetail_3")
-material_override = SubResource("NearMetal")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="MetalFin0" type="MeshInstance3D" parent="Near/EastOffice/FacadeArchitecture"]
-position = Vector3(-1.953, -5.9, 4.13)
-mesh = SubResource("CityDetail_4")
-material_override = SubResource("NearMetal")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="MetalFin1" type="MeshInstance3D" parent="Near/EastOffice/FacadeArchitecture"]
-position = Vector3(0, -5.9, 4.13)
-mesh = SubResource("CityDetail_4")
-material_override = SubResource("NearMetal")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="MetalFin2" type="MeshInstance3D" parent="Near/EastOffice/FacadeArchitecture"]
-position = Vector3(1.953, -5.9, 4.13)
-mesh = SubResource("CityDetail_4")
-material_override = SubResource("NearMetal")
-cast_shadow = 0
-gi_mode = 0
 
 [node name="FacadeArchitecture" type="Node3D" parent="Near/WestSideTower"]
 
-[node name="Cornice0" type="MeshInstance3D" parent="Near/WestSideTower/FacadeArchitecture"]
-position = Vector3(0, 18.7, 0)
-mesh = SubResource("CityDetail_5")
-material_override = SubResource("NearMetal")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="Cornice1" type="MeshInstance3D" parent="Near/WestSideTower/FacadeArchitecture"]
-position = Vector3(0, 3.84, 0)
-mesh = SubResource("CityDetail_5")
-material_override = SubResource("NearMetal")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="Cornice2" type="MeshInstance3D" parent="Near/WestSideTower/FacadeArchitecture"]
-position = Vector3(0, -10.08, 0)
-mesh = SubResource("CityDetail_5")
-material_override = SubResource("NearMetal")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="FrontPier0" type="MeshInstance3D" parent="Near/WestSideTower/FacadeArchitecture"]
-position = Vector3(-3.61, -2.25, 4.318)
-mesh = SubResource("CityDetail_6")
-material_override = SubResource("NearMetal")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="SidePier0" type="MeshInstance3D" parent="Near/WestSideTower/FacadeArchitecture"]
-position = Vector3(-3.818, -2.25, -1.72)
-mesh = SubResource("CityDetail_7")
-material_override = SubResource("NearMetal")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="FrontPier1" type="MeshInstance3D" parent="Near/WestSideTower/FacadeArchitecture"]
-position = Vector3(3.61, -2.25, 4.318)
-mesh = SubResource("CityDetail_6")
-material_override = SubResource("NearMetal")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="SidePier1" type="MeshInstance3D" parent="Near/WestSideTower/FacadeArchitecture"]
-position = Vector3(3.818, -2.25, -1.72)
-mesh = SubResource("CityDetail_7")
-material_override = SubResource("NearMetal")
-cast_shadow = 0
-gi_mode = 0
-
 [node name="FacadeArchitecture" type="Node3D" parent="Near/EastSideTower"]
-
-[node name="Cornice0" type="MeshInstance3D" parent="Near/EastSideTower/FacadeArchitecture"]
-position = Vector3(0, 7.9, 0)
-mesh = SubResource("CityDetail_8")
-material_override = SubResource("StoneTrim")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="Cornice1" type="MeshInstance3D" parent="Near/EastSideTower/FacadeArchitecture"]
-position = Vector3(0, -3.072, 0)
-mesh = SubResource("CityDetail_8")
-material_override = SubResource("StoneTrim")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="Cornice2" type="MeshInstance3D" parent="Near/EastSideTower/FacadeArchitecture"]
-position = Vector3(0, -13.536, 0)
-mesh = SubResource("CityDetail_8")
-material_override = SubResource("StoneTrim")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="FrontPier0" type="MeshInstance3D" parent="Near/EastSideTower/FacadeArchitecture"]
-position = Vector3(-3.86, -7.65, 5.018)
-mesh = SubResource("CityDetail_9")
-material_override = SubResource("StoneTrim")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="SidePier0" type="MeshInstance3D" parent="Near/EastSideTower/FacadeArchitecture"]
-position = Vector3(-4.068, -7.65, -2)
-mesh = SubResource("CityDetail_10")
-material_override = SubResource("StoneTrim")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="FrontPier1" type="MeshInstance3D" parent="Near/EastSideTower/FacadeArchitecture"]
-position = Vector3(3.86, -7.65, 5.018)
-mesh = SubResource("CityDetail_9")
-material_override = SubResource("StoneTrim")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="SidePier1" type="MeshInstance3D" parent="Near/EastSideTower/FacadeArchitecture"]
-position = Vector3(4.068, -7.65, -2)
-mesh = SubResource("CityDetail_10")
-material_override = SubResource("StoneTrim")
-cast_shadow = 0
-gi_mode = 0
 
 [node name="Vent0" type="MeshInstance3D" parent="Near/EastSideTower/FacadeArchitecture"]
 position = Vector3(-1.944, 9.21, 2.4)
@@ -1523,55 +1451,6 @@ gi_mode = 0
 
 [node name="FacadeArchitecture" type="Node3D" parent="Near/LowCenter"]
 
-[node name="Cornice0" type="MeshInstance3D" parent="Near/LowCenter/FacadeArchitecture"]
-position = Vector3(0, -1.9, 0)
-mesh = SubResource("CityDetail_12")
-material_override = SubResource("NearMetal")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="Cornice1" type="MeshInstance3D" parent="Near/LowCenter/FacadeArchitecture"]
-position = Vector3(0, -9.344, 0)
-mesh = SubResource("CityDetail_12")
-material_override = SubResource("NearMetal")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="Cornice2" type="MeshInstance3D" parent="Near/LowCenter/FacadeArchitecture"]
-position = Vector3(0, -16.672, 0)
-mesh = SubResource("CityDetail_12")
-material_override = SubResource("NearMetal")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="FrontPier0" type="MeshInstance3D" parent="Near/LowCenter/FacadeArchitecture"]
-position = Vector3(-2.41, -12.55, 2.718)
-mesh = SubResource("CityDetail_13")
-material_override = SubResource("NearMetal")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="SidePier0" type="MeshInstance3D" parent="Near/LowCenter/FacadeArchitecture"]
-position = Vector3(-2.618, -12.55, -1.08)
-mesh = SubResource("CityDetail_14")
-material_override = SubResource("NearMetal")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="FrontPier1" type="MeshInstance3D" parent="Near/LowCenter/FacadeArchitecture"]
-position = Vector3(2.41, -12.55, 2.718)
-mesh = SubResource("CityDetail_13")
-material_override = SubResource("NearMetal")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="SidePier1" type="MeshInstance3D" parent="Near/LowCenter/FacadeArchitecture"]
-position = Vector3(2.618, -12.55, -1.08)
-mesh = SubResource("CityDetail_14")
-material_override = SubResource("NearMetal")
-cast_shadow = 0
-gi_mode = 0
-
 [node name="Vent0" type="MeshInstance3D" parent="Near/LowCenter/FacadeArchitecture"]
 position = Vector3(-1.248, -0.59, 1.296)
 mesh = SubResource("CityDetail_15")
@@ -1587,34 +1466,6 @@ cast_shadow = 0
 gi_mode = 0
 
 [node name="FacadeArchitecture" type="Node3D" parent="Middle/CentralTower"]
-
-[node name="Cornice0" type="MeshInstance3D" parent="Middle/CentralTower/FacadeArchitecture"]
-position = Vector3(0, 17.15, 0)
-mesh = SubResource("CityDetail_5")
-material_override = SubResource("MiddleTrim")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="Cornice1" type="MeshInstance3D" parent="Middle/CentralTower/FacadeArchitecture"]
-position = Vector3(0, -1.01, 0)
-mesh = SubResource("CityDetail_5")
-material_override = SubResource("MiddleTrim")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="FrontPier0" type="MeshInstance3D" parent="Middle/CentralTower/FacadeArchitecture"]
-position = Vector3(-3.61, -3.1, 4.318)
-mesh = SubResource("CityDetail_16")
-material_override = SubResource("MiddleTrim")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="FrontPier1" type="MeshInstance3D" parent="Middle/CentralTower/FacadeArchitecture"]
-position = Vector3(3.61, -3.1, 4.318)
-mesh = SubResource("CityDetail_16")
-material_override = SubResource("MiddleTrim")
-cast_shadow = 0
-gi_mode = 0
 
 [node name="DecoCrownLower" type="MeshInstance3D" parent="Middle/CentralTower/FacadeArchitecture"]
 position = Vector3(0, 18.25, 0)
@@ -1646,167 +1497,13 @@ gi_mode = 0
 
 [node name="FacadeArchitecture" type="Node3D" parent="Middle/WestOffice"]
 
-[node name="Cornice0" type="MeshInstance3D" parent="Middle/WestOffice/FacadeArchitecture"]
-position = Vector3(0, 10.35, 0)
-mesh = SubResource("CityDetail_20")
-material_override = SubResource("MiddleTrim")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="Cornice1" type="MeshInstance3D" parent="Middle/WestOffice/FacadeArchitecture"]
-position = Vector3(0, -4.75, 0)
-mesh = SubResource("CityDetail_20")
-material_override = SubResource("MiddleTrim")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="MetalFin0" type="MeshInstance3D" parent="Middle/WestOffice/FacadeArchitecture"]
-position = Vector3(-2.201, -6.5, 4.03)
-mesh = SubResource("CityDetail_21")
-material_override = SubResource("MiddleTrim")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="MetalFin1" type="MeshInstance3D" parent="Middle/WestOffice/FacadeArchitecture"]
-position = Vector3(0, -6.5, 4.03)
-mesh = SubResource("CityDetail_21")
-material_override = SubResource("MiddleTrim")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="MetalFin2" type="MeshInstance3D" parent="Middle/WestOffice/FacadeArchitecture"]
-position = Vector3(2.201, -6.5, 4.03)
-mesh = SubResource("CityDetail_21")
-material_override = SubResource("MiddleTrim")
-cast_shadow = 0
-gi_mode = 0
-
 [node name="FacadeArchitecture" type="Node3D" parent="Middle/EastResidential"]
-
-[node name="Cornice0" type="MeshInstance3D" parent="Middle/EastResidential/FacadeArchitecture"]
-position = Vector3(0, 6.95, 0)
-mesh = SubResource("CityDetail_22")
-material_override = SubResource("MiddleTrim")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="Cornice1" type="MeshInstance3D" parent="Middle/EastResidential/FacadeArchitecture"]
-position = Vector3(0, -6.62, 0)
-mesh = SubResource("CityDetail_22")
-material_override = SubResource("MiddleTrim")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="FrontPier0" type="MeshInstance3D" parent="Middle/EastResidential/FacadeArchitecture"]
-position = Vector3(-3.01, -8.2, 3.518)
-mesh = SubResource("CityDetail_23")
-material_override = SubResource("MiddleTrim")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="FrontPier1" type="MeshInstance3D" parent="Middle/EastResidential/FacadeArchitecture"]
-position = Vector3(3.01, -8.2, 3.518)
-mesh = SubResource("CityDetail_23")
-material_override = SubResource("MiddleTrim")
-cast_shadow = 0
-gi_mode = 0
 
 [node name="FacadeArchitecture" type="Node3D" parent="Middle/WestHighrise"]
 
-[node name="Cornice0" type="MeshInstance3D" parent="Middle/WestHighrise/FacadeArchitecture"]
-position = Vector3(0, 22.35, 0)
-mesh = SubResource("CityDetail_24")
-material_override = SubResource("MiddleTrim")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="Cornice1" type="MeshInstance3D" parent="Middle/WestHighrise/FacadeArchitecture"]
-position = Vector3(0, 1.85, 0)
-mesh = SubResource("CityDetail_24")
-material_override = SubResource("MiddleTrim")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="FrontPier0" type="MeshInstance3D" parent="Middle/WestHighrise/FacadeArchitecture"]
-position = Vector3(-4.31, -0.5, 5.268)
-mesh = SubResource("CityDetail_25")
-material_override = SubResource("MiddleTrim")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="FrontPier1" type="MeshInstance3D" parent="Middle/WestHighrise/FacadeArchitecture"]
-position = Vector3(4.31, -0.5, 5.268)
-mesh = SubResource("CityDetail_25")
-material_override = SubResource("MiddleTrim")
-cast_shadow = 0
-gi_mode = 0
-
 [node name="FacadeArchitecture" type="Node3D" parent="Middle/EastHighrise"]
 
-[node name="Cornice0" type="MeshInstance3D" parent="Middle/EastHighrise/FacadeArchitecture"]
-position = Vector3(0, 19.35, 0)
-mesh = SubResource("CityDetail_26")
-material_override = SubResource("MiddleTrim")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="Cornice1" type="MeshInstance3D" parent="Middle/EastHighrise/FacadeArchitecture"]
-position = Vector3(0, 0.2, 0)
-mesh = SubResource("CityDetail_26")
-material_override = SubResource("MiddleTrim")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="MetalFin0" type="MeshInstance3D" parent="Middle/EastHighrise/FacadeArchitecture"]
-position = Vector3(-2.852, -2, 4.53)
-mesh = SubResource("CityDetail_27")
-material_override = SubResource("MiddleTrim")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="MetalFin1" type="MeshInstance3D" parent="Middle/EastHighrise/FacadeArchitecture"]
-position = Vector3(0, -2, 4.53)
-mesh = SubResource("CityDetail_27")
-material_override = SubResource("MiddleTrim")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="MetalFin2" type="MeshInstance3D" parent="Middle/EastHighrise/FacadeArchitecture"]
-position = Vector3(2.852, -2, 4.53)
-mesh = SubResource("CityDetail_27")
-material_override = SubResource("MiddleTrim")
-cast_shadow = 0
-gi_mode = 0
-
 [node name="FacadeArchitecture" type="Node3D" parent="Middle/CentralLow"]
-
-[node name="Cornice0" type="MeshInstance3D" parent="Middle/CentralLow/FacadeArchitecture"]
-position = Vector3(0, 5.15, 0)
-mesh = SubResource("CityDetail_28")
-material_override = SubResource("MiddleTrim")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="Cornice1" type="MeshInstance3D" parent="Middle/CentralLow/FacadeArchitecture"]
-position = Vector3(0, -7.61, 0)
-mesh = SubResource("CityDetail_28")
-material_override = SubResource("MiddleTrim")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="FrontPier0" type="MeshInstance3D" parent="Middle/CentralLow/FacadeArchitecture"]
-position = Vector3(-2.81, -9.1, 3.668)
-mesh = SubResource("CityDetail_29")
-material_override = SubResource("MiddleTrim")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="FrontPier1" type="MeshInstance3D" parent="Middle/CentralLow/FacadeArchitecture"]
-position = Vector3(2.81, -9.1, 3.668)
-mesh = SubResource("CityDetail_29")
-material_override = SubResource("MiddleTrim")
-cast_shadow = 0
-gi_mode = 0
 
 [node name="Vent0" type="MeshInstance3D" parent="Middle/CentralLow/FacadeArchitecture"]
 position = Vector3(-1.44, 6.31, 1.752)
@@ -1823,41 +1520,6 @@ cast_shadow = 0
 gi_mode = 0
 
 [node name="FacadeArchitecture" type="Node3D" parent="Middle/EastSlim"]
-
-[node name="Cornice0" type="MeshInstance3D" parent="Middle/EastSlim/FacadeArchitecture"]
-position = Vector3(0, 26.35, 0)
-mesh = SubResource("CityDetail_31")
-material_override = SubResource("MiddleTrim")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="Cornice1" type="MeshInstance3D" parent="Middle/EastSlim/FacadeArchitecture"]
-position = Vector3(0, 4.05, 0)
-mesh = SubResource("CityDetail_31")
-material_override = SubResource("MiddleTrim")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="MetalFin0" type="MeshInstance3D" parent="Middle/EastSlim/FacadeArchitecture"]
-position = Vector3(-1.395, 1.5, 3.43)
-mesh = SubResource("CityDetail_32")
-material_override = SubResource("MiddleTrim")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="MetalFin1" type="MeshInstance3D" parent="Middle/EastSlim/FacadeArchitecture"]
-position = Vector3(0, 1.5, 3.43)
-mesh = SubResource("CityDetail_32")
-material_override = SubResource("MiddleTrim")
-cast_shadow = 0
-gi_mode = 0
-
-[node name="MetalFin2" type="MeshInstance3D" parent="Middle/EastSlim/FacadeArchitecture"]
-position = Vector3(1.395, 1.5, 3.43)
-mesh = SubResource("CityDetail_32")
-material_override = SubResource("MiddleTrim")
-cast_shadow = 0
-gi_mode = 0
 
 [node name="CrownDetail" type="Node3D" parent="Far/WestSpire"]
 
@@ -1983,5 +1645,814 @@ gi_mode = 0
 position = Vector3(0, -24.013, -89)
 mesh = SubResource("CityDetail_38")
 material_override = SubResource("RoadMark")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="RoofFrieze" type="MeshInstance3D" parent="Near/WestResidential/FacadeArchitecture"]
+position = Vector3(0, 6.36, 0)
+mesh = SubResource("Phase3Box_0")
+material_override = SubResource("StoneTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="RoofLip" type="MeshInstance3D" parent="Near/WestResidential/FacadeArchitecture"]
+position = Vector3(0, 6.2, 0)
+mesh = SubResource("Phase3Box_1")
+material_override = SubResource("StoneTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="CornerReturn0" type="MeshInstance3D" parent="Near/WestResidential/FacadeArchitecture"]
+position = Vector3(-2.79, -8.7, 3.709)
+mesh = SubResource("Phase3Box_2")
+material_override = SubResource("StoneTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="CornerCapital0" type="MeshInstance3D" parent="Near/WestResidential/FacadeArchitecture"]
+position = Vector3(-2.79, 6.11, 3.735)
+mesh = SubResource("Phase3Box_3")
+material_override = SubResource("StoneTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="CornerReturn1" type="MeshInstance3D" parent="Near/WestResidential/FacadeArchitecture"]
+position = Vector3(2.79, -8.7, 3.709)
+mesh = SubResource("Phase3Box_2")
+material_override = SubResource("StoneTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="CornerCapital1" type="MeshInstance3D" parent="Near/WestResidential/FacadeArchitecture"]
+position = Vector3(2.79, 6.11, 3.735)
+mesh = SubResource("Phase3Box_3")
+material_override = SubResource("StoneTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="RoofFrieze" type="MeshInstance3D" parent="Near/EastOffice/FacadeArchitecture"]
+position = Vector3(0, 11.96, 0)
+mesh = SubResource("Phase3Box_4")
+material_override = SubResource("StoneTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="RoofLip" type="MeshInstance3D" parent="Near/EastOffice/FacadeArchitecture"]
+position = Vector3(0, 11.8, 0)
+mesh = SubResource("Phase3Box_5")
+material_override = SubResource("StoneTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="CornerReturn0" type="MeshInstance3D" parent="Near/EastOffice/FacadeArchitecture"]
+position = Vector3(-3.04, -5.9, 4.109)
+mesh = SubResource("Phase3Box_6")
+material_override = SubResource("StoneTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="CornerCapital0" type="MeshInstance3D" parent="Near/EastOffice/FacadeArchitecture"]
+position = Vector3(-3.04, 11.71, 4.135)
+mesh = SubResource("Phase3Box_3")
+material_override = SubResource("StoneTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="CornerReturn1" type="MeshInstance3D" parent="Near/EastOffice/FacadeArchitecture"]
+position = Vector3(3.04, -5.9, 4.109)
+mesh = SubResource("Phase3Box_6")
+material_override = SubResource("StoneTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="CornerCapital1" type="MeshInstance3D" parent="Near/EastOffice/FacadeArchitecture"]
+position = Vector3(3.04, 11.71, 4.135)
+mesh = SubResource("Phase3Box_3")
+material_override = SubResource("StoneTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="RoofFrieze" type="MeshInstance3D" parent="Near/WestSideTower/FacadeArchitecture"]
+position = Vector3(0, 19.26, 0)
+mesh = SubResource("Phase3Box_7")
+material_override = SubResource("StoneTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="RoofLip" type="MeshInstance3D" parent="Near/WestSideTower/FacadeArchitecture"]
+position = Vector3(0, 19.1, 0)
+mesh = SubResource("Phase3Box_8")
+material_override = SubResource("StoneTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="CornerReturn0" type="MeshInstance3D" parent="Near/WestSideTower/FacadeArchitecture"]
+position = Vector3(-3.69, -2.25, 4.309)
+mesh = SubResource("Phase3Box_9")
+material_override = SubResource("StoneTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="CornerCapital0" type="MeshInstance3D" parent="Near/WestSideTower/FacadeArchitecture"]
+position = Vector3(-3.69, 19.01, 4.335)
+mesh = SubResource("Phase3Box_3")
+material_override = SubResource("StoneTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="CornerReturn1" type="MeshInstance3D" parent="Near/WestSideTower/FacadeArchitecture"]
+position = Vector3(3.69, -2.25, 4.309)
+mesh = SubResource("Phase3Box_9")
+material_override = SubResource("StoneTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="CornerCapital1" type="MeshInstance3D" parent="Near/WestSideTower/FacadeArchitecture"]
+position = Vector3(3.69, 19.01, 4.335)
+mesh = SubResource("Phase3Box_3")
+material_override = SubResource("StoneTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="RoofFrieze" type="MeshInstance3D" parent="Near/EastSideTower/FacadeArchitecture"]
+position = Vector3(0, 8.46, 0)
+mesh = SubResource("Phase3Box_10")
+material_override = SubResource("StoneTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="RoofLip" type="MeshInstance3D" parent="Near/EastSideTower/FacadeArchitecture"]
+position = Vector3(0, 8.3, 0)
+mesh = SubResource("Phase3Box_11")
+material_override = SubResource("StoneTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="CornerReturn0" type="MeshInstance3D" parent="Near/EastSideTower/FacadeArchitecture"]
+position = Vector3(-3.94, -7.65, 5.009)
+mesh = SubResource("Phase3Box_12")
+material_override = SubResource("StoneTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="CornerCapital0" type="MeshInstance3D" parent="Near/EastSideTower/FacadeArchitecture"]
+position = Vector3(-3.94, 8.21, 5.035)
+mesh = SubResource("Phase3Box_3")
+material_override = SubResource("StoneTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="CornerReturn1" type="MeshInstance3D" parent="Near/EastSideTower/FacadeArchitecture"]
+position = Vector3(3.94, -7.65, 5.009)
+mesh = SubResource("Phase3Box_12")
+material_override = SubResource("StoneTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="CornerCapital1" type="MeshInstance3D" parent="Near/EastSideTower/FacadeArchitecture"]
+position = Vector3(3.94, 8.21, 5.035)
+mesh = SubResource("Phase3Box_3")
+material_override = SubResource("StoneTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="RoofFrieze" type="MeshInstance3D" parent="Near/LowCenter/FacadeArchitecture"]
+position = Vector3(0, -1.34, 0)
+mesh = SubResource("Phase3Box_13")
+material_override = SubResource("StoneTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="RoofLip" type="MeshInstance3D" parent="Near/LowCenter/FacadeArchitecture"]
+position = Vector3(0, -1.5, 0)
+mesh = SubResource("Phase3Box_14")
+material_override = SubResource("StoneTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="CornerReturn0" type="MeshInstance3D" parent="Near/LowCenter/FacadeArchitecture"]
+position = Vector3(-2.49, -12.55, 2.709)
+mesh = SubResource("Phase3Box_15")
+material_override = SubResource("StoneTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="CornerCapital0" type="MeshInstance3D" parent="Near/LowCenter/FacadeArchitecture"]
+position = Vector3(-2.49, -1.59, 2.735)
+mesh = SubResource("Phase3Box_3")
+material_override = SubResource("StoneTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="CornerReturn1" type="MeshInstance3D" parent="Near/LowCenter/FacadeArchitecture"]
+position = Vector3(2.49, -12.55, 2.709)
+mesh = SubResource("Phase3Box_15")
+material_override = SubResource("StoneTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="CornerCapital1" type="MeshInstance3D" parent="Near/LowCenter/FacadeArchitecture"]
+position = Vector3(2.49, -1.59, 2.735)
+mesh = SubResource("Phase3Box_3")
+material_override = SubResource("StoneTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="RoofFrieze" type="MeshInstance3D" parent="Middle/CentralTower/FacadeArchitecture"]
+position = Vector3(0, 17.56, 0)
+mesh = SubResource("Phase3Box_7")
+material_override = SubResource("MiddleTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="RoofLip" type="MeshInstance3D" parent="Middle/CentralTower/FacadeArchitecture"]
+position = Vector3(0, 17.4, 0)
+mesh = SubResource("Phase3Box_8")
+material_override = SubResource("MiddleTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="RoofFrieze" type="MeshInstance3D" parent="Middle/WestOffice/FacadeArchitecture"]
+position = Vector3(0, 10.76, 0)
+mesh = SubResource("Phase3Box_16")
+material_override = SubResource("MiddleTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="RoofLip" type="MeshInstance3D" parent="Middle/WestOffice/FacadeArchitecture"]
+position = Vector3(0, 10.6, 0)
+mesh = SubResource("Phase3Box_17")
+material_override = SubResource("MiddleTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="RoofFrieze" type="MeshInstance3D" parent="Middle/EastResidential/FacadeArchitecture"]
+position = Vector3(0, 7.36, 0)
+mesh = SubResource("Phase3Box_18")
+material_override = SubResource("MiddleTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="RoofLip" type="MeshInstance3D" parent="Middle/EastResidential/FacadeArchitecture"]
+position = Vector3(0, 7.2, 0)
+mesh = SubResource("Phase3Box_19")
+material_override = SubResource("MiddleTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="RoofFrieze" type="MeshInstance3D" parent="Middle/WestHighrise/FacadeArchitecture"]
+position = Vector3(0, 22.76, 0)
+mesh = SubResource("Phase3Box_20")
+material_override = SubResource("MiddleTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="RoofLip" type="MeshInstance3D" parent="Middle/WestHighrise/FacadeArchitecture"]
+position = Vector3(0, 22.6, 0)
+mesh = SubResource("Phase3Box_21")
+material_override = SubResource("MiddleTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="RoofFrieze" type="MeshInstance3D" parent="Middle/EastHighrise/FacadeArchitecture"]
+position = Vector3(0, 19.76, 0)
+mesh = SubResource("Phase3Box_22")
+material_override = SubResource("MiddleTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="RoofLip" type="MeshInstance3D" parent="Middle/EastHighrise/FacadeArchitecture"]
+position = Vector3(0, 19.6, 0)
+mesh = SubResource("Phase3Box_23")
+material_override = SubResource("MiddleTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="RoofFrieze" type="MeshInstance3D" parent="Middle/CentralLow/FacadeArchitecture"]
+position = Vector3(0, 5.56, 0)
+mesh = SubResource("Phase3Box_24")
+material_override = SubResource("MiddleTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="RoofLip" type="MeshInstance3D" parent="Middle/CentralLow/FacadeArchitecture"]
+position = Vector3(0, 5.4, 0)
+mesh = SubResource("Phase3Box_25")
+material_override = SubResource("MiddleTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="RoofFrieze" type="MeshInstance3D" parent="Middle/EastSlim/FacadeArchitecture"]
+position = Vector3(0, 26.76, 0)
+mesh = SubResource("Phase3Box_26")
+material_override = SubResource("MiddleTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="RoofLip" type="MeshInstance3D" parent="Middle/EastSlim/FacadeArchitecture"]
+position = Vector3(0, 26.6, 0)
+mesh = SubResource("Phase3Box_27")
+material_override = SubResource("MiddleTrim")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="LateralDistricts" type="Node3D" parent="."]
+
+
+[node name="West" type="Node3D" parent="LateralDistricts"]
+
+
+[node name="Tower01" type="Node3D" parent="LateralDistricts/West"]
+position = Vector3(-13, 0, -9.4)
+
+[node name="MainMass" type="MeshInstance3D" parent="LateralDistricts/West/Tower01"]
+position = Vector3(0, -9, 0)
+mesh = SubResource("Phase3Box_28")
+material_override = SubResource("NearResidential")
+cast_shadow = 0
+gi_mode = 0
+instance_shader_parameters/building_seed = 160
+instance_shader_parameters/building_extent = Vector3(6.8, 30, 5.4)
+
+[node name="RoofCoping" type="MeshInstance3D" parent="LateralDistricts/West/Tower01"]
+position = Vector3(0, 6.12, 0)
+mesh = SubResource("Phase3Box_29")
+material_override = SubResource("RoofNear")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="RoofService" type="MeshInstance3D" parent="LateralDistricts/West/Tower01"]
+position = Vector3(0, 6.85, 0)
+mesh = SubResource("Phase3Box_30")
+material_override = SubResource("RoofNear")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="RoofServiceCap" type="MeshInstance3D" parent="LateralDistricts/West/Tower01"]
+position = Vector3(0, 7.55, 0)
+mesh = SubResource("Phase3Box_31")
+material_override = SubResource("RoofNear")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="Tower02" type="Node3D" parent="LateralDistricts/West"]
+position = Vector3(-24, 0, -11)
+
+[node name="MainMass" type="MeshInstance3D" parent="LateralDistricts/West/Tower02"]
+position = Vector3(0, -4.5, 0)
+mesh = SubResource("Phase3Box_32")
+material_override = SubResource("NearStone")
+cast_shadow = 0
+gi_mode = 0
+instance_shader_parameters/building_seed = 161
+instance_shader_parameters/building_extent = Vector3(8.2, 39, 6.8)
+
+[node name="RoofCoping" type="MeshInstance3D" parent="LateralDistricts/West/Tower02"]
+position = Vector3(0, 15.12, 0)
+mesh = SubResource("Phase3Box_33")
+material_override = SubResource("RoofNear")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="Tower03" type="Node3D" parent="LateralDistricts/West"]
+position = Vector3(-36, 0, -12)
+
+[node name="MainMass" type="MeshInstance3D" parent="LateralDistricts/West/Tower03"]
+position = Vector3(0, -6.75, 0)
+mesh = SubResource("Phase3Box_34")
+material_override = SubResource("NearBlue")
+cast_shadow = 0
+gi_mode = 0
+instance_shader_parameters/building_seed = 162
+instance_shader_parameters/building_extent = Vector3(9, 34.5, 8)
+
+[node name="RoofCoping" type="MeshInstance3D" parent="LateralDistricts/West/Tower03"]
+position = Vector3(0, 10.62, 0)
+mesh = SubResource("Phase3Box_35")
+material_override = SubResource("RoofNear")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="Tower04" type="Node3D" parent="LateralDistricts/West"]
+position = Vector3(-49, 0, -16)
+
+[node name="MainMass" type="MeshInstance3D" parent="LateralDistricts/West/Tower04"]
+position = Vector3(0, -1, 0)
+mesh = SubResource("Phase3Box_36")
+material_override = SubResource("MiddleDeco")
+cast_shadow = 0
+gi_mode = 0
+instance_shader_parameters/building_seed = 163
+instance_shader_parameters/building_extent = Vector3(10.2, 46, 8.6)
+
+[node name="RoofCoping" type="MeshInstance3D" parent="LateralDistricts/West/Tower04"]
+position = Vector3(0, 22.12, 0)
+mesh = SubResource("Phase3Box_37")
+material_override = SubResource("RoofMiddle")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="RoofService" type="MeshInstance3D" parent="LateralDistricts/West/Tower04"]
+position = Vector3(0, 22.85, 0)
+mesh = SubResource("Phase3Box_38")
+material_override = SubResource("RoofMiddle")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="RoofServiceCap" type="MeshInstance3D" parent="LateralDistricts/West/Tower04"]
+position = Vector3(0, 23.55, 0)
+mesh = SubResource("Phase3Box_39")
+material_override = SubResource("RoofMiddle")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="Tower05" type="Node3D" parent="LateralDistricts/West"]
+position = Vector3(-33, 0, -29)
+
+[node name="MainMass" type="MeshInstance3D" parent="LateralDistricts/West/Tower05"]
+position = Vector3(0, -3.3, 0)
+mesh = SubResource("Phase3Box_40")
+material_override = SubResource("MiddleOffice")
+cast_shadow = 0
+gi_mode = 0
+instance_shader_parameters/building_seed = 164
+instance_shader_parameters/building_extent = Vector3(7.8, 41.4, 8)
+
+[node name="RoofCoping" type="MeshInstance3D" parent="LateralDistricts/West/Tower05"]
+position = Vector3(0, 17.52, 0)
+mesh = SubResource("Phase3Box_41")
+material_override = SubResource("RoofMiddle")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="Tower06" type="Node3D" parent="LateralDistricts/West"]
+position = Vector3(-48, 0, -33)
+
+[node name="MainMass" type="MeshInstance3D" parent="LateralDistricts/West/Tower06"]
+position = Vector3(0, 1, 0)
+mesh = SubResource("Phase3Box_42")
+material_override = SubResource("MiddleResidential")
+cast_shadow = 0
+gi_mode = 0
+instance_shader_parameters/building_seed = 165
+instance_shader_parameters/building_extent = Vector3(9.5, 50, 10)
+
+[node name="RoofCoping" type="MeshInstance3D" parent="LateralDistricts/West/Tower06"]
+position = Vector3(0, 26.12, 0)
+mesh = SubResource("Phase3Box_43")
+material_override = SubResource("RoofMiddle")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="Tower07" type="Node3D" parent="LateralDistricts/West"]
+position = Vector3(-63, 0, -43)
+
+[node name="MainMass" type="MeshInstance3D" parent="LateralDistricts/West/Tower07"]
+position = Vector3(0, 5, 0)
+mesh = SubResource("Phase3Box_44")
+material_override = SubResource("FarStone")
+cast_shadow = 0
+gi_mode = 0
+instance_shader_parameters/building_seed = 166
+instance_shader_parameters/building_extent = Vector3(12, 58, 11)
+
+[node name="RoofCoping" type="MeshInstance3D" parent="LateralDistricts/West/Tower07"]
+position = Vector3(0, 34.12, 0)
+mesh = SubResource("Phase3Box_45")
+material_override = SubResource("RoofFar")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="RoofService" type="MeshInstance3D" parent="LateralDistricts/West/Tower07"]
+position = Vector3(0, 34.85, 0)
+mesh = SubResource("Phase3Box_46")
+material_override = SubResource("RoofFar")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="RoofServiceCap" type="MeshInstance3D" parent="LateralDistricts/West/Tower07"]
+position = Vector3(0, 35.55, 0)
+mesh = SubResource("Phase3Box_47")
+material_override = SubResource("RoofFar")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="Tower08" type="Node3D" parent="LateralDistricts/West"]
+position = Vector3(-79, 0, -25)
+
+[node name="MainMass" type="MeshInstance3D" parent="LateralDistricts/West/Tower08"]
+position = Vector3(0, 2, 0)
+mesh = SubResource("Phase3Box_48")
+material_override = SubResource("Far")
+cast_shadow = 0
+gi_mode = 0
+instance_shader_parameters/building_seed = 167
+instance_shader_parameters/building_extent = Vector3(12.5, 52, 10.4)
+
+[node name="RoofCoping" type="MeshInstance3D" parent="LateralDistricts/West/Tower08"]
+position = Vector3(0, 28.12, 0)
+mesh = SubResource("Phase3Box_49")
+material_override = SubResource("RoofFar")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="Tower09" type="Node3D" parent="LateralDistricts/West"]
+position = Vector3(-95, 0, -48)
+
+[node name="MainMass" type="MeshInstance3D" parent="LateralDistricts/West/Tower09"]
+position = Vector3(0, 8, 0)
+mesh = SubResource("Phase3Box_50")
+material_override = SubResource("FarStone")
+cast_shadow = 0
+gi_mode = 0
+instance_shader_parameters/building_seed = 168
+instance_shader_parameters/building_extent = Vector3(14, 64, 12)
+
+[node name="RoofCoping" type="MeshInstance3D" parent="LateralDistricts/West/Tower09"]
+position = Vector3(0, 40.12, 0)
+mesh = SubResource("Phase3Box_51")
+material_override = SubResource("RoofFar")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="Tower10" type="Node3D" parent="LateralDistricts/West"]
+position = Vector3(-112, 0, -76)
+
+[node name="MainMass" type="MeshInstance3D" parent="LateralDistricts/West/Tower10"]
+position = Vector3(0, 6.5, 0)
+mesh = SubResource("Phase3Box_52")
+material_override = SubResource("Far")
+cast_shadow = 0
+gi_mode = 0
+instance_shader_parameters/building_seed = 169
+instance_shader_parameters/building_extent = Vector3(14, 61, 15)
+
+[node name="RoofCoping" type="MeshInstance3D" parent="LateralDistricts/West/Tower10"]
+position = Vector3(0, 37.12, 0)
+mesh = SubResource("Phase3Box_53")
+material_override = SubResource("RoofFar")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="RoofService" type="MeshInstance3D" parent="LateralDistricts/West/Tower10"]
+position = Vector3(0, 37.85, 0)
+mesh = SubResource("Phase3Box_54")
+material_override = SubResource("RoofFar")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="RoofServiceCap" type="MeshInstance3D" parent="LateralDistricts/West/Tower10"]
+position = Vector3(0, 38.55, 0)
+mesh = SubResource("Phase3Box_55")
+material_override = SubResource("RoofFar")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="East" type="Node3D" parent="LateralDistricts"]
+
+
+[node name="Tower01" type="Node3D" parent="LateralDistricts/East"]
+position = Vector3(13, 0, -9.4)
+
+[node name="MainMass" type="MeshInstance3D" parent="LateralDistricts/East/Tower01"]
+position = Vector3(0, -9, 0)
+mesh = SubResource("Phase3Box_28")
+material_override = SubResource("NearResidential")
+cast_shadow = 0
+gi_mode = 0
+instance_shader_parameters/building_seed = 170
+instance_shader_parameters/building_extent = Vector3(6.8, 30, 5.4)
+
+[node name="RoofCoping" type="MeshInstance3D" parent="LateralDistricts/East/Tower01"]
+position = Vector3(0, 6.12, 0)
+mesh = SubResource("Phase3Box_29")
+material_override = SubResource("RoofNear")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="RoofService" type="MeshInstance3D" parent="LateralDistricts/East/Tower01"]
+position = Vector3(0, 6.85, 0)
+mesh = SubResource("Phase3Box_30")
+material_override = SubResource("RoofNear")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="RoofServiceCap" type="MeshInstance3D" parent="LateralDistricts/East/Tower01"]
+position = Vector3(0, 7.55, 0)
+mesh = SubResource("Phase3Box_31")
+material_override = SubResource("RoofNear")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="Tower02" type="Node3D" parent="LateralDistricts/East"]
+position = Vector3(25, 0, -13)
+
+[node name="MainMass" type="MeshInstance3D" parent="LateralDistricts/East/Tower02"]
+position = Vector3(0, -4.5, 0)
+mesh = SubResource("Phase3Box_32")
+material_override = SubResource("NearStone")
+cast_shadow = 0
+gi_mode = 0
+instance_shader_parameters/building_seed = 171
+instance_shader_parameters/building_extent = Vector3(8.2, 39, 6.8)
+
+[node name="RoofCoping" type="MeshInstance3D" parent="LateralDistricts/East/Tower02"]
+position = Vector3(0, 15.12, 0)
+mesh = SubResource("Phase3Box_33")
+material_override = SubResource("RoofNear")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="Tower03" type="Node3D" parent="LateralDistricts/East"]
+position = Vector3(38, 0, -12)
+
+[node name="MainMass" type="MeshInstance3D" parent="LateralDistricts/East/Tower03"]
+position = Vector3(0, -6.75, 0)
+mesh = SubResource("Phase3Box_34")
+material_override = SubResource("NearBlue")
+cast_shadow = 0
+gi_mode = 0
+instance_shader_parameters/building_seed = 172
+instance_shader_parameters/building_extent = Vector3(9, 34.5, 8)
+
+[node name="RoofCoping" type="MeshInstance3D" parent="LateralDistricts/East/Tower03"]
+position = Vector3(0, 10.62, 0)
+mesh = SubResource("Phase3Box_35")
+material_override = SubResource("RoofNear")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="Tower04" type="Node3D" parent="LateralDistricts/East"]
+position = Vector3(49, 0, -18)
+
+[node name="MainMass" type="MeshInstance3D" parent="LateralDistricts/East/Tower04"]
+position = Vector3(0, -1, 0)
+mesh = SubResource("Phase3Box_36")
+material_override = SubResource("MiddleDeco")
+cast_shadow = 0
+gi_mode = 0
+instance_shader_parameters/building_seed = 173
+instance_shader_parameters/building_extent = Vector3(10.2, 46, 8.6)
+
+[node name="RoofCoping" type="MeshInstance3D" parent="LateralDistricts/East/Tower04"]
+position = Vector3(0, 22.12, 0)
+mesh = SubResource("Phase3Box_37")
+material_override = SubResource("RoofMiddle")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="RoofService" type="MeshInstance3D" parent="LateralDistricts/East/Tower04"]
+position = Vector3(0, 22.85, 0)
+mesh = SubResource("Phase3Box_38")
+material_override = SubResource("RoofMiddle")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="RoofServiceCap" type="MeshInstance3D" parent="LateralDistricts/East/Tower04"]
+position = Vector3(0, 23.55, 0)
+mesh = SubResource("Phase3Box_39")
+material_override = SubResource("RoofMiddle")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="Tower05" type="Node3D" parent="LateralDistricts/East"]
+position = Vector3(34, 0, -29)
+
+[node name="MainMass" type="MeshInstance3D" parent="LateralDistricts/East/Tower05"]
+position = Vector3(0, -3.3, 0)
+mesh = SubResource("Phase3Box_40")
+material_override = SubResource("MiddleOffice")
+cast_shadow = 0
+gi_mode = 0
+instance_shader_parameters/building_seed = 174
+instance_shader_parameters/building_extent = Vector3(7.8, 41.4, 8)
+
+[node name="RoofCoping" type="MeshInstance3D" parent="LateralDistricts/East/Tower05"]
+position = Vector3(0, 17.52, 0)
+mesh = SubResource("Phase3Box_41")
+material_override = SubResource("RoofMiddle")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="Tower06" type="Node3D" parent="LateralDistricts/East"]
+position = Vector3(50, 0, -35)
+
+[node name="MainMass" type="MeshInstance3D" parent="LateralDistricts/East/Tower06"]
+position = Vector3(0, 1, 0)
+mesh = SubResource("Phase3Box_42")
+material_override = SubResource("MiddleResidential")
+cast_shadow = 0
+gi_mode = 0
+instance_shader_parameters/building_seed = 175
+instance_shader_parameters/building_extent = Vector3(9.5, 50, 10)
+
+[node name="RoofCoping" type="MeshInstance3D" parent="LateralDistricts/East/Tower06"]
+position = Vector3(0, 26.12, 0)
+mesh = SubResource("Phase3Box_43")
+material_override = SubResource("RoofMiddle")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="Tower07" type="Node3D" parent="LateralDistricts/East"]
+position = Vector3(63, 0, -43)
+
+[node name="MainMass" type="MeshInstance3D" parent="LateralDistricts/East/Tower07"]
+position = Vector3(0, 5, 0)
+mesh = SubResource("Phase3Box_44")
+material_override = SubResource("FarStone")
+cast_shadow = 0
+gi_mode = 0
+instance_shader_parameters/building_seed = 176
+instance_shader_parameters/building_extent = Vector3(12, 58, 11)
+
+[node name="RoofCoping" type="MeshInstance3D" parent="LateralDistricts/East/Tower07"]
+position = Vector3(0, 34.12, 0)
+mesh = SubResource("Phase3Box_45")
+material_override = SubResource("RoofFar")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="RoofService" type="MeshInstance3D" parent="LateralDistricts/East/Tower07"]
+position = Vector3(0, 34.85, 0)
+mesh = SubResource("Phase3Box_46")
+material_override = SubResource("RoofFar")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="RoofServiceCap" type="MeshInstance3D" parent="LateralDistricts/East/Tower07"]
+position = Vector3(0, 35.55, 0)
+mesh = SubResource("Phase3Box_47")
+material_override = SubResource("RoofFar")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="Tower08" type="Node3D" parent="LateralDistricts/East"]
+position = Vector3(80, 0, -27)
+
+[node name="MainMass" type="MeshInstance3D" parent="LateralDistricts/East/Tower08"]
+position = Vector3(0, 2, 0)
+mesh = SubResource("Phase3Box_48")
+material_override = SubResource("Far")
+cast_shadow = 0
+gi_mode = 0
+instance_shader_parameters/building_seed = 177
+instance_shader_parameters/building_extent = Vector3(12.5, 52, 10.4)
+
+[node name="RoofCoping" type="MeshInstance3D" parent="LateralDistricts/East/Tower08"]
+position = Vector3(0, 28.12, 0)
+mesh = SubResource("Phase3Box_49")
+material_override = SubResource("RoofFar")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="Tower09" type="Node3D" parent="LateralDistricts/East"]
+position = Vector3(97, 0, -48)
+
+[node name="MainMass" type="MeshInstance3D" parent="LateralDistricts/East/Tower09"]
+position = Vector3(0, 8, 0)
+mesh = SubResource("Phase3Box_50")
+material_override = SubResource("FarStone")
+cast_shadow = 0
+gi_mode = 0
+instance_shader_parameters/building_seed = 178
+instance_shader_parameters/building_extent = Vector3(14, 64, 12)
+
+[node name="RoofCoping" type="MeshInstance3D" parent="LateralDistricts/East/Tower09"]
+position = Vector3(0, 40.12, 0)
+mesh = SubResource("Phase3Box_51")
+material_override = SubResource("RoofFar")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="Tower10" type="Node3D" parent="LateralDistricts/East"]
+position = Vector3(112, 0, -78)
+
+[node name="MainMass" type="MeshInstance3D" parent="LateralDistricts/East/Tower10"]
+position = Vector3(0, 6.5, 0)
+mesh = SubResource("Phase3Box_52")
+material_override = SubResource("Far")
+cast_shadow = 0
+gi_mode = 0
+instance_shader_parameters/building_seed = 179
+instance_shader_parameters/building_extent = Vector3(14, 61, 15)
+
+[node name="RoofCoping" type="MeshInstance3D" parent="LateralDistricts/East/Tower10"]
+position = Vector3(0, 37.12, 0)
+mesh = SubResource("Phase3Box_53")
+material_override = SubResource("RoofFar")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="RoofService" type="MeshInstance3D" parent="LateralDistricts/East/Tower10"]
+position = Vector3(0, 37.85, 0)
+mesh = SubResource("Phase3Box_54")
+material_override = SubResource("RoofFar")
+cast_shadow = 0
+gi_mode = 0
+
+[node name="RoofServiceCap" type="MeshInstance3D" parent="LateralDistricts/East/Tower10"]
+position = Vector3(0, 38.55, 0)
+mesh = SubResource("Phase3Box_55")
+material_override = SubResource("RoofFar")
 cast_shadow = 0
 gi_mode = 0

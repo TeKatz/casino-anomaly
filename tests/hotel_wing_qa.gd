@@ -113,6 +113,31 @@ func _run() -> void:
     if building_count != 22 or facade_styles.size() != 4 or not city.has_node("Middle/CentralTower/FacadeArchitecture/DecoCrownUpper"):
         _fail("City phase two architectural variety is incomplete")
         return
+    # A complete fitted facade grid is required for every windowed cuboid.
+    for candidate in city.find_children("*", "MeshInstance3D", true, false):
+        var mesh_node := candidate as MeshInstance3D
+        var mat := mesh_node.material_override as ShaderMaterial
+        if mat == null or mat.shader == null:
+            _fail("City geometry bypasses unified exterior fog")
+            return
+        if mat.shader.resource_path.ends_with("city_facade.gdshader") and not bool(mat.get_shader_parameter("solid_surface")):
+            var cuboid := mesh_node.mesh as BoxMesh
+            if cuboid == null or mesh_node.get_instance_shader_parameter("building_extent") != cuboid.size:
+                _fail("Facade window layout does not match mesh extents: " + str(mesh_node.get_path()))
+                return
+        if str(mesh_node.name).begins_with("MetalFin") or str(mesh_node.name).begins_with("FrontPier"):
+            _fail("Old scaffold-like facade geometry remains")
+            return
+    var wings := city.get_node("LateralDistricts") as Node3D
+    for side: String in ["West", "East"]:
+        var wing := wings.get_node(side) as Node3D
+        if wing.get_child_count() < 10:
+            _fail("Missing side skyline coverage: " + side)
+            return
+        var closest := wing.get_node("Tower01/MainMass") as MeshInstance3D
+        if absf(closest.position.x + (closest.get_parent() as Node3D).position.x) < 10.0:
+            _fail("Side skyline is too close to the hotel")
+            return
     # Sample actual ramp heights, landing, both corridors and their joins.
     var points := [
         Vector3(-0.89,0,0.3), Vector3(-0.89,0,0.0),
@@ -299,7 +324,7 @@ func _run() -> void:
         return
     var second := hotel.get("room") as Node3D
     var next_city := second.get_node_or_null("CityExterior") as Node3D
-    if next_city == null or not next_city.is_visible_in_tree() or not next_city.has_node("Near/WestResidential/MainMass") or not next_city.has_node("Far/NorthCenter/MainMass"):
+    if next_city == null or not next_city.is_visible_in_tree() or not next_city.has_node("Near/WestResidential/MainMass") or not next_city.has_node("Far/NorthCenter/MainMass") or not next_city.has_node("LateralDistricts/East/Tower10/MainMass"):
         _fail("City exterior did not survive staged room assembly and elevator handoff")
         return
     if second.get_instance_id() == first_room_id or player.get_parent() != hotel or (second.get_node("UpperFloor/EastDoor3/Joinery/RoomNumber") as Label3D).text != "606":
