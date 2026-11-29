@@ -82,8 +82,6 @@ size = Vector3(0.16, 5.85, 2.7)
 [sub_resource type="BoxShape3D" id="Shape20"]
 size = Vector3(0.16, 5.85, 2.7)
 
-[sub_resource type="BoxMesh" id="Mesh21"]
-size = Vector3(1.62, 2.6, 0.16)
 
 [sub_resource type="BoxShape3D" id="Shape22"]
 size = Vector3(1.62, 2.6, 0.16)
@@ -100,35 +98,15 @@ size = Vector3(3.4, 0.24, 1.6)
 [sub_resource type="BoxShape3D" id="Shape26"]
 size = Vector3(3.4, 0.24, 1.6)
 
-[sub_resource type="BoxMesh" id="Mesh27"]
-size = Vector3(1.62, 0.28, 0.27)
 
-[sub_resource type="BoxMesh" id="Mesh28"]
-size = Vector3(1.62, 0.44, 0.27)
 
-[sub_resource type="BoxMesh" id="Mesh29"]
-size = Vector3(1.62, 0.6, 0.27)
 
-[sub_resource type="BoxMesh" id="Mesh30"]
-size = Vector3(1.62, 0.76, 0.27)
 
-[sub_resource type="BoxMesh" id="Mesh31"]
-size = Vector3(1.62, 0.92, 0.27)
 
-[sub_resource type="BoxMesh" id="Mesh32"]
-size = Vector3(1.62, 1.08, 0.27)
 
-[sub_resource type="BoxMesh" id="Mesh33"]
-size = Vector3(1.62, 1.24, 0.27)
 
-[sub_resource type="BoxMesh" id="Mesh34"]
-size = Vector3(1.62, 1.4, 0.27)
 
-[sub_resource type="BoxMesh" id="Mesh35"]
-size = Vector3(1.62, 1.56, 0.27)
 
-[sub_resource type="BoxMesh" id="Mesh36"]
-size = Vector3(1.62, 1.72, 0.27)
 
 [sub_resource type="BoxShape3D" id="Shape37"]
 size = Vector3(1.62, 0.16, 3.138471)
@@ -175,8 +153,6 @@ size = Vector3(1.96, 2.6, 0.24)
 [sub_resource type="BoxShape3D" id="HotelLayout_Shape_13"]
 size = Vector3(1.96, 2.6, 0.24)
 
-[sub_resource type="BoxMesh" id="HotelLayout_Mesh_14"]
-size = Vector3(1.96, 0.96, 0.05)
 
 [sub_resource type="BoxMesh" id="HotelLayout_Mesh_15"]
 size = Vector3(0.86, 2.6, 0.24)
@@ -251,14 +227,8 @@ emission_enabled = true
 emission = Color(1, 0.65, 0.31, 1)
 emission_energy_multiplier = 0.85
 
-[sub_resource type="BoxMesh" id="DetailMesh_0"]
-size = Vector3(0.11, 2.195, 0.1)
 
-[sub_resource type="BoxMesh" id="DetailMesh_1"]
-size = Vector3(0.025, 2.195, 0.024)
 
-[sub_resource type="BoxMesh" id="DetailMesh_2"]
-size = Vector3(1.27, 0.15, 0.1)
 
 [sub_resource type="BoxMesh" id="DetailMesh_3"]
 size = Vector3(1.27, 0.025, 0.025)
@@ -374,14 +344,8 @@ size = Vector3(0.065, 0.045, 1.295)
 [sub_resource type="BoxMesh" id="DetailMesh_36"]
 size = Vector3(0.045, 0.008, 23.8)
 
-[sub_resource type="BoxMesh" id="DetailMesh_37"]
-size = Vector3(0.18, 2.5, 0.17)
 
-[sub_resource type="BoxMesh" id="DetailMesh_38"]
-size = Vector3(0.24, 0.14, 0.23)
 
-[sub_resource type="BoxMesh" id="DetailMesh_39"]
-size = Vector3(0.24, 0.2, 0.23)
 
 [sub_resource type="BoxMesh" id="DetailMesh_40"]
 size = Vector3(0.18, 0.15, 4.8)
@@ -410,14 +374,8 @@ size = Vector3(0.06, 1.25, 0.045)
 [sub_resource type="BoxMesh" id="DetailMesh_48"]
 size = Vector3(0.06, 0.045, 1.355)
 
-[sub_resource type="BoxMesh" id="DetailMesh_49"]
-size = Vector3(1.96, 0.14, 0.1)
 
-[sub_resource type="BoxMesh" id="DetailMesh_50"]
-size = Vector3(1.96, 0.085, 0.075)
 
-[sub_resource type="BoxMesh" id="DetailMesh_51"]
-size = Vector3(1.96, 0.15, 0.075)
 
 [sub_resource type="CylinderMesh" id="DetailMesh_52"]
 top_radius = 0.25
@@ -489,14 +447,8 @@ size = Vector3(3.82, 0.028, 2.52)
 [sub_resource type="BoxMesh" id="DetailMesh_77"]
 size = Vector3(0.105, 0.12, 2.7)
 
-[sub_resource type="BoxMesh" id="DetailMesh_78"]
-size = Vector3(1.95, 0.15, 0.075)
 
-[sub_resource type="BoxMesh" id="DetailMesh_79"]
-size = Vector3(1.95, 0.085, 0.075)
 
-[sub_resource type="BoxMesh" id="DetailMesh_80"]
-size = Vector3(5.6, 0.14, 0.1)
 
 [sub_resource type="BoxMesh" id="DetailMesh_81"]
 size = Vector3(0.09, 0.085, 3.138471)
@@ -516,8 +468,6 @@ size = Vector3(3.4, 0.15, 0.075)
 
 
 
-[sub_resource type="BoxMesh" id="DetailMesh_89"]
-size = Vector3(1.62, 0.075, 0.22)
 
 [sub_resource type="BoxMesh" id="DetailMesh_90"]
 size = Vector3(1.58, 0.008, 0.035)
@@ -562,17 +512,11 @@ size = Vector3(0.54, 1.42, 0.24)
 [sub_resource type="BoxShape3D" id="Window_Shape_5"]
 size = Vector3(0.54, 1.42, 0.24)
 
-[sub_resource type="BoxMesh" id="Window_Mesh_6"]
-size = Vector3(0.115, 1.53, 0.1)
 
-[sub_resource type="BoxMesh" id="Window_Mesh_7"]
-size = Vector3(0.024, 1.38, 0.025)
 
 [sub_resource type="BoxMesh" id="Window_Mesh_8"]
 size = Vector3(0.03, 1.42, 0.24)
 
-[sub_resource type="BoxMesh" id="Window_Mesh_9"]
-size = Vector3(0.1, 1.52, 0.07)
 
 [sub_resource type="BoxMesh" id="Window_Mesh_10"]
 size = Vector3(2.91, 0.115, 0.1)
@@ -583,11 +527,7 @@ size = Vector3(2.67, 0.024, 0.025)
 [sub_resource type="BoxMesh" id="Window_Mesh_12"]
 size = Vector3(2.99, 0.1, 0.39)
 
-[sub_resource type="BoxMesh" id="Window_Mesh_13"]
-size = Vector3(2.99, 0.045, 0.025)
 
-[sub_resource type="BoxMesh" id="Window_Mesh_14"]
-size = Vector3(2.8, 0.03, 0.24)
 
 [sub_resource type="BoxMesh" id="Window_Mesh_15"]
 size = Vector3(2.89, 0.1, 0.07)
@@ -595,17 +535,109 @@ size = Vector3(2.89, 0.1, 0.07)
 [sub_resource type="BoxMesh" id="Window_Mesh_16"]
 size = Vector3(2.9, 0.09, 0.16)
 
-[sub_resource type="BoxMesh" id="Window_Mesh_17"]
-size = Vector3(0.046, 1.42, 0.16)
 
 [sub_resource type="BoxMesh" id="Window_Mesh_18"]
 size = Vector3(0.028, 1.38, 0.025)
 
-[sub_resource type="BoxMesh" id="Window_Mesh_19"]
-size = Vector3(2.8, 1.42, 0.045)
 
 [sub_resource type="BoxShape3D" id="Window_Shape_20"]
 size = Vector3(2.8, 1.42, 0.045)
+
+[sub_resource type="BoxMesh" id="JointFixMesh_0"]
+size = Vector3(1.91, 0.96, 0.05)
+
+[sub_resource type="BoxMesh" id="JointFixMesh_1"]
+size = Vector3(1.62, 1.6, 0.16)
+
+[sub_resource type="BoxMesh" id="JointFixMesh_2"]
+size = Vector3(1.62, 0.16, 0.27)
+
+[sub_resource type="BoxMesh" id="JointFixMesh_3"]
+size = Vector3(1.62, 0.32, 0.27)
+
+[sub_resource type="BoxMesh" id="JointFixMesh_4"]
+size = Vector3(1.62, 0.48, 0.27)
+
+[sub_resource type="BoxMesh" id="JointFixMesh_5"]
+size = Vector3(1.62, 0.64, 0.27)
+
+[sub_resource type="BoxMesh" id="JointFixMesh_6"]
+size = Vector3(1.62, 0.8, 0.27)
+
+[sub_resource type="BoxMesh" id="JointFixMesh_7"]
+size = Vector3(1.62, 0.96, 0.27)
+
+[sub_resource type="BoxMesh" id="JointFixMesh_8"]
+size = Vector3(1.62, 1.12, 0.27)
+
+[sub_resource type="BoxMesh" id="JointFixMesh_9"]
+size = Vector3(1.62, 1.28, 0.27)
+
+[sub_resource type="BoxMesh" id="JointFixMesh_10"]
+size = Vector3(1.62, 1.44, 0.27)
+
+[sub_resource type="BoxMesh" id="JointFixMesh_11"]
+size = Vector3(1.62, 1.6, 0.27)
+
+[sub_resource type="BoxMesh" id="JointFixMesh_12"]
+size = Vector3(0.11, 2.12, 0.1)
+
+[sub_resource type="BoxMesh" id="JointFixMesh_13"]
+size = Vector3(0.025, 2.12, 0.024)
+
+[sub_resource type="BoxMesh" id="JointFixMesh_14"]
+size = Vector3(1.27, 0.1375, 0.1)
+
+[sub_resource type="BoxMesh" id="JointFixMesh_15"]
+size = Vector3(0.18, 2.16, 0.17)
+
+[sub_resource type="BoxMesh" id="JointFixMesh_16"]
+size = Vector3(0.24, 0.14, 0.25)
+
+[sub_resource type="BoxMesh" id="JointFixMesh_17"]
+size = Vector3(0.24, 0.2, 0.25)
+
+[sub_resource type="BoxMesh" id="JointFixMesh_18"]
+size = Vector3(1.86, 0.14, 0.1)
+
+[sub_resource type="BoxMesh" id="JointFixMesh_19"]
+size = Vector3(1.8475, 0.085, 0.075)
+
+[sub_resource type="BoxMesh" id="JointFixMesh_20"]
+size = Vector3(1.8475, 0.15, 0.075)
+
+[sub_resource type="BoxMesh" id="JointFixMesh_21"]
+size = Vector3(1.7245, 0.15, 0.075)
+
+[sub_resource type="BoxMesh" id="JointFixMesh_22"]
+size = Vector3(1.7255, 0.085, 0.075)
+
+[sub_resource type="BoxMesh" id="JointFixMesh_23"]
+size = Vector3(5.4, 0.14, 0.1)
+
+[sub_resource type="BoxMesh" id="JointFixMesh_24"]
+size = Vector3(1.66, 0.075, 0.22)
+
+[sub_resource type="BoxMesh" id="JointFixMesh_25"]
+size = Vector3(0.115, 1.3225, 0.1)
+
+[sub_resource type="BoxMesh" id="JointFixMesh_26"]
+size = Vector3(0.024, 1.32, 0.025)
+
+[sub_resource type="BoxMesh" id="JointFixMesh_27"]
+size = Vector3(0.1, 1.325, 0.07)
+
+[sub_resource type="BoxMesh" id="JointFixMesh_28"]
+size = Vector3(2.97, 0.045, 0.025)
+
+[sub_resource type="BoxMesh" id="JointFixMesh_29"]
+size = Vector3(2.74, 0.03, 0.24)
+
+[sub_resource type="BoxMesh" id="JointFixMesh_30"]
+size = Vector3(0.046, 1.36, 0.16)
+
+[sub_resource type="BoxMesh" id="JointFixMesh_31"]
+size = Vector3(2.76, 1.38, 0.045)
 
 [node name="HotelRoom" type="Node3D"]
 
@@ -771,8 +803,8 @@ material_override = SubResource("Wall")
 shape = SubResource("HotelLayout_Shape_13")
 
 [node name="StairSideWainscot" type="MeshInstance3D" parent="GroundFloor/WestAlcove"]
-position = Vector3(-0.12, 0.48, -2.375)
-mesh = SubResource("HotelLayout_Mesh_14")
+position = Vector3(-0.095, 0.48, -2.375)
+mesh = SubResource("JointFixMesh_0")
 material_override = SubResource("Wood")
 
 [node name="LobbySideReturn" type="StaticBody3D" parent="GroundFloor/WestAlcove"]
@@ -786,8 +818,8 @@ material_override = SubResource("Wall")
 shape = SubResource("HotelLayout_Shape_13")
 
 [node name="LobbySideWainscot" type="MeshInstance3D" parent="GroundFloor/WestAlcove"]
-position = Vector3(-0.12, 0.48, 2.375)
-mesh = SubResource("HotelLayout_Mesh_14")
+position = Vector3(-0.095, 0.48, 2.375)
+mesh = SubResource("JointFixMesh_0")
 material_override = SubResource("Wood")
 
 [node name="WarmLight" type="OmniLight3D" parent="GroundFloor/WestAlcove"]
@@ -947,8 +979,8 @@ material_override = SubResource("Wall")
 shape = SubResource("HotelLayout_Shape_13")
 
 [node name="StairSideWainscot" type="MeshInstance3D" parent="GroundFloor/EastAlcove"]
-position = Vector3(0.12, 0.48, -2.375)
-mesh = SubResource("HotelLayout_Mesh_14")
+position = Vector3(0.095, 0.48, -2.375)
+mesh = SubResource("JointFixMesh_0")
 material_override = SubResource("Wood")
 
 [node name="LobbySideReturn" type="StaticBody3D" parent="GroundFloor/EastAlcove"]
@@ -962,8 +994,8 @@ material_override = SubResource("Wall")
 shape = SubResource("HotelLayout_Shape_13")
 
 [node name="LobbySideWainscot" type="MeshInstance3D" parent="GroundFloor/EastAlcove"]
-position = Vector3(0.12, 0.48, 2.375)
-mesh = SubResource("HotelLayout_Mesh_14")
+position = Vector3(0.095, 0.48, 2.375)
+mesh = SubResource("JointFixMesh_0")
 material_override = SubResource("Wood")
 
 [node name="WarmLight" type="OmniLight3D" parent="GroundFloor/EastAlcove"]
@@ -1202,8 +1234,8 @@ material_override = SubResource("Wall")
 shape = SubResource("HotelLayout_Shape_13")
 
 [node name="StairSideWainscot" type="MeshInstance3D" parent="UpperFloor/WestAlcove"]
-position = Vector3(-0.12, 0.48, -2.375)
-mesh = SubResource("HotelLayout_Mesh_14")
+position = Vector3(-0.095, 0.48, -2.375)
+mesh = SubResource("JointFixMesh_0")
 material_override = SubResource("Wood")
 
 [node name="LobbySideReturn" type="StaticBody3D" parent="UpperFloor/WestAlcove"]
@@ -1217,8 +1249,8 @@ material_override = SubResource("Wall")
 shape = SubResource("HotelLayout_Shape_13")
 
 [node name="LobbySideWainscot" type="MeshInstance3D" parent="UpperFloor/WestAlcove"]
-position = Vector3(-0.12, 0.48, 2.375)
-mesh = SubResource("HotelLayout_Mesh_14")
+position = Vector3(-0.095, 0.48, 2.375)
+mesh = SubResource("JointFixMesh_0")
 material_override = SubResource("Wood")
 
 [node name="WarmLight" type="OmniLight3D" parent="UpperFloor/WestAlcove"]
@@ -1378,8 +1410,8 @@ material_override = SubResource("Wall")
 shape = SubResource("HotelLayout_Shape_13")
 
 [node name="StairSideWainscot" type="MeshInstance3D" parent="UpperFloor/EastAlcove"]
-position = Vector3(0.12, 0.48, -2.375)
-mesh = SubResource("HotelLayout_Mesh_14")
+position = Vector3(0.095, 0.48, -2.375)
+mesh = SubResource("JointFixMesh_0")
 material_override = SubResource("Wood")
 
 [node name="LobbySideReturn" type="StaticBody3D" parent="UpperFloor/EastAlcove"]
@@ -1393,8 +1425,8 @@ material_override = SubResource("Wall")
 shape = SubResource("HotelLayout_Shape_13")
 
 [node name="LobbySideWainscot" type="MeshInstance3D" parent="UpperFloor/EastAlcove"]
-position = Vector3(0.12, 0.48, 2.375)
-mesh = SubResource("HotelLayout_Mesh_14")
+position = Vector3(0.095, 0.48, 2.375)
+mesh = SubResource("JointFixMesh_0")
 material_override = SubResource("Wood")
 
 [node name="WarmLight" type="OmniLight3D" parent="UpperFloor/EastAlcove"]
@@ -1528,7 +1560,8 @@ shape = SubResource("Shape20")
 position = Vector3(0.89, 1.3, -0.08)
 
 [node name="Mesh" type="MeshInstance3D" parent="Stairwell/LowerRightClosure"]
-mesh = SubResource("Mesh21")
+position = Vector3(0, -0.5, 0)
+mesh = SubResource("JointFixMesh_1")
 material_override = SubResource("Wall")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Stairwell/LowerRightClosure"]
@@ -1558,53 +1591,53 @@ shape = SubResource("Shape26")
 
 
 [node name="Tread_01" type="MeshInstance3D" parent="Stairwell/LowerFlight" groups=["hall_carpet_surface"]]
-position = Vector3(-0.89, 0.02, -0.135)
-mesh = SubResource("Mesh27")
+position = Vector3(-0.89, 0.08, -0.135)
+mesh = SubResource("JointFixMesh_2")
 material_override = SubResource("Carpet")
 
 [node name="Tread_02" type="MeshInstance3D" parent="Stairwell/LowerFlight" groups=["hall_carpet_surface"]]
-position = Vector3(-0.89, 0.1, -0.405)
-mesh = SubResource("Mesh28")
+position = Vector3(-0.89, 0.16, -0.405)
+mesh = SubResource("JointFixMesh_3")
 material_override = SubResource("Carpet")
 
 [node name="Tread_03" type="MeshInstance3D" parent="Stairwell/LowerFlight" groups=["hall_carpet_surface"]]
-position = Vector3(-0.89, 0.18, -0.675)
-mesh = SubResource("Mesh29")
+position = Vector3(-0.89, 0.24, -0.675)
+mesh = SubResource("JointFixMesh_4")
 material_override = SubResource("Carpet")
 
 [node name="Tread_04" type="MeshInstance3D" parent="Stairwell/LowerFlight" groups=["hall_carpet_surface"]]
-position = Vector3(-0.89, 0.26, -0.945)
-mesh = SubResource("Mesh30")
+position = Vector3(-0.89, 0.32, -0.945)
+mesh = SubResource("JointFixMesh_5")
 material_override = SubResource("Carpet")
 
 [node name="Tread_05" type="MeshInstance3D" parent="Stairwell/LowerFlight" groups=["hall_carpet_surface"]]
-position = Vector3(-0.89, 0.34, -1.215)
-mesh = SubResource("Mesh31")
+position = Vector3(-0.89, 0.4, -1.215)
+mesh = SubResource("JointFixMesh_6")
 material_override = SubResource("Carpet")
 
 [node name="Tread_06" type="MeshInstance3D" parent="Stairwell/LowerFlight" groups=["hall_carpet_surface"]]
-position = Vector3(-0.89, 0.42, -1.485)
-mesh = SubResource("Mesh32")
+position = Vector3(-0.89, 0.48, -1.485)
+mesh = SubResource("JointFixMesh_7")
 material_override = SubResource("Carpet")
 
 [node name="Tread_07" type="MeshInstance3D" parent="Stairwell/LowerFlight" groups=["hall_carpet_surface"]]
-position = Vector3(-0.89, 0.5, -1.755)
-mesh = SubResource("Mesh33")
+position = Vector3(-0.89, 0.56, -1.755)
+mesh = SubResource("JointFixMesh_8")
 material_override = SubResource("Carpet")
 
 [node name="Tread_08" type="MeshInstance3D" parent="Stairwell/LowerFlight" groups=["hall_carpet_surface"]]
-position = Vector3(-0.89, 0.58, -2.025)
-mesh = SubResource("Mesh34")
+position = Vector3(-0.89, 0.64, -2.025)
+mesh = SubResource("JointFixMesh_9")
 material_override = SubResource("Carpet")
 
 [node name="Tread_09" type="MeshInstance3D" parent="Stairwell/LowerFlight" groups=["hall_carpet_surface"]]
-position = Vector3(-0.89, 0.66, -2.295)
-mesh = SubResource("Mesh35")
+position = Vector3(-0.89, 0.72, -2.295)
+mesh = SubResource("JointFixMesh_10")
 material_override = SubResource("Carpet")
 
 [node name="Tread_10" type="MeshInstance3D" parent="Stairwell/LowerFlight" groups=["hall_carpet_surface"]]
-position = Vector3(-0.89, 0.74, -2.565)
-mesh = SubResource("Mesh36")
+position = Vector3(-0.89, 0.8, -2.565)
+mesh = SubResource("JointFixMesh_11")
 material_override = SubResource("Carpet")
 
 [node name="WalkableRamp" type="StaticBody3D" parent="Stairwell/LowerFlight"]
@@ -1618,53 +1651,53 @@ shape = SubResource("Shape37")
 
 
 [node name="Tread_01" type="MeshInstance3D" parent="Stairwell/UpperFlight" groups=["hall_carpet_surface"]]
-position = Vector3(0.89, 1.62, -2.565)
-mesh = SubResource("Mesh27")
+position = Vector3(0.89, 1.68, -2.565)
+mesh = SubResource("JointFixMesh_2")
 material_override = SubResource("Carpet")
 
 [node name="Tread_02" type="MeshInstance3D" parent="Stairwell/UpperFlight" groups=["hall_carpet_surface"]]
-position = Vector3(0.89, 1.7, -2.295)
-mesh = SubResource("Mesh28")
+position = Vector3(0.89, 1.76, -2.295)
+mesh = SubResource("JointFixMesh_3")
 material_override = SubResource("Carpet")
 
 [node name="Tread_03" type="MeshInstance3D" parent="Stairwell/UpperFlight" groups=["hall_carpet_surface"]]
-position = Vector3(0.89, 1.78, -2.025)
-mesh = SubResource("Mesh29")
+position = Vector3(0.89, 1.84, -2.025)
+mesh = SubResource("JointFixMesh_4")
 material_override = SubResource("Carpet")
 
 [node name="Tread_04" type="MeshInstance3D" parent="Stairwell/UpperFlight" groups=["hall_carpet_surface"]]
-position = Vector3(0.89, 1.86, -1.755)
-mesh = SubResource("Mesh30")
+position = Vector3(0.89, 1.92, -1.755)
+mesh = SubResource("JointFixMesh_5")
 material_override = SubResource("Carpet")
 
 [node name="Tread_05" type="MeshInstance3D" parent="Stairwell/UpperFlight" groups=["hall_carpet_surface"]]
-position = Vector3(0.89, 1.94, -1.485)
-mesh = SubResource("Mesh31")
+position = Vector3(0.89, 2, -1.485)
+mesh = SubResource("JointFixMesh_6")
 material_override = SubResource("Carpet")
 
 [node name="Tread_06" type="MeshInstance3D" parent="Stairwell/UpperFlight" groups=["hall_carpet_surface"]]
-position = Vector3(0.89, 2.02, -1.215)
-mesh = SubResource("Mesh32")
+position = Vector3(0.89, 2.08, -1.215)
+mesh = SubResource("JointFixMesh_7")
 material_override = SubResource("Carpet")
 
 [node name="Tread_07" type="MeshInstance3D" parent="Stairwell/UpperFlight" groups=["hall_carpet_surface"]]
-position = Vector3(0.89, 2.1, -0.945)
-mesh = SubResource("Mesh33")
+position = Vector3(0.89, 2.16, -0.945)
+mesh = SubResource("JointFixMesh_8")
 material_override = SubResource("Carpet")
 
 [node name="Tread_08" type="MeshInstance3D" parent="Stairwell/UpperFlight" groups=["hall_carpet_surface"]]
-position = Vector3(0.89, 2.18, -0.675)
-mesh = SubResource("Mesh34")
+position = Vector3(0.89, 2.24, -0.675)
+mesh = SubResource("JointFixMesh_9")
 material_override = SubResource("Carpet")
 
 [node name="Tread_09" type="MeshInstance3D" parent="Stairwell/UpperFlight" groups=["hall_carpet_surface"]]
-position = Vector3(0.89, 2.26, -0.405)
-mesh = SubResource("Mesh35")
+position = Vector3(0.89, 2.32, -0.405)
+mesh = SubResource("JointFixMesh_10")
 material_override = SubResource("Carpet")
 
 [node name="Tread_10" type="MeshInstance3D" parent="Stairwell/UpperFlight" groups=["hall_carpet_surface"]]
-position = Vector3(0.89, 2.34, -0.135)
-mesh = SubResource("Mesh36")
+position = Vector3(0.89, 2.4, -0.135)
+mesh = SubResource("JointFixMesh_11")
 material_override = SubResource("Carpet")
 
 [node name="WalkableRamp" type="StaticBody3D" parent="Stairwell/UpperFlight"]
@@ -1727,28 +1760,28 @@ position = Vector3(0.06, -1.06, 0)
 rotation = Vector3(0, 1.570796, 0)
 
 [node name="LeftJamb" type="MeshInstance3D" parent="GroundFloor/WestDoor1/Joinery"]
-position = Vector3(-0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(-0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="LeftBead" type="MeshInstance3D" parent="GroundFloor/WestDoor1/Joinery"]
-position = Vector3(-0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(-0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="RightJamb" type="MeshInstance3D" parent="GroundFloor/WestDoor1/Joinery"]
-position = Vector3(0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="RightBead" type="MeshInstance3D" parent="GroundFloor/WestDoor1/Joinery"]
-position = Vector3(0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="Lintel" type="MeshInstance3D" parent="GroundFloor/WestDoor1/Joinery"]
-position = Vector3(0, 2.195, 0)
-mesh = SubResource("DetailMesh_2")
+position = Vector3(0, 2.18875, 0)
+mesh = SubResource("JointFixMesh_14")
 material_override = SubResource("DetailWalnut")
 
 [node name="LintelBead" type="MeshInstance3D" parent="GroundFloor/WestDoor1/Joinery"]
@@ -1830,28 +1863,28 @@ position = Vector3(0.06, -1.06, 0)
 rotation = Vector3(0, 1.570796, 0)
 
 [node name="LeftJamb" type="MeshInstance3D" parent="GroundFloor/WestDoor2/Joinery"]
-position = Vector3(-0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(-0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="LeftBead" type="MeshInstance3D" parent="GroundFloor/WestDoor2/Joinery"]
-position = Vector3(-0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(-0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="RightJamb" type="MeshInstance3D" parent="GroundFloor/WestDoor2/Joinery"]
-position = Vector3(0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="RightBead" type="MeshInstance3D" parent="GroundFloor/WestDoor2/Joinery"]
-position = Vector3(0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="Lintel" type="MeshInstance3D" parent="GroundFloor/WestDoor2/Joinery"]
-position = Vector3(0, 2.195, 0)
-mesh = SubResource("DetailMesh_2")
+position = Vector3(0, 2.18875, 0)
+mesh = SubResource("JointFixMesh_14")
 material_override = SubResource("DetailWalnut")
 
 [node name="LintelBead" type="MeshInstance3D" parent="GroundFloor/WestDoor2/Joinery"]
@@ -1933,28 +1966,28 @@ position = Vector3(0.06, -1.06, 0)
 rotation = Vector3(0, 1.570796, 0)
 
 [node name="LeftJamb" type="MeshInstance3D" parent="GroundFloor/WestDoor3/Joinery"]
-position = Vector3(-0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(-0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="LeftBead" type="MeshInstance3D" parent="GroundFloor/WestDoor3/Joinery"]
-position = Vector3(-0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(-0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="RightJamb" type="MeshInstance3D" parent="GroundFloor/WestDoor3/Joinery"]
-position = Vector3(0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="RightBead" type="MeshInstance3D" parent="GroundFloor/WestDoor3/Joinery"]
-position = Vector3(0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="Lintel" type="MeshInstance3D" parent="GroundFloor/WestDoor3/Joinery"]
-position = Vector3(0, 2.195, 0)
-mesh = SubResource("DetailMesh_2")
+position = Vector3(0, 2.18875, 0)
+mesh = SubResource("JointFixMesh_14")
 material_override = SubResource("DetailWalnut")
 
 [node name="LintelBead" type="MeshInstance3D" parent="GroundFloor/WestDoor3/Joinery"]
@@ -2036,28 +2069,28 @@ position = Vector3(0.06, -1.06, 0)
 rotation = Vector3(0, 1.570796, 0)
 
 [node name="LeftJamb" type="MeshInstance3D" parent="GroundFloor/WestDoor4/Joinery"]
-position = Vector3(-0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(-0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="LeftBead" type="MeshInstance3D" parent="GroundFloor/WestDoor4/Joinery"]
-position = Vector3(-0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(-0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="RightJamb" type="MeshInstance3D" parent="GroundFloor/WestDoor4/Joinery"]
-position = Vector3(0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="RightBead" type="MeshInstance3D" parent="GroundFloor/WestDoor4/Joinery"]
-position = Vector3(0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="Lintel" type="MeshInstance3D" parent="GroundFloor/WestDoor4/Joinery"]
-position = Vector3(0, 2.195, 0)
-mesh = SubResource("DetailMesh_2")
+position = Vector3(0, 2.18875, 0)
+mesh = SubResource("JointFixMesh_14")
 material_override = SubResource("DetailWalnut")
 
 [node name="LintelBead" type="MeshInstance3D" parent="GroundFloor/WestDoor4/Joinery"]
@@ -2139,28 +2172,28 @@ position = Vector3(0.06, -1.06, 0)
 rotation = Vector3(0, 1.570796, 0)
 
 [node name="LeftJamb" type="MeshInstance3D" parent="GroundFloor/WestDoor5/Joinery"]
-position = Vector3(-0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(-0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="LeftBead" type="MeshInstance3D" parent="GroundFloor/WestDoor5/Joinery"]
-position = Vector3(-0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(-0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="RightJamb" type="MeshInstance3D" parent="GroundFloor/WestDoor5/Joinery"]
-position = Vector3(0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="RightBead" type="MeshInstance3D" parent="GroundFloor/WestDoor5/Joinery"]
-position = Vector3(0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="Lintel" type="MeshInstance3D" parent="GroundFloor/WestDoor5/Joinery"]
-position = Vector3(0, 2.195, 0)
-mesh = SubResource("DetailMesh_2")
+position = Vector3(0, 2.18875, 0)
+mesh = SubResource("JointFixMesh_14")
 material_override = SubResource("DetailWalnut")
 
 [node name="LintelBead" type="MeshInstance3D" parent="GroundFloor/WestDoor5/Joinery"]
@@ -2242,28 +2275,28 @@ position = Vector3(0.06, -1.06, 0)
 rotation = Vector3(0, 1.570796, 0)
 
 [node name="LeftJamb" type="MeshInstance3D" parent="GroundFloor/WestDoor6/Joinery"]
-position = Vector3(-0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(-0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="LeftBead" type="MeshInstance3D" parent="GroundFloor/WestDoor6/Joinery"]
-position = Vector3(-0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(-0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="RightJamb" type="MeshInstance3D" parent="GroundFloor/WestDoor6/Joinery"]
-position = Vector3(0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="RightBead" type="MeshInstance3D" parent="GroundFloor/WestDoor6/Joinery"]
-position = Vector3(0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="Lintel" type="MeshInstance3D" parent="GroundFloor/WestDoor6/Joinery"]
-position = Vector3(0, 2.195, 0)
-mesh = SubResource("DetailMesh_2")
+position = Vector3(0, 2.18875, 0)
+mesh = SubResource("JointFixMesh_14")
 material_override = SubResource("DetailWalnut")
 
 [node name="LintelBead" type="MeshInstance3D" parent="GroundFloor/WestDoor6/Joinery"]
@@ -2726,33 +2759,33 @@ mesh = SubResource("DetailMesh_36")
 material_override = SubResource("DetailBrass")
 
 [node name="WestPortal0Pilaster" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/AlcoveJoinery"]
-position = Vector3(-2.83, 1.25, 9.52)
-mesh = SubResource("DetailMesh_37")
+position = Vector3(-2.83, 1.28, 9.545)
+mesh = SubResource("JointFixMesh_15")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestPortal0Capital" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/AlcoveJoinery"]
-position = Vector3(-2.83, 2.43, 9.52)
-mesh = SubResource("DetailMesh_38")
+position = Vector3(-2.83, 2.43, 9.545)
+mesh = SubResource("JointFixMesh_16")
 material_override = SubResource("DetailRaised")
 
 [node name="WestPortal0Plinth" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/AlcoveJoinery"]
-position = Vector3(-2.83, 0.1, 9.52)
-mesh = SubResource("DetailMesh_39")
+position = Vector3(-2.83, 0.1, 9.545)
+mesh = SubResource("JointFixMesh_17")
 material_override = SubResource("DetailDark")
 
 [node name="WestPortal1Pilaster" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/AlcoveJoinery"]
-position = Vector3(-2.83, 1.25, 14.48)
-mesh = SubResource("DetailMesh_37")
+position = Vector3(-2.83, 1.28, 14.455)
+mesh = SubResource("JointFixMesh_15")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestPortal1Capital" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/AlcoveJoinery"]
-position = Vector3(-2.83, 2.43, 14.48)
-mesh = SubResource("DetailMesh_38")
+position = Vector3(-2.83, 2.43, 14.455)
+mesh = SubResource("JointFixMesh_16")
 material_override = SubResource("DetailRaised")
 
 [node name="WestPortal1Plinth" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/AlcoveJoinery"]
-position = Vector3(-2.83, 0.1, 14.48)
-mesh = SubResource("DetailMesh_39")
+position = Vector3(-2.83, 0.1, 14.455)
+mesh = SubResource("JointFixMesh_17")
 material_override = SubResource("DetailDark")
 
 [node name="WestPortalLintel" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/AlcoveJoinery"]
@@ -2884,33 +2917,33 @@ mesh = SubResource("DetailMesh_48")
 material_override = SubResource("DetailWalnut")
 
 [node name="ReturnCrown0" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails"]
-position = Vector3(-0.12, 2.53, -2.35)
-mesh = SubResource("DetailMesh_49")
+position = Vector3(-0.07, 2.53, -2.35)
+mesh = SubResource("JointFixMesh_18")
 material_override = SubResource("DetailWalnut")
 
 [node name="ReturnChairRail0" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails"]
-position = Vector3(-0.12, 0.985, -2.325)
-mesh = SubResource("DetailMesh_50")
+position = Vector3(-0.06375, 0.985, -2.325)
+mesh = SubResource("JointFixMesh_19")
 material_override = SubResource("DetailRaised")
 
 [node name="ReturnBase0" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails"]
-position = Vector3(-0.12, 0.075, -2.325)
-mesh = SubResource("DetailMesh_51")
+position = Vector3(-0.06375, 0.075, -2.325)
+mesh = SubResource("JointFixMesh_20")
 material_override = SubResource("DetailDark")
 
 [node name="ReturnCrown1" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails"]
-position = Vector3(-0.12, 2.53, 2.35)
-mesh = SubResource("DetailMesh_49")
+position = Vector3(-0.07, 2.53, 2.35)
+mesh = SubResource("JointFixMesh_18")
 material_override = SubResource("DetailWalnut")
 
 [node name="ReturnChairRail1" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails"]
-position = Vector3(-0.12, 0.985, 2.325)
-mesh = SubResource("DetailMesh_50")
+position = Vector3(-0.06375, 0.985, 2.325)
+mesh = SubResource("JointFixMesh_19")
 material_override = SubResource("DetailRaised")
 
 [node name="ReturnBase1" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails"]
-position = Vector3(-0.12, 0.075, 2.325)
-mesh = SubResource("DetailMesh_51")
+position = Vector3(-0.06375, 0.075, 2.325)
+mesh = SubResource("JointFixMesh_20")
 material_override = SubResource("DetailDark")
 
 [node name="CeilingFixture" type="Node3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails"]
@@ -2936,28 +2969,28 @@ position = Vector3(-0.06, -1.06, 0)
 rotation = Vector3(0, -1.570796, 0)
 
 [node name="LeftJamb" type="MeshInstance3D" parent="GroundFloor/EastDoor1/Joinery"]
-position = Vector3(-0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(-0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="LeftBead" type="MeshInstance3D" parent="GroundFloor/EastDoor1/Joinery"]
-position = Vector3(-0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(-0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="RightJamb" type="MeshInstance3D" parent="GroundFloor/EastDoor1/Joinery"]
-position = Vector3(0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="RightBead" type="MeshInstance3D" parent="GroundFloor/EastDoor1/Joinery"]
-position = Vector3(0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="Lintel" type="MeshInstance3D" parent="GroundFloor/EastDoor1/Joinery"]
-position = Vector3(0, 2.195, 0)
-mesh = SubResource("DetailMesh_2")
+position = Vector3(0, 2.18875, 0)
+mesh = SubResource("JointFixMesh_14")
 material_override = SubResource("DetailWalnut")
 
 [node name="LintelBead" type="MeshInstance3D" parent="GroundFloor/EastDoor1/Joinery"]
@@ -3039,28 +3072,28 @@ position = Vector3(-0.06, -1.06, 0)
 rotation = Vector3(0, -1.570796, 0)
 
 [node name="LeftJamb" type="MeshInstance3D" parent="GroundFloor/EastDoor2/Joinery"]
-position = Vector3(-0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(-0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="LeftBead" type="MeshInstance3D" parent="GroundFloor/EastDoor2/Joinery"]
-position = Vector3(-0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(-0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="RightJamb" type="MeshInstance3D" parent="GroundFloor/EastDoor2/Joinery"]
-position = Vector3(0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="RightBead" type="MeshInstance3D" parent="GroundFloor/EastDoor2/Joinery"]
-position = Vector3(0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="Lintel" type="MeshInstance3D" parent="GroundFloor/EastDoor2/Joinery"]
-position = Vector3(0, 2.195, 0)
-mesh = SubResource("DetailMesh_2")
+position = Vector3(0, 2.18875, 0)
+mesh = SubResource("JointFixMesh_14")
 material_override = SubResource("DetailWalnut")
 
 [node name="LintelBead" type="MeshInstance3D" parent="GroundFloor/EastDoor2/Joinery"]
@@ -3142,28 +3175,28 @@ position = Vector3(-0.06, -1.06, 0)
 rotation = Vector3(0, -1.570796, 0)
 
 [node name="LeftJamb" type="MeshInstance3D" parent="GroundFloor/EastDoor3/Joinery"]
-position = Vector3(-0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(-0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="LeftBead" type="MeshInstance3D" parent="GroundFloor/EastDoor3/Joinery"]
-position = Vector3(-0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(-0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="RightJamb" type="MeshInstance3D" parent="GroundFloor/EastDoor3/Joinery"]
-position = Vector3(0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="RightBead" type="MeshInstance3D" parent="GroundFloor/EastDoor3/Joinery"]
-position = Vector3(0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="Lintel" type="MeshInstance3D" parent="GroundFloor/EastDoor3/Joinery"]
-position = Vector3(0, 2.195, 0)
-mesh = SubResource("DetailMesh_2")
+position = Vector3(0, 2.18875, 0)
+mesh = SubResource("JointFixMesh_14")
 material_override = SubResource("DetailWalnut")
 
 [node name="LintelBead" type="MeshInstance3D" parent="GroundFloor/EastDoor3/Joinery"]
@@ -3245,28 +3278,28 @@ position = Vector3(-0.06, -1.06, 0)
 rotation = Vector3(0, -1.570796, 0)
 
 [node name="LeftJamb" type="MeshInstance3D" parent="GroundFloor/EastDoor4/Joinery"]
-position = Vector3(-0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(-0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="LeftBead" type="MeshInstance3D" parent="GroundFloor/EastDoor4/Joinery"]
-position = Vector3(-0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(-0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="RightJamb" type="MeshInstance3D" parent="GroundFloor/EastDoor4/Joinery"]
-position = Vector3(0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="RightBead" type="MeshInstance3D" parent="GroundFloor/EastDoor4/Joinery"]
-position = Vector3(0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="Lintel" type="MeshInstance3D" parent="GroundFloor/EastDoor4/Joinery"]
-position = Vector3(0, 2.195, 0)
-mesh = SubResource("DetailMesh_2")
+position = Vector3(0, 2.18875, 0)
+mesh = SubResource("JointFixMesh_14")
 material_override = SubResource("DetailWalnut")
 
 [node name="LintelBead" type="MeshInstance3D" parent="GroundFloor/EastDoor4/Joinery"]
@@ -3348,28 +3381,28 @@ position = Vector3(-0.06, -1.06, 0)
 rotation = Vector3(0, -1.570796, 0)
 
 [node name="LeftJamb" type="MeshInstance3D" parent="GroundFloor/EastDoor5/Joinery"]
-position = Vector3(-0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(-0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="LeftBead" type="MeshInstance3D" parent="GroundFloor/EastDoor5/Joinery"]
-position = Vector3(-0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(-0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="RightJamb" type="MeshInstance3D" parent="GroundFloor/EastDoor5/Joinery"]
-position = Vector3(0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="RightBead" type="MeshInstance3D" parent="GroundFloor/EastDoor5/Joinery"]
-position = Vector3(0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="Lintel" type="MeshInstance3D" parent="GroundFloor/EastDoor5/Joinery"]
-position = Vector3(0, 2.195, 0)
-mesh = SubResource("DetailMesh_2")
+position = Vector3(0, 2.18875, 0)
+mesh = SubResource("JointFixMesh_14")
 material_override = SubResource("DetailWalnut")
 
 [node name="LintelBead" type="MeshInstance3D" parent="GroundFloor/EastDoor5/Joinery"]
@@ -3451,28 +3484,28 @@ position = Vector3(-0.06, -1.06, 0)
 rotation = Vector3(0, -1.570796, 0)
 
 [node name="LeftJamb" type="MeshInstance3D" parent="GroundFloor/EastDoor6/Joinery"]
-position = Vector3(-0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(-0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="LeftBead" type="MeshInstance3D" parent="GroundFloor/EastDoor6/Joinery"]
-position = Vector3(-0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(-0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="RightJamb" type="MeshInstance3D" parent="GroundFloor/EastDoor6/Joinery"]
-position = Vector3(0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="RightBead" type="MeshInstance3D" parent="GroundFloor/EastDoor6/Joinery"]
-position = Vector3(0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="Lintel" type="MeshInstance3D" parent="GroundFloor/EastDoor6/Joinery"]
-position = Vector3(0, 2.195, 0)
-mesh = SubResource("DetailMesh_2")
+position = Vector3(0, 2.18875, 0)
+mesh = SubResource("JointFixMesh_14")
 material_override = SubResource("DetailWalnut")
 
 [node name="LintelBead" type="MeshInstance3D" parent="GroundFloor/EastDoor6/Joinery"]
@@ -3935,33 +3968,33 @@ mesh = SubResource("DetailMesh_36")
 material_override = SubResource("DetailBrass")
 
 [node name="EastPortal0Pilaster" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/AlcoveJoinery"]
-position = Vector3(2.83, 1.25, 9.52)
-mesh = SubResource("DetailMesh_37")
+position = Vector3(2.83, 1.28, 9.545)
+mesh = SubResource("JointFixMesh_15")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastPortal0Capital" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/AlcoveJoinery"]
-position = Vector3(2.83, 2.43, 9.52)
-mesh = SubResource("DetailMesh_38")
+position = Vector3(2.83, 2.43, 9.545)
+mesh = SubResource("JointFixMesh_16")
 material_override = SubResource("DetailRaised")
 
 [node name="EastPortal0Plinth" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/AlcoveJoinery"]
-position = Vector3(2.83, 0.1, 9.52)
-mesh = SubResource("DetailMesh_39")
+position = Vector3(2.83, 0.1, 9.545)
+mesh = SubResource("JointFixMesh_17")
 material_override = SubResource("DetailDark")
 
 [node name="EastPortal1Pilaster" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/AlcoveJoinery"]
-position = Vector3(2.83, 1.25, 14.48)
-mesh = SubResource("DetailMesh_37")
+position = Vector3(2.83, 1.28, 14.455)
+mesh = SubResource("JointFixMesh_15")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastPortal1Capital" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/AlcoveJoinery"]
-position = Vector3(2.83, 2.43, 14.48)
-mesh = SubResource("DetailMesh_38")
+position = Vector3(2.83, 2.43, 14.455)
+mesh = SubResource("JointFixMesh_16")
 material_override = SubResource("DetailRaised")
 
 [node name="EastPortal1Plinth" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/AlcoveJoinery"]
-position = Vector3(2.83, 0.1, 14.48)
-mesh = SubResource("DetailMesh_39")
+position = Vector3(2.83, 0.1, 14.455)
+mesh = SubResource("JointFixMesh_17")
 material_override = SubResource("DetailDark")
 
 [node name="EastPortalLintel" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/AlcoveJoinery"]
@@ -4093,33 +4126,33 @@ mesh = SubResource("DetailMesh_48")
 material_override = SubResource("DetailWalnut")
 
 [node name="ReturnCrown0" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails"]
-position = Vector3(0.12, 2.53, -2.35)
-mesh = SubResource("DetailMesh_49")
+position = Vector3(0.07, 2.53, -2.35)
+mesh = SubResource("JointFixMesh_18")
 material_override = SubResource("DetailWalnut")
 
 [node name="ReturnChairRail0" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails"]
-position = Vector3(0.12, 0.985, -2.325)
-mesh = SubResource("DetailMesh_50")
+position = Vector3(0.06375, 0.985, -2.325)
+mesh = SubResource("JointFixMesh_19")
 material_override = SubResource("DetailRaised")
 
 [node name="ReturnBase0" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails"]
-position = Vector3(0.12, 0.075, -2.325)
-mesh = SubResource("DetailMesh_51")
+position = Vector3(0.06375, 0.075, -2.325)
+mesh = SubResource("JointFixMesh_20")
 material_override = SubResource("DetailDark")
 
 [node name="ReturnCrown1" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails"]
-position = Vector3(0.12, 2.53, 2.35)
-mesh = SubResource("DetailMesh_49")
+position = Vector3(0.07, 2.53, 2.35)
+mesh = SubResource("JointFixMesh_18")
 material_override = SubResource("DetailWalnut")
 
 [node name="ReturnChairRail1" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails"]
-position = Vector3(0.12, 0.985, 2.325)
-mesh = SubResource("DetailMesh_50")
+position = Vector3(0.06375, 0.985, 2.325)
+mesh = SubResource("JointFixMesh_19")
 material_override = SubResource("DetailRaised")
 
 [node name="ReturnBase1" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails"]
-position = Vector3(0.12, 0.075, 2.325)
-mesh = SubResource("DetailMesh_51")
+position = Vector3(0.06375, 0.075, 2.325)
+mesh = SubResource("JointFixMesh_20")
 material_override = SubResource("DetailDark")
 
 [node name="CeilingFixture" type="Node3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails"]
@@ -4442,28 +4475,28 @@ mesh = SubResource("DetailMesh_54")
 material_override = SubResource("DetailBrass")
 
 [node name="EndBase0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-1.925, 0.075, 23.955)
-mesh = SubResource("DetailMesh_78")
+position = Vector3(-1.81225, 0.075, 23.955)
+mesh = SubResource("JointFixMesh_21")
 material_override = SubResource("DetailDark")
 
 [node name="EndChairRail0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-1.925, 0.985, 23.955)
-mesh = SubResource("DetailMesh_79")
+position = Vector3(-1.81275, 0.985, 23.955)
+mesh = SubResource("JointFixMesh_22")
 material_override = SubResource("DetailRaised")
 
 [node name="EndBase1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(1.925, 0.075, 23.955)
-mesh = SubResource("DetailMesh_78")
+position = Vector3(1.81225, 0.075, 23.955)
+mesh = SubResource("JointFixMesh_21")
 material_override = SubResource("DetailDark")
 
 [node name="EndChairRail1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(1.925, 0.985, 23.955)
-mesh = SubResource("DetailMesh_79")
+position = Vector3(1.81275, 0.985, 23.955)
+mesh = SubResource("JointFixMesh_22")
 material_override = SubResource("DetailRaised")
 
 [node name="EndCrown" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
 position = Vector3(0, 2.53, 23.95)
-mesh = SubResource("DetailMesh_80")
+mesh = SubResource("JointFixMesh_23")
 material_override = SubResource("DetailWalnut")
 
 [node name="ArchitecturalDetails" type="Node3D" parent="UpperFloor"]
@@ -4489,28 +4522,28 @@ position = Vector3(0.06, -1.06, 0)
 rotation = Vector3(0, 1.570796, 0)
 
 [node name="LeftJamb" type="MeshInstance3D" parent="UpperFloor/WestDoor1/Joinery"]
-position = Vector3(-0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(-0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="LeftBead" type="MeshInstance3D" parent="UpperFloor/WestDoor1/Joinery"]
-position = Vector3(-0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(-0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="RightJamb" type="MeshInstance3D" parent="UpperFloor/WestDoor1/Joinery"]
-position = Vector3(0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="RightBead" type="MeshInstance3D" parent="UpperFloor/WestDoor1/Joinery"]
-position = Vector3(0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="Lintel" type="MeshInstance3D" parent="UpperFloor/WestDoor1/Joinery"]
-position = Vector3(0, 2.195, 0)
-mesh = SubResource("DetailMesh_2")
+position = Vector3(0, 2.18875, 0)
+mesh = SubResource("JointFixMesh_14")
 material_override = SubResource("DetailWalnut")
 
 [node name="LintelBead" type="MeshInstance3D" parent="UpperFloor/WestDoor1/Joinery"]
@@ -4592,28 +4625,28 @@ position = Vector3(0.06, -1.06, 0)
 rotation = Vector3(0, 1.570796, 0)
 
 [node name="LeftJamb" type="MeshInstance3D" parent="UpperFloor/WestDoor2/Joinery"]
-position = Vector3(-0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(-0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="LeftBead" type="MeshInstance3D" parent="UpperFloor/WestDoor2/Joinery"]
-position = Vector3(-0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(-0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="RightJamb" type="MeshInstance3D" parent="UpperFloor/WestDoor2/Joinery"]
-position = Vector3(0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="RightBead" type="MeshInstance3D" parent="UpperFloor/WestDoor2/Joinery"]
-position = Vector3(0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="Lintel" type="MeshInstance3D" parent="UpperFloor/WestDoor2/Joinery"]
-position = Vector3(0, 2.195, 0)
-mesh = SubResource("DetailMesh_2")
+position = Vector3(0, 2.18875, 0)
+mesh = SubResource("JointFixMesh_14")
 material_override = SubResource("DetailWalnut")
 
 [node name="LintelBead" type="MeshInstance3D" parent="UpperFloor/WestDoor2/Joinery"]
@@ -4695,28 +4728,28 @@ position = Vector3(0.06, -1.06, 0)
 rotation = Vector3(0, 1.570796, 0)
 
 [node name="LeftJamb" type="MeshInstance3D" parent="UpperFloor/WestDoor3/Joinery"]
-position = Vector3(-0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(-0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="LeftBead" type="MeshInstance3D" parent="UpperFloor/WestDoor3/Joinery"]
-position = Vector3(-0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(-0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="RightJamb" type="MeshInstance3D" parent="UpperFloor/WestDoor3/Joinery"]
-position = Vector3(0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="RightBead" type="MeshInstance3D" parent="UpperFloor/WestDoor3/Joinery"]
-position = Vector3(0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="Lintel" type="MeshInstance3D" parent="UpperFloor/WestDoor3/Joinery"]
-position = Vector3(0, 2.195, 0)
-mesh = SubResource("DetailMesh_2")
+position = Vector3(0, 2.18875, 0)
+mesh = SubResource("JointFixMesh_14")
 material_override = SubResource("DetailWalnut")
 
 [node name="LintelBead" type="MeshInstance3D" parent="UpperFloor/WestDoor3/Joinery"]
@@ -4798,28 +4831,28 @@ position = Vector3(0.06, -1.06, 0)
 rotation = Vector3(0, 1.570796, 0)
 
 [node name="LeftJamb" type="MeshInstance3D" parent="UpperFloor/WestDoor4/Joinery"]
-position = Vector3(-0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(-0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="LeftBead" type="MeshInstance3D" parent="UpperFloor/WestDoor4/Joinery"]
-position = Vector3(-0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(-0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="RightJamb" type="MeshInstance3D" parent="UpperFloor/WestDoor4/Joinery"]
-position = Vector3(0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="RightBead" type="MeshInstance3D" parent="UpperFloor/WestDoor4/Joinery"]
-position = Vector3(0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="Lintel" type="MeshInstance3D" parent="UpperFloor/WestDoor4/Joinery"]
-position = Vector3(0, 2.195, 0)
-mesh = SubResource("DetailMesh_2")
+position = Vector3(0, 2.18875, 0)
+mesh = SubResource("JointFixMesh_14")
 material_override = SubResource("DetailWalnut")
 
 [node name="LintelBead" type="MeshInstance3D" parent="UpperFloor/WestDoor4/Joinery"]
@@ -4901,28 +4934,28 @@ position = Vector3(0.06, -1.06, 0)
 rotation = Vector3(0, 1.570796, 0)
 
 [node name="LeftJamb" type="MeshInstance3D" parent="UpperFloor/WestDoor5/Joinery"]
-position = Vector3(-0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(-0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="LeftBead" type="MeshInstance3D" parent="UpperFloor/WestDoor5/Joinery"]
-position = Vector3(-0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(-0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="RightJamb" type="MeshInstance3D" parent="UpperFloor/WestDoor5/Joinery"]
-position = Vector3(0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="RightBead" type="MeshInstance3D" parent="UpperFloor/WestDoor5/Joinery"]
-position = Vector3(0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="Lintel" type="MeshInstance3D" parent="UpperFloor/WestDoor5/Joinery"]
-position = Vector3(0, 2.195, 0)
-mesh = SubResource("DetailMesh_2")
+position = Vector3(0, 2.18875, 0)
+mesh = SubResource("JointFixMesh_14")
 material_override = SubResource("DetailWalnut")
 
 [node name="LintelBead" type="MeshInstance3D" parent="UpperFloor/WestDoor5/Joinery"]
@@ -5004,28 +5037,28 @@ position = Vector3(0.06, -1.06, 0)
 rotation = Vector3(0, 1.570796, 0)
 
 [node name="LeftJamb" type="MeshInstance3D" parent="UpperFloor/WestDoor6/Joinery"]
-position = Vector3(-0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(-0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="LeftBead" type="MeshInstance3D" parent="UpperFloor/WestDoor6/Joinery"]
-position = Vector3(-0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(-0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="RightJamb" type="MeshInstance3D" parent="UpperFloor/WestDoor6/Joinery"]
-position = Vector3(0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="RightBead" type="MeshInstance3D" parent="UpperFloor/WestDoor6/Joinery"]
-position = Vector3(0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="Lintel" type="MeshInstance3D" parent="UpperFloor/WestDoor6/Joinery"]
-position = Vector3(0, 2.195, 0)
-mesh = SubResource("DetailMesh_2")
+position = Vector3(0, 2.18875, 0)
+mesh = SubResource("JointFixMesh_14")
 material_override = SubResource("DetailWalnut")
 
 [node name="LintelBead" type="MeshInstance3D" parent="UpperFloor/WestDoor6/Joinery"]
@@ -5488,33 +5521,33 @@ mesh = SubResource("DetailMesh_36")
 material_override = SubResource("DetailBrass")
 
 [node name="WestPortal0Pilaster" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/AlcoveJoinery"]
-position = Vector3(-2.83, 4.45, 9.52)
-mesh = SubResource("DetailMesh_37")
+position = Vector3(-2.83, 4.48, 9.545)
+mesh = SubResource("JointFixMesh_15")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestPortal0Capital" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/AlcoveJoinery"]
-position = Vector3(-2.83, 5.63, 9.52)
-mesh = SubResource("DetailMesh_38")
+position = Vector3(-2.83, 5.63, 9.545)
+mesh = SubResource("JointFixMesh_16")
 material_override = SubResource("DetailRaised")
 
 [node name="WestPortal0Plinth" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/AlcoveJoinery"]
-position = Vector3(-2.83, 3.3, 9.52)
-mesh = SubResource("DetailMesh_39")
+position = Vector3(-2.83, 3.3, 9.545)
+mesh = SubResource("JointFixMesh_17")
 material_override = SubResource("DetailDark")
 
 [node name="WestPortal1Pilaster" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/AlcoveJoinery"]
-position = Vector3(-2.83, 4.45, 14.48)
-mesh = SubResource("DetailMesh_37")
+position = Vector3(-2.83, 4.48, 14.455)
+mesh = SubResource("JointFixMesh_15")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestPortal1Capital" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/AlcoveJoinery"]
-position = Vector3(-2.83, 5.63, 14.48)
-mesh = SubResource("DetailMesh_38")
+position = Vector3(-2.83, 5.63, 14.455)
+mesh = SubResource("JointFixMesh_16")
 material_override = SubResource("DetailRaised")
 
 [node name="WestPortal1Plinth" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/AlcoveJoinery"]
-position = Vector3(-2.83, 3.3, 14.48)
-mesh = SubResource("DetailMesh_39")
+position = Vector3(-2.83, 3.3, 14.455)
+mesh = SubResource("JointFixMesh_17")
 material_override = SubResource("DetailDark")
 
 [node name="WestPortalLintel" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/AlcoveJoinery"]
@@ -5646,33 +5679,33 @@ mesh = SubResource("DetailMesh_48")
 material_override = SubResource("DetailWalnut")
 
 [node name="ReturnCrown0" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails"]
-position = Vector3(-0.12, 2.53, -2.35)
-mesh = SubResource("DetailMesh_49")
+position = Vector3(-0.07, 2.53, -2.35)
+mesh = SubResource("JointFixMesh_18")
 material_override = SubResource("DetailWalnut")
 
 [node name="ReturnChairRail0" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails"]
-position = Vector3(-0.12, 0.985, -2.325)
-mesh = SubResource("DetailMesh_50")
+position = Vector3(-0.06375, 0.985, -2.325)
+mesh = SubResource("JointFixMesh_19")
 material_override = SubResource("DetailRaised")
 
 [node name="ReturnBase0" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails"]
-position = Vector3(-0.12, 0.075, -2.325)
-mesh = SubResource("DetailMesh_51")
+position = Vector3(-0.06375, 0.075, -2.325)
+mesh = SubResource("JointFixMesh_20")
 material_override = SubResource("DetailDark")
 
 [node name="ReturnCrown1" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails"]
-position = Vector3(-0.12, 2.53, 2.35)
-mesh = SubResource("DetailMesh_49")
+position = Vector3(-0.07, 2.53, 2.35)
+mesh = SubResource("JointFixMesh_18")
 material_override = SubResource("DetailWalnut")
 
 [node name="ReturnChairRail1" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails"]
-position = Vector3(-0.12, 0.985, 2.325)
-mesh = SubResource("DetailMesh_50")
+position = Vector3(-0.06375, 0.985, 2.325)
+mesh = SubResource("JointFixMesh_19")
 material_override = SubResource("DetailRaised")
 
 [node name="ReturnBase1" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails"]
-position = Vector3(-0.12, 0.075, 2.325)
-mesh = SubResource("DetailMesh_51")
+position = Vector3(-0.06375, 0.075, 2.325)
+mesh = SubResource("JointFixMesh_20")
 material_override = SubResource("DetailDark")
 
 [node name="CeilingFixture" type="Node3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails"]
@@ -5698,28 +5731,28 @@ position = Vector3(-0.06, -1.06, 0)
 rotation = Vector3(0, -1.570796, 0)
 
 [node name="LeftJamb" type="MeshInstance3D" parent="UpperFloor/EastDoor1/Joinery"]
-position = Vector3(-0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(-0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="LeftBead" type="MeshInstance3D" parent="UpperFloor/EastDoor1/Joinery"]
-position = Vector3(-0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(-0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="RightJamb" type="MeshInstance3D" parent="UpperFloor/EastDoor1/Joinery"]
-position = Vector3(0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="RightBead" type="MeshInstance3D" parent="UpperFloor/EastDoor1/Joinery"]
-position = Vector3(0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="Lintel" type="MeshInstance3D" parent="UpperFloor/EastDoor1/Joinery"]
-position = Vector3(0, 2.195, 0)
-mesh = SubResource("DetailMesh_2")
+position = Vector3(0, 2.18875, 0)
+mesh = SubResource("JointFixMesh_14")
 material_override = SubResource("DetailWalnut")
 
 [node name="LintelBead" type="MeshInstance3D" parent="UpperFloor/EastDoor1/Joinery"]
@@ -5801,28 +5834,28 @@ position = Vector3(-0.06, -1.06, 0)
 rotation = Vector3(0, -1.570796, 0)
 
 [node name="LeftJamb" type="MeshInstance3D" parent="UpperFloor/EastDoor2/Joinery"]
-position = Vector3(-0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(-0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="LeftBead" type="MeshInstance3D" parent="UpperFloor/EastDoor2/Joinery"]
-position = Vector3(-0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(-0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="RightJamb" type="MeshInstance3D" parent="UpperFloor/EastDoor2/Joinery"]
-position = Vector3(0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="RightBead" type="MeshInstance3D" parent="UpperFloor/EastDoor2/Joinery"]
-position = Vector3(0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="Lintel" type="MeshInstance3D" parent="UpperFloor/EastDoor2/Joinery"]
-position = Vector3(0, 2.195, 0)
-mesh = SubResource("DetailMesh_2")
+position = Vector3(0, 2.18875, 0)
+mesh = SubResource("JointFixMesh_14")
 material_override = SubResource("DetailWalnut")
 
 [node name="LintelBead" type="MeshInstance3D" parent="UpperFloor/EastDoor2/Joinery"]
@@ -5904,28 +5937,28 @@ position = Vector3(-0.06, -1.06, 0)
 rotation = Vector3(0, -1.570796, 0)
 
 [node name="LeftJamb" type="MeshInstance3D" parent="UpperFloor/EastDoor3/Joinery"]
-position = Vector3(-0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(-0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="LeftBead" type="MeshInstance3D" parent="UpperFloor/EastDoor3/Joinery"]
-position = Vector3(-0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(-0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="RightJamb" type="MeshInstance3D" parent="UpperFloor/EastDoor3/Joinery"]
-position = Vector3(0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="RightBead" type="MeshInstance3D" parent="UpperFloor/EastDoor3/Joinery"]
-position = Vector3(0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="Lintel" type="MeshInstance3D" parent="UpperFloor/EastDoor3/Joinery"]
-position = Vector3(0, 2.195, 0)
-mesh = SubResource("DetailMesh_2")
+position = Vector3(0, 2.18875, 0)
+mesh = SubResource("JointFixMesh_14")
 material_override = SubResource("DetailWalnut")
 
 [node name="LintelBead" type="MeshInstance3D" parent="UpperFloor/EastDoor3/Joinery"]
@@ -6007,28 +6040,28 @@ position = Vector3(-0.06, -1.06, 0)
 rotation = Vector3(0, -1.570796, 0)
 
 [node name="LeftJamb" type="MeshInstance3D" parent="UpperFloor/EastDoor4/Joinery"]
-position = Vector3(-0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(-0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="LeftBead" type="MeshInstance3D" parent="UpperFloor/EastDoor4/Joinery"]
-position = Vector3(-0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(-0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="RightJamb" type="MeshInstance3D" parent="UpperFloor/EastDoor4/Joinery"]
-position = Vector3(0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="RightBead" type="MeshInstance3D" parent="UpperFloor/EastDoor4/Joinery"]
-position = Vector3(0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="Lintel" type="MeshInstance3D" parent="UpperFloor/EastDoor4/Joinery"]
-position = Vector3(0, 2.195, 0)
-mesh = SubResource("DetailMesh_2")
+position = Vector3(0, 2.18875, 0)
+mesh = SubResource("JointFixMesh_14")
 material_override = SubResource("DetailWalnut")
 
 [node name="LintelBead" type="MeshInstance3D" parent="UpperFloor/EastDoor4/Joinery"]
@@ -6110,28 +6143,28 @@ position = Vector3(-0.06, -1.06, 0)
 rotation = Vector3(0, -1.570796, 0)
 
 [node name="LeftJamb" type="MeshInstance3D" parent="UpperFloor/EastDoor5/Joinery"]
-position = Vector3(-0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(-0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="LeftBead" type="MeshInstance3D" parent="UpperFloor/EastDoor5/Joinery"]
-position = Vector3(-0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(-0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="RightJamb" type="MeshInstance3D" parent="UpperFloor/EastDoor5/Joinery"]
-position = Vector3(0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="RightBead" type="MeshInstance3D" parent="UpperFloor/EastDoor5/Joinery"]
-position = Vector3(0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="Lintel" type="MeshInstance3D" parent="UpperFloor/EastDoor5/Joinery"]
-position = Vector3(0, 2.195, 0)
-mesh = SubResource("DetailMesh_2")
+position = Vector3(0, 2.18875, 0)
+mesh = SubResource("JointFixMesh_14")
 material_override = SubResource("DetailWalnut")
 
 [node name="LintelBead" type="MeshInstance3D" parent="UpperFloor/EastDoor5/Joinery"]
@@ -6213,28 +6246,28 @@ position = Vector3(-0.06, -1.06, 0)
 rotation = Vector3(0, -1.570796, 0)
 
 [node name="LeftJamb" type="MeshInstance3D" parent="UpperFloor/EastDoor6/Joinery"]
-position = Vector3(-0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(-0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="LeftBead" type="MeshInstance3D" parent="UpperFloor/EastDoor6/Joinery"]
-position = Vector3(-0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(-0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="RightJamb" type="MeshInstance3D" parent="UpperFloor/EastDoor6/Joinery"]
-position = Vector3(0.58, 1.0975, 0)
-mesh = SubResource("DetailMesh_0")
+position = Vector3(0.58, 1.06, 0)
+mesh = SubResource("JointFixMesh_12")
 material_override = SubResource("DetailWalnut")
 
 [node name="RightBead" type="MeshInstance3D" parent="UpperFloor/EastDoor6/Joinery"]
-position = Vector3(0.58, 1.0975, 0.055)
-mesh = SubResource("DetailMesh_1")
+position = Vector3(0.58, 1.06, 0.055)
+mesh = SubResource("JointFixMesh_13")
 material_override = SubResource("DetailRaised")
 
 [node name="Lintel" type="MeshInstance3D" parent="UpperFloor/EastDoor6/Joinery"]
-position = Vector3(0, 2.195, 0)
-mesh = SubResource("DetailMesh_2")
+position = Vector3(0, 2.18875, 0)
+mesh = SubResource("JointFixMesh_14")
 material_override = SubResource("DetailWalnut")
 
 [node name="LintelBead" type="MeshInstance3D" parent="UpperFloor/EastDoor6/Joinery"]
@@ -6697,33 +6730,33 @@ mesh = SubResource("DetailMesh_36")
 material_override = SubResource("DetailBrass")
 
 [node name="EastPortal0Pilaster" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/AlcoveJoinery"]
-position = Vector3(2.83, 4.45, 9.52)
-mesh = SubResource("DetailMesh_37")
+position = Vector3(2.83, 4.48, 9.545)
+mesh = SubResource("JointFixMesh_15")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastPortal0Capital" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/AlcoveJoinery"]
-position = Vector3(2.83, 5.63, 9.52)
-mesh = SubResource("DetailMesh_38")
+position = Vector3(2.83, 5.63, 9.545)
+mesh = SubResource("JointFixMesh_16")
 material_override = SubResource("DetailRaised")
 
 [node name="EastPortal0Plinth" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/AlcoveJoinery"]
-position = Vector3(2.83, 3.3, 9.52)
-mesh = SubResource("DetailMesh_39")
+position = Vector3(2.83, 3.3, 9.545)
+mesh = SubResource("JointFixMesh_17")
 material_override = SubResource("DetailDark")
 
 [node name="EastPortal1Pilaster" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/AlcoveJoinery"]
-position = Vector3(2.83, 4.45, 14.48)
-mesh = SubResource("DetailMesh_37")
+position = Vector3(2.83, 4.48, 14.455)
+mesh = SubResource("JointFixMesh_15")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastPortal1Capital" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/AlcoveJoinery"]
-position = Vector3(2.83, 5.63, 14.48)
-mesh = SubResource("DetailMesh_38")
+position = Vector3(2.83, 5.63, 14.455)
+mesh = SubResource("JointFixMesh_16")
 material_override = SubResource("DetailRaised")
 
 [node name="EastPortal1Plinth" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/AlcoveJoinery"]
-position = Vector3(2.83, 3.3, 14.48)
-mesh = SubResource("DetailMesh_39")
+position = Vector3(2.83, 3.3, 14.455)
+mesh = SubResource("JointFixMesh_17")
 material_override = SubResource("DetailDark")
 
 [node name="EastPortalLintel" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/AlcoveJoinery"]
@@ -6855,33 +6888,33 @@ mesh = SubResource("DetailMesh_48")
 material_override = SubResource("DetailWalnut")
 
 [node name="ReturnCrown0" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails"]
-position = Vector3(0.12, 2.53, -2.35)
-mesh = SubResource("DetailMesh_49")
+position = Vector3(0.07, 2.53, -2.35)
+mesh = SubResource("JointFixMesh_18")
 material_override = SubResource("DetailWalnut")
 
 [node name="ReturnChairRail0" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails"]
-position = Vector3(0.12, 0.985, -2.325)
-mesh = SubResource("DetailMesh_50")
+position = Vector3(0.06375, 0.985, -2.325)
+mesh = SubResource("JointFixMesh_19")
 material_override = SubResource("DetailRaised")
 
 [node name="ReturnBase0" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails"]
-position = Vector3(0.12, 0.075, -2.325)
-mesh = SubResource("DetailMesh_51")
+position = Vector3(0.06375, 0.075, -2.325)
+mesh = SubResource("JointFixMesh_20")
 material_override = SubResource("DetailDark")
 
 [node name="ReturnCrown1" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails"]
-position = Vector3(0.12, 2.53, 2.35)
-mesh = SubResource("DetailMesh_49")
+position = Vector3(0.07, 2.53, 2.35)
+mesh = SubResource("JointFixMesh_18")
 material_override = SubResource("DetailWalnut")
 
 [node name="ReturnChairRail1" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails"]
-position = Vector3(0.12, 0.985, 2.325)
-mesh = SubResource("DetailMesh_50")
+position = Vector3(0.06375, 0.985, 2.325)
+mesh = SubResource("JointFixMesh_19")
 material_override = SubResource("DetailRaised")
 
 [node name="ReturnBase1" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails"]
-position = Vector3(0.12, 0.075, 2.325)
-mesh = SubResource("DetailMesh_51")
+position = Vector3(0.06375, 0.075, 2.325)
+mesh = SubResource("JointFixMesh_20")
 material_override = SubResource("DetailDark")
 
 [node name="CeilingFixture" type="Node3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails"]
@@ -7204,28 +7237,28 @@ mesh = SubResource("DetailMesh_54")
 material_override = SubResource("DetailBrass")
 
 [node name="EndBase0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-1.925, 3.275, 23.955)
-mesh = SubResource("DetailMesh_78")
+position = Vector3(-1.81225, 3.275, 23.955)
+mesh = SubResource("JointFixMesh_21")
 material_override = SubResource("DetailDark")
 
 [node name="EndChairRail0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-1.925, 4.185, 23.955)
-mesh = SubResource("DetailMesh_79")
+position = Vector3(-1.81275, 4.185, 23.955)
+mesh = SubResource("JointFixMesh_22")
 material_override = SubResource("DetailRaised")
 
 [node name="EndBase1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(1.925, 3.275, 23.955)
-mesh = SubResource("DetailMesh_78")
+position = Vector3(1.81225, 3.275, 23.955)
+mesh = SubResource("JointFixMesh_21")
 material_override = SubResource("DetailDark")
 
 [node name="EndChairRail1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(1.925, 4.185, 23.955)
-mesh = SubResource("DetailMesh_79")
+position = Vector3(1.81275, 4.185, 23.955)
+mesh = SubResource("JointFixMesh_22")
 material_override = SubResource("DetailRaised")
 
 [node name="EndCrown" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
 position = Vector3(0, 5.73, 23.95)
-mesh = SubResource("DetailMesh_80")
+mesh = SubResource("JointFixMesh_23")
 material_override = SubResource("DetailWalnut")
 
 [node name="ArchitecturalDetails" type="Node3D" parent="Stairwell"]
@@ -7309,7 +7342,7 @@ material_override = SubResource("DetailDark")
 
 [node name="UpperGuardCap" type="MeshInstance3D" parent="Stairwell/ArchitecturalDetails"]
 position = Vector3(-0.89, 4.34, -0.08)
-mesh = SubResource("DetailMesh_89")
+mesh = SubResource("JointFixMesh_24")
 material_override = SubResource("DetailRaised")
 
 [node name="LowerFlightNosing1" type="MeshInstance3D" parent="Stairwell/ArchitecturalDetails"]
@@ -7528,13 +7561,13 @@ shape = SubResource("Window_Shape_5")
 
 
 [node name="WestCasing" type="MeshInstance3D" parent="Stairwell/LandingWindow/Frame"]
-position = Vector3(-1.4, 3.41, 0.148)
-mesh = SubResource("Window_Mesh_6")
+position = Vector3(-1.4, 3.40125, 0.148)
+mesh = SubResource("JointFixMesh_25")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestBead" type="MeshInstance3D" parent="Stairwell/LandingWindow/Frame"]
-position = Vector3(-1.337, 3.41, 0.188)
-mesh = SubResource("Window_Mesh_7")
+position = Vector3(-1.337, 3.41, 0.2)
+mesh = SubResource("JointFixMesh_26")
 material_override = SubResource("DetailBrass")
 
 [node name="WestReveal" type="MeshInstance3D" parent="Stairwell/LandingWindow/Frame"]
@@ -7543,18 +7576,18 @@ mesh = SubResource("Window_Mesh_8")
 material_override = SubResource("DetailDark")
 
 [node name="WestOuterFrame" type="MeshInstance3D" parent="Stairwell/LandingWindow/Frame"]
-position = Vector3(-1.4, 3.41, -0.135)
-mesh = SubResource("Window_Mesh_9")
+position = Vector3(-1.4, 3.4075, -0.135)
+mesh = SubResource("JointFixMesh_27")
 material_override = SubResource("DetailDark")
 
 [node name="EastCasing" type="MeshInstance3D" parent="Stairwell/LandingWindow/Frame"]
-position = Vector3(1.4, 3.41, 0.148)
-mesh = SubResource("Window_Mesh_6")
+position = Vector3(1.4, 3.40125, 0.148)
+mesh = SubResource("JointFixMesh_25")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastBead" type="MeshInstance3D" parent="Stairwell/LandingWindow/Frame"]
-position = Vector3(1.337, 3.41, 0.188)
-mesh = SubResource("Window_Mesh_7")
+position = Vector3(1.337, 3.41, 0.2)
+mesh = SubResource("JointFixMesh_26")
 material_override = SubResource("DetailBrass")
 
 [node name="EastReveal" type="MeshInstance3D" parent="Stairwell/LandingWindow/Frame"]
@@ -7563,8 +7596,8 @@ mesh = SubResource("Window_Mesh_8")
 material_override = SubResource("DetailDark")
 
 [node name="EastOuterFrame" type="MeshInstance3D" parent="Stairwell/LandingWindow/Frame"]
-position = Vector3(1.4, 3.41, -0.135)
-mesh = SubResource("Window_Mesh_9")
+position = Vector3(1.4, 3.4075, -0.135)
+mesh = SubResource("JointFixMesh_27")
 material_override = SubResource("DetailDark")
 
 [node name="Lintel" type="MeshInstance3D" parent="Stairwell/LandingWindow/Frame"]
@@ -7573,7 +7606,7 @@ mesh = SubResource("Window_Mesh_10")
 material_override = SubResource("DetailWalnut")
 
 [node name="LintelBead" type="MeshInstance3D" parent="Stairwell/LandingWindow/Frame"]
-position = Vector3(0, 4.057, 0.188)
+position = Vector3(0, 4.057, 0.2)
 mesh = SubResource("Window_Mesh_11")
 material_override = SubResource("DetailBrass")
 
@@ -7583,18 +7616,18 @@ mesh = SubResource("Window_Mesh_12")
 material_override = SubResource("DetailRaised")
 
 [node name="SillEdge" type="MeshInstance3D" parent="Stairwell/LandingWindow/Frame"]
-position = Vector3(0, 2.66, 0.301)
-mesh = SubResource("Window_Mesh_13")
+position = Vector3(0, 2.6725, 0.301)
+mesh = SubResource("JointFixMesh_28")
 material_override = SubResource("DetailWalnut")
 
 [node name="TopReveal" type="MeshInstance3D" parent="Stairwell/LandingWindow/Frame"]
 position = Vector3(0, 4.105, 0)
-mesh = SubResource("Window_Mesh_14")
+mesh = SubResource("JointFixMesh_29")
 material_override = SubResource("DetailDark")
 
 [node name="BottomReveal" type="MeshInstance3D" parent="Stairwell/LandingWindow/Frame"]
 position = Vector3(0, 2.715, 0)
-mesh = SubResource("Window_Mesh_14")
+mesh = SubResource("JointFixMesh_29")
 material_override = SubResource("DetailDark")
 
 [node name="OuterLintel" type="MeshInstance3D" parent="Stairwell/LandingWindow/Frame"]
@@ -7603,13 +7636,13 @@ mesh = SubResource("Window_Mesh_15")
 material_override = SubResource("DetailDark")
 
 [node name="OuterSill" type="MeshInstance3D" parent="Stairwell/LandingWindow/Frame"]
-position = Vector3(0, 2.7, -0.16)
+position = Vector3(0, 2.685, -0.16)
 mesh = SubResource("Window_Mesh_16")
 material_override = SubResource("DetailDark")
 
 [node name="Mullion0" type="MeshInstance3D" parent="Stairwell/LandingWindow/Frame"]
 position = Vector3(-0.91, 3.41, 0.015)
-mesh = SubResource("Window_Mesh_17")
+mesh = SubResource("JointFixMesh_30")
 material_override = SubResource("WindowSeal")
 
 [node name="MullionTrim0" type="MeshInstance3D" parent="Stairwell/LandingWindow/Frame"]
@@ -7619,7 +7652,7 @@ material_override = SubResource("DetailBrass")
 
 [node name="Mullion1" type="MeshInstance3D" parent="Stairwell/LandingWindow/Frame"]
 position = Vector3(0.91, 3.41, 0.015)
-mesh = SubResource("Window_Mesh_17")
+mesh = SubResource("JointFixMesh_30")
 material_override = SubResource("WindowSeal")
 
 [node name="MullionTrim1" type="MeshInstance3D" parent="Stairwell/LandingWindow/Frame"]
@@ -7631,7 +7664,7 @@ material_override = SubResource("DetailBrass")
 position = Vector3(0, 3.41, -0.025)
 
 [node name="Mesh" type="MeshInstance3D" parent="Stairwell/LandingWindow/Glass"]
-mesh = SubResource("Window_Mesh_19")
+mesh = SubResource("JointFixMesh_31")
 material_override = SubResource("WindowGlass")
 cast_shadow = 0
 gi_mode = 0

@@ -156,6 +156,55 @@ func _run() -> void:
         Vector3(0.89,2.4,-1.35), Vector3(0.89,3.2,0.0),
         Vector3(0.89,3.2,0.3), Vector3(0,3.2,6.5)
     ]
+    # Decorative box joints must butt together rather than share exposed
+    # coplanar faces. Validate the repeated door and alcove geometry on
+    # both floors (collision shapes are intentionally untouched).
+    for floor_name: String in ["GroundFloor", "UpperFloor"]:
+        var level := room.get_node(floor_name) as Node3D
+        for side: String in ["West", "East"]:
+            for index in range(1, 7):
+                var joinery := level.get_node(side + "Door" + str(index) + "/Joinery")
+                var lintel := joinery.get_node("Lintel") as MeshInstance3D
+                var lintel_bottom := lintel.position.y - (lintel.mesh as BoxMesh).size.y * 0.5
+                for jamb_name: String in ["LeftJamb", "RightJamb"]:
+                    var jamb := joinery.get_node(jamb_name) as MeshInstance3D
+                    var jamb_top := jamb.position.y + (jamb.mesh as BoxMesh).size.y * 0.5
+                    if not is_equal_approx(jamb_top, lintel_bottom):
+                        _fail("Door frame must have a non-overlapping butt joint")
+                        return
+                var crown := joinery.get_node("HeaderCrown") as MeshInstance3D
+                if not is_equal_approx(lintel.position.y + (lintel.mesh as BoxMesh).size.y * 0.5, crown.position.y - (crown.mesh as BoxMesh).size.y * 0.5):
+                    _fail("Door crown overlaps lintel")
+                    return
+            var alcove := level.get_node(side + "Alcove")
+            var decor := alcove.get_node("ArchitecturalDetails")
+            for pair: Array in [["BackCrown", "ReturnCrown"], ["BackBase", "ReturnBase"], ["BackChairRail", "ReturnChairRail"]]:
+                var back := decor.get_node(pair[0]) as MeshInstance3D
+                var back_inner := absf(back.position.x) - (back.mesh as BoxMesh).size.x * 0.5
+                for i in range(2):
+                    var piece := decor.get_node(pair[1] + str(i)) as MeshInstance3D
+                    var return_outer := absf(piece.position.x) + (piece.mesh as BoxMesh).size.x * 0.5
+                    if not is_equal_approx(return_outer, back_inner):
+                        _fail("Alcove trim overlaps its rear corner")
+                        return
+            var portal := level.get_node("ArchitecturalDetails/AlcoveJoinery")
+            for index in range(2):
+                var prefix := side + "Portal" + str(index)
+                var pilaster := portal.get_node(prefix + "Pilaster") as MeshInstance3D
+                var plinth := portal.get_node(prefix + "Plinth") as MeshInstance3D
+                var capital := portal.get_node(prefix + "Capital") as MeshInstance3D
+                var lower := pilaster.position.y - (pilaster.mesh as BoxMesh).size.y * 0.5
+                var upper := pilaster.position.y + (pilaster.mesh as BoxMesh).size.y * 0.5
+                if not is_equal_approx(lower, plinth.position.y + (plinth.mesh as BoxMesh).size.y * 0.5) or not is_equal_approx(upper, capital.position.y - (capital.mesh as BoxMesh).size.y * 0.5):
+                    _fail("Alcove pilaster intersects its plinth or capital")
+                    return
+    var closure_mesh := room.get_node("Stairwell/LowerRightClosure/Mesh") as MeshInstance3D
+    var final_tread := room.get_node("Stairwell/UpperFlight/Tread_10") as MeshInstance3D
+    var closure_top := closure_mesh.global_position.y + (closure_mesh.mesh as BoxMesh).size.y * 0.5
+    var tread_bottom := final_tread.global_position.y - (final_tread.mesh as BoxMesh).size.y * 0.5
+    if not is_equal_approx(closure_top, tread_bottom):
+        _fail("Last stair and closure wall overlap")
+        return
     # Both corridors are six doors per side with a fully walkable central
     # recess on either side. Check authored dimensions and real collision,
     # including the shoulder transitions into the original stairwell.
