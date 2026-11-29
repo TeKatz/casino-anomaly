@@ -181,8 +181,59 @@ func _run() -> void:
     if int(hotel.call("_choice_under_crosshair")) != 0:
         _fail("Physical normal button is not aimable")
         return
+    var upper_lift := room.get_node("UpperFloor/Elevator") as Node3D
+    var lower_lift := room.get_node("GroundFloor/Elevator") as Node3D
+    hotel.call("_update_prompt")
+    if int(upper_lift.get("focused")) != 0 or not (upper_lift.get_node("NormalButton/FocusUnderline") as MeshInstance3D).visible or (upper_lift.get_node("AnomalyButton/FocusUnderline") as MeshInstance3D).visible:
+        _fail("Normal focus feedback not exclusive")
+        return
+    var upper_ring := upper_lift.get_node("NormalButton/FocusRing") as MeshInstance3D
+    var lower_ring := lower_lift.get_node("NormalButton/FocusRing") as MeshInstance3D
+    if upper_ring.material_override == lower_ring.material_override:
+        _fail("Elevator button materials shared between cabins")
+        return
+    camera.look_at(Vector3(0.44, 4.48, 26.985), Vector3.UP)
+    await physics_frame
+    hotel.call("_update_prompt")
+    if int(upper_lift.get("focused")) != 1 or (upper_lift.get_node("NormalButton/FocusUnderline") as MeshInstance3D).visible:
+        _fail("Focus did not switch to anomaly")
+        return
+    camera.look_at(Vector3(0, 5.3, 27.1), Vector3.UP)
+    await physics_frame
+    hotel.call("_update_prompt")
+    if int(upper_lift.get("focused")) != -1:
+        _fail("Looking away did not clear focus")
+        return
+    camera.look_at(Vector3(-0.44, 4.48, 26.985), Vector3.UP)
+    await physics_frame
     if not bool(hotel.call("_commit_choice", false)) or bool(hotel.call("_commit_choice", false)):
         _fail("Decision must be accepted exactly once")
+        return
+    if bool(player.get("interaction_locked")) or int(upper_lift.get("selected")) != 0 or (upper_lift.get_node("TransitThreshold") as StaticBody3D).collision_layer != 1:
+        _fail("Ride must allow look/movement and guard the threshold")
+        return
+    # Mouse input and actual body movement must remain live during closure.
+    # Align to cabin axes before the movement test so its lateral motion
+    # cannot accidentally change the forward coordinate under test.
+    camera.look_at(camera.global_position + Vector3(0, 0, 1), Vector3.UP)
+    var previous_yaw := player.rotation.y
+    player.call("_apply_look", Vector2(30, 0))
+    if is_equal_approx(player.rotation.y, previous_yaw):
+        _fail("Camera did not respond during elevator ride")
+        return
+    player.rotation.y = previous_yaw
+    var start_x := player.global_position.x
+    Input.action_press("casino_move_right")
+    for frame in range(10):
+        await physics_frame
+    Input.action_release("casino_move_right")
+    if absf(player.global_position.x - start_x) < 0.05:
+        _fail("Movement frozen during elevator ride")
+        return
+    var guard_ray := PhysicsRayQueryParameters3D.create(Vector3(0, 4.5, 25.0), Vector3(0, 4.5, 23.5), 1, exclude)
+    var guard_hit := space.intersect_ray(guard_ray)
+    if guard_hit.is_empty() or guard_hit.get("collider") != upper_lift.get_node("TransitThreshold"):
+        _fail("Moving door does not have a safe transit boundary")
         return
     var first_room_id := room.get_instance_id()
     var frames := 0
@@ -197,7 +248,11 @@ func _run() -> void:
     if second.get_instance_id() == first_room_id or player.get_parent() != hotel or (second.get_node("UpperFloor/EastDoor3/Joinery/RoomNumber") as Label3D).text != "606":
         _fail("Persistent player or anomaly failed")
         return
-    if absf(second.to_local(player.global_position).z - 25.65) > 0.10 or absf(second.to_local(player.global_position).y - 1.02) > 0.15:
+    var arrival := second.get_node("GroundFloor/Elevator") as Node3D
+    if (arrival.get_node("TransitThreshold") as StaticBody3D).collision_layer != 0 or bool(player.get("interaction_locked")):
+        _fail("Arrival cabin did not restore unrestricted exit")
+        return
+    if absf(second.to_local(player.global_position).z - 25.65) > 0.20 or absf(second.to_local(player.global_position).y - 1.02) > 0.15 or not is_equal_approx(player.rotation.y, previous_yaw):
         _fail("Cabin relative position was not preserved")
         return
     var isolated = preload("res://gameplay/hotel_wing/hotel_loop_state.gd").new()

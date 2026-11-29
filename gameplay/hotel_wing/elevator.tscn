@@ -1,6 +1,8 @@
-[gd_scene load_steps=27 format=3]
+[gd_scene load_steps=82 format=3]
 
 [ext_resource type="Script" path="res://gameplay/hotel_wing/elevator.gd" id="LiftScript"]
+[ext_resource type="Texture2D" path="res://assets/smoke_speckled_veneer/smoke_speckled_veneer_diff_2k.jpg" id="Veneer"]
+[ext_resource type="Texture2D" path="res://assets/quatrefoil_jacquard_fabric/quatrefoil_jacquard_fabric_diff_2k.jpg" id="Fabric"]
 
 [sub_resource type="StandardMaterial3D" id="CabinWood"]
 albedo_color = Color(0.2, 0.12, 0.075, 1)
@@ -82,13 +84,215 @@ size = Vector3(1.68, 0.74, 0.075)
 size = Vector3(0.7, 0.3, 0.11)
 
 [sub_resource type="BoxShape3D" id="Lift_17"]
-size = Vector3(0.7, 0.3, 0.11)
+size = Vector3(0.7, 0.3, 0.18)
 
 [sub_resource type="BoxMesh" id="Lift_18"]
 size = Vector3(1, 0.38, 0.08)
 
 [sub_resource type="BoxMesh" id="Lift_19"]
 size = Vector3(1.05, 0.03, 0.64)
+
+[sub_resource type="StandardMaterial3D" id="PolishBrass"]
+albedo_color = Color(0.69, 0.49, 0.25, 1)
+metallic = 0.78
+roughness = 0.31
+
+[sub_resource type="StandardMaterial3D" id="PolishBronze"]
+albedo_color = Color(0.26, 0.17, 0.095, 1)
+metallic = 0.72
+roughness = 0.4
+
+[sub_resource type="StandardMaterial3D" id="PolishWalnut"]
+albedo_color = Color(0.44, 0.28, 0.18, 1)
+metallic = 0
+roughness = 0.56
+albedo_texture = ExtResource("Veneer")
+uv1_triplanar = true
+uv1_scale = Vector3(1.2, 1.2, 1.2)
+texture_filter = 5
+
+[sub_resource type="StandardMaterial3D" id="PolishDarkWood"]
+albedo_color = Color(0.24, 0.15, 0.095, 1)
+metallic = 0
+roughness = 0.51
+albedo_texture = ExtResource("Veneer")
+uv1_triplanar = true
+uv1_scale = Vector3(1.2, 1.2, 1.2)
+texture_filter = 5
+
+[sub_resource type="StandardMaterial3D" id="PolishGlass"]
+albedo_color = Color(0.025, 0.032, 0.029, 1)
+metallic = 0.12
+roughness = 0.28
+
+[sub_resource type="StandardMaterial3D" id="PolishButtonFace"]
+albedo_color = Color(0.18, 0.15, 0.11, 1)
+metallic = 0.34
+roughness = 0.42
+emission_enabled = true
+emission = Color(0.18, 0.11, 0.04, 1)
+emission_energy_multiplier = 0.5
+
+[sub_resource type="StandardMaterial3D" id="PolishButtonRing"]
+albedo_color = Color(0.32, 0.23, 0.12, 1)
+metallic = 0.55
+roughness = 0.33
+emission_enabled = true
+emission = Color(0.42, 0.24, 0.08, 1)
+emission_energy_multiplier = 0.5
+
+[sub_resource type="StandardMaterial3D" id="PolishDiffuser"]
+albedo_color = Color(0.93, 0.78, 0.56, 1)
+metallic = 0
+roughness = 0.52
+emission_enabled = true
+emission = Color(1, 0.78, 0.47, 1)
+emission_energy_multiplier = 0.5
+
+[sub_resource type="StandardMaterial3D" id="PolishFloor"]
+albedo_color = Color(0.32, 0.24, 0.17, 1)
+metallic = 0
+roughness = 0.8
+albedo_texture = ExtResource("Fabric")
+uv1_triplanar = true
+uv1_scale = Vector3(1.2, 1.2, 1.2)
+texture_filter = 5
+
+[sub_resource type="BoxMesh" id="PolishMesh_0"]
+size = Vector3(0.668, 0.267, 0.023)
+
+[sub_resource type="BoxMesh" id="PolishMesh_1"]
+size = Vector3(0.602, 0.201, 0.05)
+
+[sub_resource type="BoxMesh" id="PolishMesh_2"]
+size = Vector3(0.43, 0.017, 0.007)
+
+[sub_resource type="BoxMesh" id="PolishMesh_3"]
+size = Vector3(1.84, 1.31, 0.062)
+
+[sub_resource type="BoxMesh" id="PolishMesh_4"]
+size = Vector3(1.76, 1.23, 0.044)
+
+[sub_resource type="BoxMesh" id="PolishMesh_5"]
+size = Vector3(1.67, 0.59, 0.03)
+
+[sub_resource type="BoxMesh" id="PolishMesh_6"]
+size = Vector3(1.65, 0.018, 0.02)
+
+[sub_resource type="CylinderMesh" id="PolishMesh_7"]
+top_radius = 0.022
+bottom_radius = 0.022
+height = 0.013
+radial_segments = 16
+rings = 1
+
+[sub_resource type="BoxMesh" id="PolishMesh_8"]
+size = Vector3(1.49, 0.403, 0.025)
+
+[sub_resource type="BoxMesh" id="PolishMesh_9"]
+size = Vector3(1.38, 0.354, 0.022)
+
+[sub_resource type="BoxMesh" id="PolishMesh_10"]
+size = Vector3(0.012, 0.29, 0.007)
+
+[sub_resource type="BoxMesh" id="PolishMesh_11"]
+size = Vector3(1.43, 0.205, 0.022)
+
+[sub_resource type="BoxMesh" id="PolishMesh_12"]
+size = Vector3(1.34, 0.17, 0.016)
+
+[sub_resource type="BoxMesh" id="PolishMesh_13"]
+size = Vector3(0.016, 0.13, 0.006)
+
+[sub_resource type="BoxMesh" id="PolishMesh_14"]
+size = Vector3(0.065, 0.16, 2.78)
+
+[sub_resource type="BoxMesh" id="PolishMesh_15"]
+size = Vector3(0.022, 0.022, 2.78)
+
+[sub_resource type="BoxMesh" id="PolishMesh_16"]
+size = Vector3(0.11, 0.16, 2.78)
+
+[sub_resource type="BoxMesh" id="PolishMesh_17"]
+size = Vector3(0.02, 0.024, 2.78)
+
+[sub_resource type="BoxMesh" id="PolishMesh_18"]
+size = Vector3(0.033, 1.14, 0.76)
+
+[sub_resource type="BoxMesh" id="PolishMesh_19"]
+size = Vector3(0.022, 1.01, 0.63)
+
+[sub_resource type="BoxMesh" id="PolishMesh_20"]
+size = Vector3(0.033, 0.57, 0.76)
+
+[sub_resource type="BoxMesh" id="PolishMesh_21"]
+size = Vector3(0.022, 0.45, 0.63)
+
+[sub_resource type="BoxMesh" id="PolishMesh_22"]
+size = Vector3(0.07, 0.065, 2.55)
+
+[sub_resource type="BoxMesh" id="PolishMesh_23"]
+size = Vector3(0.1, 0.07, 0.07)
+
+[sub_resource type="BoxMesh" id="PolishMesh_24"]
+size = Vector3(0.114, 2.24, 0.17)
+
+[sub_resource type="BoxMesh" id="PolishMesh_25"]
+size = Vector3(0.125, 2.24, 0.055)
+
+[sub_resource type="BoxMesh" id="PolishMesh_26"]
+size = Vector3(0.025, 2.19, 0.014)
+
+[sub_resource type="BoxMesh" id="PolishMesh_27"]
+size = Vector3(2.12, 0.1, 0.17)
+
+[sub_resource type="BoxMesh" id="PolishMesh_28"]
+size = Vector3(2.14, 0.07, 0.055)
+
+[sub_resource type="BoxMesh" id="PolishMesh_29"]
+size = Vector3(1.9, 0.008, 0.38)
+
+[sub_resource type="BoxMesh" id="PolishMesh_30"]
+size = Vector3(0.026, 0.007, 2.66)
+
+[sub_resource type="BoxMesh" id="PolishMesh_31"]
+size = Vector3(0.13, 2.36, 0.06)
+
+[sub_resource type="BoxMesh" id="PolishMesh_32"]
+size = Vector3(0.019, 2.26, 0.012)
+
+[sub_resource type="BoxMesh" id="PolishMesh_33"]
+size = Vector3(2.2, 0.003, 2.62)
+
+[sub_resource type="BoxMesh" id="PolishMesh_34"]
+size = Vector3(2.66, 0.16, 0.05)
+
+[sub_resource type="BoxMesh" id="PolishMesh_35"]
+size = Vector3(2.66, 0.14, 0.08)
+
+[sub_resource type="BoxMesh" id="PolishMesh_36"]
+size = Vector3(2.28, 0.025, 2.4)
+
+[sub_resource type="BoxMesh" id="PolishMesh_37"]
+size = Vector3(0.105, 0.065, 2.45)
+
+[sub_resource type="BoxMesh" id="PolishMesh_38"]
+size = Vector3(0.036, 0.025, 2.28)
+
+[sub_resource type="BoxMesh" id="PolishMesh_39"]
+size = Vector3(2.18, 0.065, 0.09)
+
+[sub_resource type="BoxMesh" id="PolishMesh_40"]
+size = Vector3(1.24, 0.06, 0.82)
+
+[sub_resource type="BoxMesh" id="PolishMesh_41"]
+size = Vector3(1.1, 0.034, 0.69)
+
+[sub_resource type="BoxMesh" id="PolishMesh_42"]
+size = Vector3(0.018, 2.1, 0.008)
+
+[sub_resource type="BoxShape3D" id="PolishMesh_43"]
+size = Vector3(2.8, 2.35, 0.08)
 
 [node name="Elevator" type="Node3D"]
 script = ExtResource("LiftScript")
@@ -208,20 +412,21 @@ shape = SubResource("Lift_14")
 [node name="BackPanel" type="MeshInstance3D" parent="."]
 position = Vector3(0, 1.38, 3.055)
 mesh = SubResource("Lift_15")
-material_override = SubResource("CabinDark")
+material_override = SubResource("PolishGlass")
 
 [node name="NormalButton" type="StaticBody3D" parent="."]
 position = Vector3(-0.44, 1.28, 2.985)
 
 [node name="Mesh" type="MeshInstance3D" parent="NormalButton"]
 mesh = SubResource("Lift_16")
-material_override = SubResource("CabinMetal")
+material_override = SubResource("PolishBronze")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="NormalButton"]
+position = Vector3(0, 0, -0.035)
 shape = SubResource("Lift_17")
 
 [node name="Caption" type="Label3D" parent="NormalButton"]
-position = Vector3(0, 0, -0.058)
+position = Vector3(0, 0, -0.117)
 rotation = Vector3(0, 3.141593, 0)
 text = "NORMAL"
 font_size = 40
@@ -235,13 +440,14 @@ position = Vector3(0.44, 1.28, 2.985)
 
 [node name="Mesh" type="MeshInstance3D" parent="AnomalyButton"]
 mesh = SubResource("Lift_16")
-material_override = SubResource("CabinMetal")
+material_override = SubResource("PolishBronze")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="AnomalyButton"]
+position = Vector3(0, 0, -0.035)
 shape = SubResource("Lift_17")
 
 [node name="Caption" type="Label3D" parent="AnomalyButton"]
-position = Vector3(0, 0, -0.058)
+position = Vector3(0, 0, -0.117)
 rotation = Vector3(0, 3.141593, 0)
 text = "ANOMALY"
 font_size = 40
@@ -251,15 +457,16 @@ outline_size = 2
 double_sided = false
 
 [node name="LoopPanel" type="Node3D" parent="."]
-position = Vector3(0, 1.94, 3.045)
+position = Vector3(0, 1.94, 3.008)
 
 [node name="Plate" type="MeshInstance3D" parent="LoopPanel"]
 position = Vector3(0, 0, 0)
+scale = Vector3(1.58, 1.21, 0.82)
 mesh = SubResource("Lift_18")
-material_override = SubResource("CabinDark")
+material_override = SubResource("PolishBrass")
 
 [node name="Display" type="Label3D" parent="LoopPanel"]
-position = Vector3(0, 0, -0.045)
+position = Vector3(0, -0.055, -0.066)
 rotation = Vector3(0, 3.141593, 0)
 text = "01 / 12"
 font_size = 40
@@ -282,15 +489,15 @@ shadow_enabled = true
 
 
 [node name="HallPanel" type="Node3D" parent="."]
-position = Vector3(0, 2.425, -0.035)
+position = Vector3(0, 2.425, -0.14)
 
 [node name="Plate" type="MeshInstance3D" parent="HallPanel"]
-scale = Vector3(0.90, 0.60, 0.75)
+scale = Vector3(1.52, 0.65, 0.90)
 mesh = SubResource("Lift_18")
-material_override = SubResource("CabinDark")
+material_override = SubResource("PolishBrass")
 
 [node name="Display" type="Label3D" parent="HallPanel"]
-position = Vector3(0, 0, -0.036)
+position = Vector3(0, 0, -0.06)
 rotation = Vector3(0, 3.141593, 0)
 text = "01 / 12"
 font_size = 40
@@ -298,3 +505,538 @@ pixel_size = 0.0028
 modulate = Color(0.94, 0.85, 0.63, 1)
 outline_size = 2
 double_sided = false
+
+[node name="FocusRing" type="MeshInstance3D" parent="NormalButton"]
+position = Vector3(0, 0, -0.061)
+mesh = SubResource("PolishMesh_0")
+material_override = SubResource("PolishButtonRing")
+
+[node name="Face" type="MeshInstance3D" parent="NormalButton"]
+position = Vector3(0, 0, -0.086)
+mesh = SubResource("PolishMesh_1")
+material_override = SubResource("PolishButtonFace")
+
+[node name="FocusUnderline" type="MeshInstance3D" parent="NormalButton"]
+position = Vector3(0, -0.076, -0.113)
+mesh = SubResource("PolishMesh_2")
+material_override = SubResource("PolishDiffuser")
+
+[node name="FocusRing" type="MeshInstance3D" parent="AnomalyButton"]
+position = Vector3(0, 0, -0.061)
+mesh = SubResource("PolishMesh_0")
+material_override = SubResource("PolishButtonRing")
+
+[node name="Face" type="MeshInstance3D" parent="AnomalyButton"]
+position = Vector3(0, 0, -0.086)
+mesh = SubResource("PolishMesh_1")
+material_override = SubResource("PolishButtonFace")
+
+[node name="FocusUnderline" type="MeshInstance3D" parent="AnomalyButton"]
+position = Vector3(0, -0.076, -0.113)
+mesh = SubResource("PolishMesh_2")
+material_override = SubResource("PolishDiffuser")
+
+[node name="CabinFinishing" type="Node3D" parent="."]
+position = Vector3(0, 0, 0)
+
+[node name="ConsoleHousing" type="Node3D" parent="CabinFinishing"]
+position = Vector3(0, 0, 0)
+
+[node name="Backplate" type="MeshInstance3D" parent="CabinFinishing/ConsoleHousing"]
+position = Vector3(0, 1.58, 3.09)
+mesh = SubResource("PolishMesh_3")
+material_override = SubResource("PolishBrass")
+
+[node name="InnerPlate" type="MeshInstance3D" parent="CabinFinishing/ConsoleHousing"]
+position = Vector3(0, 1.58, 3.049)
+mesh = SubResource("PolishMesh_4")
+material_override = SubResource("PolishBronze")
+
+[node name="ControlField" type="MeshInstance3D" parent="CabinFinishing/ConsoleHousing"]
+position = Vector3(0, 1.34, 3.019)
+mesh = SubResource("PolishMesh_5")
+material_override = SubResource("PolishGlass")
+
+[node name="Divider" type="MeshInstance3D" parent="CabinFinishing/ConsoleHousing"]
+position = Vector3(0, 1.625, 3.014)
+mesh = SubResource("PolishMesh_6")
+material_override = SubResource("PolishBrass")
+
+[node name="Screw00" type="MeshInstance3D" parent="CabinFinishing/ConsoleHousing"]
+position = Vector3(-0.825, 1.01, 3.009)
+rotation = Vector3(1.570796, 0, 0)
+mesh = SubResource("PolishMesh_7")
+material_override = SubResource("PolishBrass")
+
+[node name="Screw01" type="MeshInstance3D" parent="CabinFinishing/ConsoleHousing"]
+position = Vector3(-0.825, 2.14, 3.009)
+rotation = Vector3(1.570796, 0, 0)
+mesh = SubResource("PolishMesh_7")
+material_override = SubResource("PolishBrass")
+
+[node name="Screw10" type="MeshInstance3D" parent="CabinFinishing/ConsoleHousing"]
+position = Vector3(0.825, 1.01, 3.009)
+rotation = Vector3(1.570796, 0, 0)
+mesh = SubResource("PolishMesh_7")
+material_override = SubResource("PolishBrass")
+
+[node name="Screw11" type="MeshInstance3D" parent="CabinFinishing/ConsoleHousing"]
+position = Vector3(0.825, 2.14, 3.009)
+rotation = Vector3(1.570796, 0, 0)
+mesh = SubResource("PolishMesh_7")
+material_override = SubResource("PolishBrass")
+
+[node name="DecisionCaption" type="Label3D" parent="CabinFinishing/ConsoleHousing"]
+position = Vector3(0, 1.53, 2.997)
+rotation = Vector3(0, 3.141593, 0)
+text = "SELECT"
+font_size = 32
+pixel_size = 0.0018
+modulate = Color(0.94, 0.85, 0.63, 1)
+outline_size = 1
+double_sided = false
+
+[node name="Bezel" type="MeshInstance3D" parent="LoopPanel"]
+position = Vector3(0, 0, -0.037)
+mesh = SubResource("PolishMesh_8")
+material_override = SubResource("PolishBronze")
+
+[node name="Screen" type="MeshInstance3D" parent="LoopPanel"]
+position = Vector3(0, 0, -0.052)
+mesh = SubResource("PolishMesh_9")
+material_override = SubResource("PolishGlass")
+
+[node name="Header" type="Label3D" parent="LoopPanel"]
+position = Vector3(0, 0.104, -0.066)
+rotation = Vector3(0, 3.141593, 0)
+text = "LOOP"
+font_size = 36
+pixel_size = 0.0019
+modulate = Color(0.94, 0.85, 0.63, 1)
+outline_size = 1
+double_sided = false
+
+[node name="Edge0" type="MeshInstance3D" parent="LoopPanel"]
+position = Vector3(-0.62, 0, -0.065)
+mesh = SubResource("PolishMesh_10")
+material_override = SubResource("PolishBrass")
+
+[node name="Edge1" type="MeshInstance3D" parent="LoopPanel"]
+position = Vector3(0.62, 0, -0.065)
+mesh = SubResource("PolishMesh_10")
+material_override = SubResource("PolishBrass")
+
+[node name="Bezel" type="MeshInstance3D" parent="HallPanel"]
+position = Vector3(0, 0, -0.038)
+mesh = SubResource("PolishMesh_11")
+material_override = SubResource("PolishBronze")
+
+[node name="Screen" type="MeshInstance3D" parent="HallPanel"]
+position = Vector3(0, 0, -0.05)
+mesh = SubResource("PolishMesh_12")
+material_override = SubResource("PolishGlass")
+
+[node name="Accent0" type="MeshInstance3D" parent="HallPanel"]
+position = Vector3(-0.66, 0, -0.059)
+mesh = SubResource("PolishMesh_13")
+material_override = SubResource("PolishBrass")
+
+[node name="Accent1" type="MeshInstance3D" parent="HallPanel"]
+position = Vector3(0.66, 0, -0.059)
+mesh = SubResource("PolishMesh_13")
+material_override = SubResource("PolishBrass")
+
+[node name="WestWallJoinery" type="Node3D" parent="CabinFinishing"]
+position = Vector3(0, 0, 0)
+
+[node name="Baseboard" type="MeshInstance3D" parent="CabinFinishing/WestWallJoinery"]
+position = Vector3(-1.365, 0.08, 1.7)
+mesh = SubResource("PolishMesh_14")
+material_override = SubResource("PolishDarkWood")
+
+[node name="BaseBead" type="MeshInstance3D" parent="CabinFinishing/WestWallJoinery"]
+position = Vector3(-1.324, 0.152, 1.7)
+mesh = SubResource("PolishMesh_15")
+material_override = SubResource("PolishBrass")
+
+[node name="Crown" type="MeshInstance3D" parent="CabinFinishing/WestWallJoinery"]
+position = Vector3(-1.345, 2.315, 1.7)
+mesh = SubResource("PolishMesh_16")
+material_override = SubResource("PolishDarkWood")
+
+[node name="CrownBead" type="MeshInstance3D" parent="CabinFinishing/WestWallJoinery"]
+position = Vector3(-1.277, 2.24, 1.7)
+mesh = SubResource("PolishMesh_17")
+material_override = SubResource("PolishBrass")
+
+[node name="Field0" type="MeshInstance3D" parent="CabinFinishing/WestWallJoinery"]
+position = Vector3(-1.378, 1.65, 0.86)
+mesh = SubResource("PolishMesh_18")
+material_override = SubResource("PolishDarkWood")
+
+[node name="Inset0" type="MeshInstance3D" parent="CabinFinishing/WestWallJoinery"]
+position = Vector3(-1.353, 1.65, 0.86)
+mesh = SubResource("PolishMesh_19")
+material_override = SubResource("PolishWalnut")
+
+[node name="LowerField0" type="MeshInstance3D" parent="CabinFinishing/WestWallJoinery"]
+position = Vector3(-1.378, 0.49, 0.86)
+mesh = SubResource("PolishMesh_20")
+material_override = SubResource("PolishDarkWood")
+
+[node name="LowerInset0" type="MeshInstance3D" parent="CabinFinishing/WestWallJoinery"]
+position = Vector3(-1.353, 0.49, 0.86)
+mesh = SubResource("PolishMesh_21")
+material_override = SubResource("PolishWalnut")
+
+[node name="Field1" type="MeshInstance3D" parent="CabinFinishing/WestWallJoinery"]
+position = Vector3(-1.378, 1.65, 1.7)
+mesh = SubResource("PolishMesh_18")
+material_override = SubResource("PolishDarkWood")
+
+[node name="Inset1" type="MeshInstance3D" parent="CabinFinishing/WestWallJoinery"]
+position = Vector3(-1.353, 1.65, 1.7)
+mesh = SubResource("PolishMesh_19")
+material_override = SubResource("PolishWalnut")
+
+[node name="LowerField1" type="MeshInstance3D" parent="CabinFinishing/WestWallJoinery"]
+position = Vector3(-1.378, 0.49, 1.7)
+mesh = SubResource("PolishMesh_20")
+material_override = SubResource("PolishDarkWood")
+
+[node name="LowerInset1" type="MeshInstance3D" parent="CabinFinishing/WestWallJoinery"]
+position = Vector3(-1.353, 0.49, 1.7)
+mesh = SubResource("PolishMesh_21")
+material_override = SubResource("PolishWalnut")
+
+[node name="Field2" type="MeshInstance3D" parent="CabinFinishing/WestWallJoinery"]
+position = Vector3(-1.378, 1.65, 2.54)
+mesh = SubResource("PolishMesh_18")
+material_override = SubResource("PolishDarkWood")
+
+[node name="Inset2" type="MeshInstance3D" parent="CabinFinishing/WestWallJoinery"]
+position = Vector3(-1.353, 1.65, 2.54)
+mesh = SubResource("PolishMesh_19")
+material_override = SubResource("PolishWalnut")
+
+[node name="LowerField2" type="MeshInstance3D" parent="CabinFinishing/WestWallJoinery"]
+position = Vector3(-1.378, 0.49, 2.54)
+mesh = SubResource("PolishMesh_20")
+material_override = SubResource("PolishDarkWood")
+
+[node name="LowerInset2" type="MeshInstance3D" parent="CabinFinishing/WestWallJoinery"]
+position = Vector3(-1.353, 0.49, 2.54)
+mesh = SubResource("PolishMesh_21")
+material_override = SubResource("PolishWalnut")
+
+[node name="Rail" type="MeshInstance3D" parent="CabinFinishing/WestWallJoinery"]
+position = Vector3(-1.285, 0.98, 1.7)
+mesh = SubResource("PolishMesh_22")
+material_override = SubResource("PolishBrass")
+
+[node name="RailMount0" type="MeshInstance3D" parent="CabinFinishing/WestWallJoinery"]
+position = Vector3(-1.35, 0.98, 0.52)
+mesh = SubResource("PolishMesh_23")
+material_override = SubResource("PolishBronze")
+
+[node name="RailMount1" type="MeshInstance3D" parent="CabinFinishing/WestWallJoinery"]
+position = Vector3(-1.35, 0.98, 1.7)
+mesh = SubResource("PolishMesh_23")
+material_override = SubResource("PolishBronze")
+
+[node name="RailMount2" type="MeshInstance3D" parent="CabinFinishing/WestWallJoinery"]
+position = Vector3(-1.35, 0.98, 2.88)
+mesh = SubResource("PolishMesh_23")
+material_override = SubResource("PolishBronze")
+
+[node name="WestDoorFrame" type="Node3D" parent="CabinFinishing"]
+position = Vector3(0, 0, 0)
+
+[node name="HallJamb" type="MeshInstance3D" parent="CabinFinishing/WestDoorFrame"]
+position = Vector3(-1.008, 1.12, -0.073)
+mesh = SubResource("PolishMesh_24")
+material_override = SubResource("PolishBrass")
+
+[node name="InnerJamb" type="MeshInstance3D" parent="CabinFinishing/WestDoorFrame"]
+position = Vector3(-1.016, 1.12, 0.365)
+mesh = SubResource("PolishMesh_25")
+material_override = SubResource("PolishBronze")
+
+[node name="HallJambInset" type="MeshInstance3D" parent="CabinFinishing/WestDoorFrame"]
+position = Vector3(-1.045, 1.12, -0.165)
+mesh = SubResource("PolishMesh_26")
+material_override = SubResource("PolishDarkWood")
+
+[node name="EastWallJoinery" type="Node3D" parent="CabinFinishing"]
+position = Vector3(0, 0, 0)
+
+[node name="Baseboard" type="MeshInstance3D" parent="CabinFinishing/EastWallJoinery"]
+position = Vector3(1.365, 0.08, 1.7)
+mesh = SubResource("PolishMesh_14")
+material_override = SubResource("PolishDarkWood")
+
+[node name="BaseBead" type="MeshInstance3D" parent="CabinFinishing/EastWallJoinery"]
+position = Vector3(1.324, 0.152, 1.7)
+mesh = SubResource("PolishMesh_15")
+material_override = SubResource("PolishBrass")
+
+[node name="Crown" type="MeshInstance3D" parent="CabinFinishing/EastWallJoinery"]
+position = Vector3(1.345, 2.315, 1.7)
+mesh = SubResource("PolishMesh_16")
+material_override = SubResource("PolishDarkWood")
+
+[node name="CrownBead" type="MeshInstance3D" parent="CabinFinishing/EastWallJoinery"]
+position = Vector3(1.277, 2.24, 1.7)
+mesh = SubResource("PolishMesh_17")
+material_override = SubResource("PolishBrass")
+
+[node name="Field0" type="MeshInstance3D" parent="CabinFinishing/EastWallJoinery"]
+position = Vector3(1.378, 1.65, 0.86)
+mesh = SubResource("PolishMesh_18")
+material_override = SubResource("PolishDarkWood")
+
+[node name="Inset0" type="MeshInstance3D" parent="CabinFinishing/EastWallJoinery"]
+position = Vector3(1.353, 1.65, 0.86)
+mesh = SubResource("PolishMesh_19")
+material_override = SubResource("PolishWalnut")
+
+[node name="LowerField0" type="MeshInstance3D" parent="CabinFinishing/EastWallJoinery"]
+position = Vector3(1.378, 0.49, 0.86)
+mesh = SubResource("PolishMesh_20")
+material_override = SubResource("PolishDarkWood")
+
+[node name="LowerInset0" type="MeshInstance3D" parent="CabinFinishing/EastWallJoinery"]
+position = Vector3(1.353, 0.49, 0.86)
+mesh = SubResource("PolishMesh_21")
+material_override = SubResource("PolishWalnut")
+
+[node name="Field1" type="MeshInstance3D" parent="CabinFinishing/EastWallJoinery"]
+position = Vector3(1.378, 1.65, 1.7)
+mesh = SubResource("PolishMesh_18")
+material_override = SubResource("PolishDarkWood")
+
+[node name="Inset1" type="MeshInstance3D" parent="CabinFinishing/EastWallJoinery"]
+position = Vector3(1.353, 1.65, 1.7)
+mesh = SubResource("PolishMesh_19")
+material_override = SubResource("PolishWalnut")
+
+[node name="LowerField1" type="MeshInstance3D" parent="CabinFinishing/EastWallJoinery"]
+position = Vector3(1.378, 0.49, 1.7)
+mesh = SubResource("PolishMesh_20")
+material_override = SubResource("PolishDarkWood")
+
+[node name="LowerInset1" type="MeshInstance3D" parent="CabinFinishing/EastWallJoinery"]
+position = Vector3(1.353, 0.49, 1.7)
+mesh = SubResource("PolishMesh_21")
+material_override = SubResource("PolishWalnut")
+
+[node name="Field2" type="MeshInstance3D" parent="CabinFinishing/EastWallJoinery"]
+position = Vector3(1.378, 1.65, 2.54)
+mesh = SubResource("PolishMesh_18")
+material_override = SubResource("PolishDarkWood")
+
+[node name="Inset2" type="MeshInstance3D" parent="CabinFinishing/EastWallJoinery"]
+position = Vector3(1.353, 1.65, 2.54)
+mesh = SubResource("PolishMesh_19")
+material_override = SubResource("PolishWalnut")
+
+[node name="LowerField2" type="MeshInstance3D" parent="CabinFinishing/EastWallJoinery"]
+position = Vector3(1.378, 0.49, 2.54)
+mesh = SubResource("PolishMesh_20")
+material_override = SubResource("PolishDarkWood")
+
+[node name="LowerInset2" type="MeshInstance3D" parent="CabinFinishing/EastWallJoinery"]
+position = Vector3(1.353, 0.49, 2.54)
+mesh = SubResource("PolishMesh_21")
+material_override = SubResource("PolishWalnut")
+
+[node name="Rail" type="MeshInstance3D" parent="CabinFinishing/EastWallJoinery"]
+position = Vector3(1.285, 0.98, 1.7)
+mesh = SubResource("PolishMesh_22")
+material_override = SubResource("PolishBrass")
+
+[node name="RailMount0" type="MeshInstance3D" parent="CabinFinishing/EastWallJoinery"]
+position = Vector3(1.35, 0.98, 0.52)
+mesh = SubResource("PolishMesh_23")
+material_override = SubResource("PolishBronze")
+
+[node name="RailMount1" type="MeshInstance3D" parent="CabinFinishing/EastWallJoinery"]
+position = Vector3(1.35, 0.98, 1.7)
+mesh = SubResource("PolishMesh_23")
+material_override = SubResource("PolishBronze")
+
+[node name="RailMount2" type="MeshInstance3D" parent="CabinFinishing/EastWallJoinery"]
+position = Vector3(1.35, 0.98, 2.88)
+mesh = SubResource("PolishMesh_23")
+material_override = SubResource("PolishBronze")
+
+[node name="EastDoorFrame" type="Node3D" parent="CabinFinishing"]
+position = Vector3(0, 0, 0)
+
+[node name="HallJamb" type="MeshInstance3D" parent="CabinFinishing/EastDoorFrame"]
+position = Vector3(1.008, 1.12, -0.073)
+mesh = SubResource("PolishMesh_24")
+material_override = SubResource("PolishBrass")
+
+[node name="InnerJamb" type="MeshInstance3D" parent="CabinFinishing/EastDoorFrame"]
+position = Vector3(1.016, 1.12, 0.365)
+mesh = SubResource("PolishMesh_25")
+material_override = SubResource("PolishBronze")
+
+[node name="HallJambInset" type="MeshInstance3D" parent="CabinFinishing/EastDoorFrame"]
+position = Vector3(1.045, 1.12, -0.165)
+mesh = SubResource("PolishMesh_26")
+material_override = SubResource("PolishDarkWood")
+
+[node name="HallLintel" type="MeshInstance3D" parent="CabinFinishing"]
+position = Vector3(0, 2.275, -0.073)
+mesh = SubResource("PolishMesh_27")
+material_override = SubResource("PolishBrass")
+
+[node name="InnerLintel" type="MeshInstance3D" parent="CabinFinishing"]
+position = Vector3(0, 2.285, 0.365)
+mesh = SubResource("PolishMesh_28")
+material_override = SubResource("PolishBronze")
+
+[node name="Threshold" type="MeshInstance3D" parent="CabinFinishing"]
+position = Vector3(0, 0.004, 0.18)
+mesh = SubResource("PolishMesh_29")
+material_override = SubResource("PolishBrass")
+
+[node name="FloorBorder0" type="MeshInstance3D" parent="CabinFinishing"]
+position = Vector3(-1.12, 0.005, 1.68)
+mesh = SubResource("PolishMesh_30")
+material_override = SubResource("PolishBrass")
+
+[node name="BackPilaster0" type="MeshInstance3D" parent="CabinFinishing"]
+position = Vector3(-1.12, 1.2, 3.07)
+mesh = SubResource("PolishMesh_31")
+material_override = SubResource("PolishDarkWood")
+
+[node name="BackAccent0" type="MeshInstance3D" parent="CabinFinishing"]
+position = Vector3(-1.12, 1.2, 3.032)
+mesh = SubResource("PolishMesh_32")
+material_override = SubResource("PolishBrass")
+
+[node name="FloorBorder1" type="MeshInstance3D" parent="CabinFinishing"]
+position = Vector3(1.12, 0.005, 1.68)
+mesh = SubResource("PolishMesh_30")
+material_override = SubResource("PolishBrass")
+
+[node name="BackPilaster1" type="MeshInstance3D" parent="CabinFinishing"]
+position = Vector3(1.12, 1.2, 3.07)
+mesh = SubResource("PolishMesh_31")
+material_override = SubResource("PolishDarkWood")
+
+[node name="BackAccent1" type="MeshInstance3D" parent="CabinFinishing"]
+position = Vector3(1.12, 1.2, 3.032)
+mesh = SubResource("PolishMesh_32")
+material_override = SubResource("PolishBrass")
+
+[node name="FloorInset" type="MeshInstance3D" parent="CabinFinishing"]
+position = Vector3(0, 0.002, 1.68)
+mesh = SubResource("PolishMesh_33")
+material_override = SubResource("PolishFloor")
+
+[node name="BackBase" type="MeshInstance3D" parent="CabinFinishing"]
+position = Vector3(0, 0.08, 3.075)
+mesh = SubResource("PolishMesh_34")
+material_override = SubResource("PolishDarkWood")
+
+[node name="BackCrown" type="MeshInstance3D" parent="CabinFinishing"]
+position = Vector3(0, 2.33, 3.06)
+mesh = SubResource("PolishMesh_35")
+material_override = SubResource("PolishDarkWood")
+
+[node name="CeilingRecess" type="MeshInstance3D" parent="CabinFinishing"]
+position = Vector3(0, 2.386, 1.69)
+mesh = SubResource("PolishMesh_36")
+material_override = SubResource("PolishDarkWood")
+
+[node name="CeilingFrame0" type="MeshInstance3D" parent="CabinFinishing"]
+position = Vector3(-1.08, 2.35, 1.69)
+mesh = SubResource("PolishMesh_37")
+material_override = SubResource("PolishBronze")
+
+[node name="CeilingLightStrip0" type="MeshInstance3D" parent="CabinFinishing"]
+position = Vector3(-0.9396, 2.34, 1.69)
+mesh = SubResource("PolishMesh_38")
+material_override = SubResource("PolishDiffuser")
+
+[node name="CeilingFrame1" type="MeshInstance3D" parent="CabinFinishing"]
+position = Vector3(1.08, 2.35, 1.69)
+mesh = SubResource("PolishMesh_37")
+material_override = SubResource("PolishBronze")
+
+[node name="CeilingLightStrip1" type="MeshInstance3D" parent="CabinFinishing"]
+position = Vector3(0.9396, 2.34, 1.69)
+mesh = SubResource("PolishMesh_38")
+material_override = SubResource("PolishDiffuser")
+
+[node name="CeilingCross0" type="MeshInstance3D" parent="CabinFinishing"]
+position = Vector3(0, 2.35, 0.5)
+mesh = SubResource("PolishMesh_39")
+material_override = SubResource("PolishBronze")
+
+[node name="CeilingCross1" type="MeshInstance3D" parent="CabinFinishing"]
+position = Vector3(0, 2.35, 2.88)
+mesh = SubResource("PolishMesh_39")
+material_override = SubResource("PolishBronze")
+
+[node name="LampHousing" type="MeshInstance3D" parent="CabinFinishing"]
+position = Vector3(0, 2.34, 1.65)
+mesh = SubResource("PolishMesh_40")
+material_override = SubResource("PolishBronze")
+
+[node name="LampDiffuser" type="MeshInstance3D" parent="CabinFinishing"]
+position = Vector3(0, 2.301, 1.65)
+mesh = SubResource("PolishMesh_41")
+material_override = SubResource("PolishDiffuser")
+
+[node name="InsideEdge0" type="MeshInstance3D" parent="LeftDoor"]
+position = Vector3(-0.36, 0, 0.056)
+mesh = SubResource("PolishMesh_42")
+material_override = SubResource("PolishBronze")
+
+[node name="OutsideEdge0" type="MeshInstance3D" parent="LeftDoor"]
+position = Vector3(-0.36, 0, -0.056)
+mesh = SubResource("PolishMesh_42")
+material_override = SubResource("PolishBronze")
+
+[node name="InsideEdge1" type="MeshInstance3D" parent="LeftDoor"]
+position = Vector3(0.36, 0, 0.056)
+mesh = SubResource("PolishMesh_42")
+material_override = SubResource("PolishBronze")
+
+[node name="OutsideEdge1" type="MeshInstance3D" parent="LeftDoor"]
+position = Vector3(0.36, 0, -0.056)
+mesh = SubResource("PolishMesh_42")
+material_override = SubResource("PolishBronze")
+
+[node name="InsideEdge0" type="MeshInstance3D" parent="RightDoor"]
+position = Vector3(-0.36, 0, 0.056)
+mesh = SubResource("PolishMesh_42")
+material_override = SubResource("PolishBronze")
+
+[node name="OutsideEdge0" type="MeshInstance3D" parent="RightDoor"]
+position = Vector3(-0.36, 0, -0.056)
+mesh = SubResource("PolishMesh_42")
+material_override = SubResource("PolishBronze")
+
+[node name="InsideEdge1" type="MeshInstance3D" parent="RightDoor"]
+position = Vector3(0.36, 0, 0.056)
+mesh = SubResource("PolishMesh_42")
+material_override = SubResource("PolishBronze")
+
+[node name="OutsideEdge1" type="MeshInstance3D" parent="RightDoor"]
+position = Vector3(0.36, 0, -0.056)
+mesh = SubResource("PolishMesh_42")
+material_override = SubResource("PolishBronze")
+
+[node name="TransitThreshold" type="StaticBody3D" parent="."]
+position = Vector3(0, 1.175, 0.36)
+collision_layer = 0
+collision_mask = 0
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="TransitThreshold"]
+shape = SubResource("PolishMesh_43")

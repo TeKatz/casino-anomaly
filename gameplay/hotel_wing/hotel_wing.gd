@@ -33,6 +33,7 @@ var entry_departed := false
 var ride_time := 0.0
 var settle_frames := 0
 var last_verdict: Dictionary = {}
+var last_choice := 0
 var won := false
 var finishing := false
 var backrooms_active := false
@@ -59,7 +60,9 @@ func _exit_lift(target: Node3D) -> Node3D:
 
 func _configure_room(target: Node3D, first: bool) -> void:
     _entry(target).call("set_open_immediate", first)
+    _entry(target).call("set_transit_guard", not first)
     _exit_lift(target).call("set_open_immediate", true)
+    _exit_lift(target).call("set_transit_guard", false)
     _entry(target).call("set_selectable", false)
     _exit_lift(target).call("set_selectable", true)
     for lift in [_entry(target), _exit_lift(target)]:
@@ -115,7 +118,6 @@ func _process(delta: float) -> void:
                 phase = Phase.COMPLETE
                 won = true
                 finishing = false
-                player.call("set_interaction_locked", false)
             elif staged != null:
                 _handoff()
     elif phase == Phase.OPENING:
@@ -123,9 +125,10 @@ func _process(delta: float) -> void:
             return
         if not bool(_entry(room).call("settled")):
             return
+        _entry(room).call("set_transit_guard", false)
+        _entry(room).call("set_selectable", false)
         phase = Phase.WALK
         choice_taken = false
-        player.call("set_interaction_locked", false)
         player.call("restore_streaming_view")
     elif phase == Phase.COMPLETE:
         _update_prompt()
@@ -156,9 +159,12 @@ func _advance_stage() -> void:
     staged = pending
     pending = null
 
+func _inside_exit_cabin() -> bool:
+    var local := _exit_lift(room).to_local(player.global_position)
+    return local.y >= 0.0 and local.y < 2.4 and local.z >= 0.85 and local.z <= 3.1 and absf(local.x) <= 1.4
+
 func _choice_under_crosshair() -> int:
-    var local := room.to_local(player.global_position)
-    if local.y < 3.2 or local.z < 24.75 or local.z > 27.1 or absf(local.x) > 1.4:
+    if not _inside_exit_cabin():
         return -1
     var exclude: Array[RID] = [player.get_rid()]
     var ray := PhysicsRayQueryParameters3D.create(camera.global_position, camera.global_position - camera.global_basis.z * 2.8, 1, exclude)
@@ -169,6 +175,10 @@ func _choice_under_crosshair() -> int:
 
 func _update_prompt() -> void:
     var choice := _choice_under_crosshair() if phase == Phase.WALK else -1
+    # The same ray determines the physical hover highlight and the action.
+    # This is intentionally independent of the HUD accessibility toggle.
+    if phase == Phase.WALK:
+        _exit_lift(room).call("set_focus", choice)
     var show_hint := bool(Controls.pref(self, "hud_visible", true)) and bool(Controls.pref(self, "interaction_hints", true))
     if phase == Phase.COMPLETE:
         prompt.call("set_prompt_text", Loc.t("hotel.complete_return", self))
@@ -194,19 +204,22 @@ func _unhandled_input(event: InputEvent) -> void:
     _commit_choice(choice == 1)
 
 func _commit_choice(is_anomaly: bool) -> bool:
-    if phase != Phase.WALK:
+    if phase != Phase.WALK or not _inside_exit_cabin():
         return false
     last_verdict = state.decide(is_anomaly)
     if last_verdict.is_empty():
         return false
     finishing = state.completed
+    last_choice = 1 if is_anomaly else 0
     choice_taken = true
     phase = Phase.CLOSING
     _stage_requested = true
     player.call("interaction_vibration")
-    player.call("set_interaction_locked", true)
+    # Keep normal look and movement. Phase rejects repeated input, while the
+    # temporary threshold closes the cabin before the sliding leaves meet.
+    _exit_lift(room).call("set_transit_guard", true)
     prompt.call("set_prompt_visible", false)
-    _exit_lift(room).call("set_selectable", false)
+    _exit_lift(room).call("confirm_choice", 1 if is_anomaly else 0)
     var result := Loc.t("hotel.correct" if bool(last_verdict["correct"]) else "hotel.reset", self)
     if finishing:
         result = Loc.t("hotel.complete", self)
@@ -233,9 +246,12 @@ func _handoff() -> void:
     room.show()
     _sync_gi(room)
     _configure_room(room, false)
+    # Preserve the chosen visual state across the enclosed cabin swap.
+    _entry(room).call("confirm_choice", last_choice)
     player.call("begin_streaming_handoff")
     player.global_position = _entry(room).to_global(relative)
-    player.velocity = Vector3.ZERO
+    # Cabin axes are identical; preserve horizontal motion and camera angles.
+    player.reset_physics_interpolation()
     player.call("end_streaming_handoff")
     disposal.enqueue(previous)
     entry_departed = false
