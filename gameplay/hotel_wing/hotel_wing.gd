@@ -118,6 +118,7 @@ func _process(delta: float) -> void:
                 phase = Phase.COMPLETE
                 won = true
                 finishing = false
+                _record_hotel_completion()
             elif staged != null:
                 _handoff()
     elif phase == Phase.OPENING:
@@ -288,6 +289,16 @@ func debug_status() -> Dictionary:
 func hotel_restart() -> void:
     get_tree().paused = false
     get_tree().change_scene_to_file("res://gameplay/hotel_wing/main.tscn")
+
+func _record_hotel_completion() -> void:
+    var profiles := get_node_or_null("/root/ProfileManager")
+    if profiles == null or int(profiles.get("active_slot")) <= 0:
+        return
+    var stats: Dictionary = profiles.call("get_stats")
+    stats["hotel_wing_completions"] = int(stats.get("hotel_wing_completions", 0)) + 1
+    profiles.set("stats", stats)
+    if profiles.has_method("_save_progress"):
+        profiles.call("_save_progress")
 
 func _exit_tree() -> void:
     if assembly != null:

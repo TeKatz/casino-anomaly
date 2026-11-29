@@ -1,0 +1,20 @@
+[gd_resource type="Resource" load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://gameplay/anomaly_definition.gd" id="1_definition"]
+[ext_resource type="Script" path="res://gameplay/midnight_pool/empty_basin_anomaly.gd" id="2_handler"]
+
+[resource]
+script = ExtResource("1_definition")
+handler = ExtResource("2_handler")
+id = "midnight_pool_empty_basin"
+category_en = "Midnight Pool"
+category_de = "Mitternachtspool"
+title_en = "The Empty Basin"
+title_de = "Das leere Becken"
+description_en = "The swimming pool has lost most of its water, exposing the basin walls and floor."
+description_de = "Das Schwimmbecken hat den Großteil seines Wassers verloren und legt Beckenwände und -boden frei."
+target_path = "PoolWater"
+rarity = "common"
+difficulty = 1
+family_id = "midnight_pool_empty_basin"
+discoverable = true

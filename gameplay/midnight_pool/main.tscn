@@ -1,0 +1,27 @@
+[gd_scene load_steps=5 format=3 uid="uid://j64xi8yhud6b"]
+
+[ext_resource type="Script" uid="uid://ddd0bf0443g2o" path="res://gameplay/player.gd" id="Player"]
+[ext_resource type="Script" uid="uid://cjuwcnypyvpdq" path="res://gameplay/midnight_pool/midnight_pool.gd" id="Pool"]
+[ext_resource type="PackedScene" path="res://gameplay/midnight_pool/room.tscn" id="Room"]
+
+[sub_resource type="CapsuleShape3D" id="PlayerCapsule"]
+radius = 0.34
+height = 1.87
+
+[node name="MidnightPool" type="Node3D"]
+script = ExtResource("Pool")
+
+[node name="Room" parent="." instance=ExtResource("Room")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8262348, -1.07449, -0.7389412)
+
+[node name="Player" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, 15.4)
+floor_snap_length = 0.45
+script = ExtResource("Player")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Player"]
+shape = SubResource("PlayerCapsule")
+
+[node name="Camera3D" type="Camera3D" parent="Player"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.55, 0)
+current = true

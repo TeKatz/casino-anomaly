@@ -12,6 +12,7 @@ const ObjectiveHUD = preload("res://ui/objective_hud.gd")
 @onready var camera: Camera3D = $Player/Camera3D
 @onready var door: Node3D = $SideGalleries/EastGallery/AccessBays/MainCasinoEntrance
 @onready var hotel_door: Node3D = $SideGalleries/EastGallery/AccessBays/ReservedAccess_3
+@onready var midnight_pool_door: Node3D = $SideGalleries/WestGallery/AccessBays/ReservedAccess_1
 @onready var croupier: Node3D = $CroupierStation
 @onready var door_leaf: StaticBody3D = door.get_node("ClosedLeaf")
 @onready var door_shape: CollisionShape3D = door_leaf.get_node("CollisionShape3D")
@@ -73,6 +74,8 @@ func _refresh_hint() -> void:
                 key = "tutorial.main_casino"
             elif bay == hotel_door:
                 key = "tutorial.hotel_wing" if _hotel_unlocked() else "tutorial.hotel_locked"
+            elif bay == midnight_pool_door:
+                key = "tutorial.midnight_pool" if _midnight_pool_unlocked() else "tutorial.midnight_pool_locked"
             sign.text = Loc.t(key, self)
 
 func _hotel_unlocked() -> bool:
@@ -81,6 +84,13 @@ func _hotel_unlocked() -> bool:
         return false
     var stats: Dictionary = profiles.call("get_stats")
     return int(stats.get("classic_completions", 0)) > 0
+
+func _midnight_pool_unlocked() -> bool:
+    var profiles := get_node_or_null("/root/ProfileManager")
+    if profiles == null or int(profiles.get("active_slot")) <= 0:
+        return false
+    var stats: Dictionary = profiles.call("get_stats")
+    return int(stats.get("hotel_wing_completions", 0)) > 0
 
 func _on_settings_changed(key: String) -> void:
     if key == "language":
@@ -102,9 +112,10 @@ func _process(delta: float) -> void:
     croupier.call("set_hint_visible", can_interact and _is_looking_at_croupier())
     var looking_casino := can_interact and _is_looking_at_door()
     var looking_hotel := can_interact and _hotel_unlocked() and _is_looking_at_access(hotel_door)
-    if looking_casino or looking_hotel:
-        door_prompt.call("set_prompt_text", Loc.t("tutorial.hotel_enter" if looking_hotel else "tutorial.enter", self))
-    door_prompt.call("set_prompt_visible", looking_casino or looking_hotel)
+    var looking_midnight := can_interact and _midnight_pool_unlocked() and _is_looking_at_access(midnight_pool_door)
+    if looking_casino or looking_hotel or looking_midnight:
+        door_prompt.call("set_prompt_text", Loc.t("tutorial.midnight_pool_enter" if looking_midnight else ("tutorial.hotel_enter" if looking_hotel else "tutorial.enter"), self))
+    door_prompt.call("set_prompt_visible", looking_casino or looking_hotel or looking_midnight)
     _update_destination_marker(delta)
 
 func _update_destination_marker(delta: float) -> void:
@@ -207,14 +218,15 @@ func _unhandled_input(event: InputEvent) -> void:
         return
     var enter_casino := _is_looking_at_door()
     var enter_hotel := not enter_casino and _hotel_unlocked() and _is_looking_at_access(hotel_door)
-    if not enter_casino and not enter_hotel:
+    var enter_midnight := not enter_casino and not enter_hotel and _midnight_pool_unlocked() and _is_looking_at_access(midnight_pool_door)
+    if not enter_casino and not enter_hotel and not enter_midnight:
         return
     get_viewport().set_input_as_handled()
     var journal := get_node_or_null("/root/CrashJournal")
     if journal != null:
         journal.call("record", "hotel_door_interacted" if enter_hotel else "casino_door_interacted", {"conversation_completed": has_spoken})
     var loader := get_node_or_null("/root/SceneLoader")
-    var target := HOTEL_SCENE if enter_hotel else "res://gameplay/casino/main.tscn"
+    var target := "res://gameplay/midnight_pool/main.tscn" if enter_midnight else (HOTEL_SCENE if enter_hotel else "res://gameplay/casino/main.tscn")
     if loader == null or not loader.travel_to(target, enter_casino):
         push_warning("Could not show the destination loading screen.")
         return
