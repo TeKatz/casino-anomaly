@@ -27,6 +27,9 @@ func _run() -> void:
         return
     lobby.call("_refresh_hint")
     var door := lobby.get_node("SideGalleries/EastGallery/AccessBays/ReservedAccess_3") as Node3D
+    if not door.has_node("LiftHeaderScreen") or not door.has_node("LiftWestLeaf") or door.has_node("LeftHandle"):
+        _fail("Lobby hotel entrance must have an elevator facade")
+        return
     var sign := door.get_node("TemporarySign") as Label3D
     if sign.text != "HOTEL WING" and sign.text != "HOTELTRAKT":
         _fail("Unlocked hotel door sign not updated")
@@ -60,6 +63,11 @@ func _run() -> void:
         return
     var exclude: Array[RID] = [player.get_rid()]
     var space := hotel.get_world_3d().direct_space_state
+    for floor_name: String in ["GroundFloor", "UpperFloor"]:
+        var lift := room.get_node(floor_name + "/Elevator")
+        if not lift.has_node("CabinFinishing/PortalHeader") or not lift.has_node("CabinFinishing/WestDoorFrame/PortalPier"):
+            _fail("Hotel lift portal missing integrated frame")
+            return
     # The former decorative wall panel is now a real glazed opening.
     var window := room.get_node("Stairwell/LandingWindow") as Node3D
     var glass := window.get_node("Glass") as StaticBody3D
@@ -201,9 +209,10 @@ func _run() -> void:
     var closure_mesh := room.get_node("Stairwell/LowerRightClosure/Mesh") as MeshInstance3D
     var final_tread := room.get_node("Stairwell/UpperFlight/Tread_10") as MeshInstance3D
     var closure_top := closure_mesh.global_position.y + (closure_mesh.mesh as BoxMesh).size.y * 0.5
-    var tread_bottom := final_tread.global_position.y - (final_tread.mesh as BoxMesh).size.y * 0.5
-    if not is_equal_approx(closure_top, tread_bottom):
-        _fail("Last stair and closure wall overlap")
+    var closure_front := closure_mesh.global_position.z + (closure_mesh.mesh as BoxMesh).size.z * 0.5
+    var tread_front := final_tread.global_position.z + (final_tread.mesh as BoxMesh).size.z * 0.5
+    if closure_top < 2.599 or closure_front < tread_front + 0.05 or closure_mesh.material_override != (room.get_node("GroundFloor/WestWallStairSide/Mesh") as MeshInstance3D).material_override:
+        _fail("Stair closure must cover the red tread face with full-height plaster")
         return
     # Both corridors are six doors per side with a fully walkable central
     # recess on either side. Check authored dimensions and real collision,

@@ -11,6 +11,8 @@ uniform float lit_fraction : hint_range(0.0, 1.0) = 0.26;
 uniform float light_strength : hint_range(0.0, 1.0) = 0.7;
 uniform int facade_style : hint_range(0, 3) = 0;
 uniform bool solid_surface = false;
+uniform bool aviation_beacon = false;
+instance uniform float beacon_phase = 0.0;
 uniform float fog_density : hint_range(0.0, 0.1) = 0.028;
 instance uniform float building_seed = 0.0;
 instance uniform vec3 building_extent = vec3(6.0, 30.0, 6.0);
@@ -103,7 +105,18 @@ void fragment() {
         float slats = 0.90 + 0.10 * cos(p.y * 78.0);
         vec3 interior = lit_color * light_strength * (0.50 + tone * 0.50) * interior_gradient;
         interior *= mix(1.0, 0.42 + 0.25 * slats, blind_mask * detail_weight);
+        // Stable curtain coverage and rare, subdued television glow.
+        float curtain = step(0.73, window_random(cell + vec2(8.0, 43.0), seed));
+        float curtain_side = step(0.5, window_random(cell + vec2(7.0, 9.0), seed));
+        float fabric = smoothstep(0.03, 0.10, p.x * (curtain_side * 2.0 - 1.0));
+        interior *= mix(1.0, 0.32, curtain * fabric * detail_weight);
+        float tv_pick = step(0.995, window_random(cell + vec2(79.0, 101.0), seed));
+        float tv_time = TIME + tone * 23.0;
+        float tv_wave = 0.60 + 0.23 * sin(tv_time * 1.6) + 0.12 * sin(tv_time * 2.9);
+        vec3 tv_glow = vec3(0.08, 0.14, 0.24) * (0.48 + 0.30 * tv_wave);
+        float tv_mask = rectangle(p - vec2(0.05, -0.06), vec2(0.16, 0.12), aa);
         vec3 panes = mix(glass_color.rgb * (0.68 + 0.32 * tone), interior, lit);
+        panes += tv_glow * tv_pick * tv_mask * detail_weight * (1.0 - lit * 0.7);
         float center_bar = 1.0 - smoothstep(0.014 - aa.x, 0.020 + aa.x, abs(p.x));
         float cross_bar = 1.0 - smoothstep(0.013 - aa.y, 0.021 + aa.y, abs(p.y + 0.10));
         float divisions = facade_style == 1 ? center_bar * 0.75 : max(center_bar, cross_bar * 0.65);
@@ -120,6 +133,10 @@ void fragment() {
         color = mix(color, average, smoothstep(0.12, 0.28, max(aa.x, aa.y)) * valid);
     } else {
         color *= abs(n.y) > 0.5 ? 0.64 : (n.x < -0.5 ? 0.48 : side ? 0.68 : 0.86);
+    }
+    if (aviation_beacon) {
+        float pulse = 0.5 + 0.5 * cos(TIME * 2.0 + beacon_phase);
+        color = mix(vec3(0.055, 0.004, 0.002), vec3(1.2, 0.045, 0.015), smoothstep(0.35, 0.90, pulse));
     }
     // Exterior-only distance + height fog. All opaque architecture,
     // rooftop props and street geometry use the same aerial perspective.

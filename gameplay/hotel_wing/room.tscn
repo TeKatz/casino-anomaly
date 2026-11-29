@@ -1,4 +1,4 @@
-[gd_scene load_steps=168 format=3]
+[gd_scene load_steps=197 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/quatrefoil_jacquard_fabric/quatrefoil_jacquard_fabric_diff_2k.jpg" id="Carpet"]
 [ext_resource type="Texture2D" path="res://assets/smoke_speckled_veneer/smoke_speckled_veneer_diff_2k.jpg" id="Wood"]
@@ -638,6 +638,93 @@ size = Vector3(0.046, 1.36, 0.16)
 
 [sub_resource type="BoxMesh" id="JointFixMesh_31"]
 size = Vector3(2.76, 1.38, 0.045)
+
+[sub_resource type="BoxMesh" id="ConnectedMesh_0"]
+size = Vector3(1.62, 2.6, 0.16)
+
+[sub_resource type="BoxMesh" id="ConnectedMesh_1"]
+size = Vector3(0.045, 0.036, 9.6)
+
+[sub_resource type="BoxMesh" id="ConnectedMesh_2"]
+size = Vector3(0.075, 0.15, 1.315)
+
+[sub_resource type="BoxMesh" id="ConnectedMesh_3"]
+size = Vector3(0.075, 0.085, 1.315)
+
+[sub_resource type="BoxMesh" id="ConnectedMesh_4"]
+size = Vector3(0.025, 1.31, 1.14)
+
+[sub_resource type="BoxMesh" id="ConnectedMesh_5"]
+size = Vector3(0.065, 1.31, 0.045)
+
+[sub_resource type="BoxMesh" id="ConnectedMesh_6"]
+size = Vector3(0.065, 0.045, 1.095)
+
+[sub_resource type="BoxMesh" id="ConnectedMesh_7"]
+size = Vector3(0.075, 0.15, 1.43)
+
+[sub_resource type="BoxMesh" id="ConnectedMesh_8"]
+size = Vector3(0.075, 0.085, 1.43)
+
+[sub_resource type="BoxMesh" id="ConnectedMesh_9"]
+size = Vector3(0.025, 1.31, 1.18)
+
+[sub_resource type="BoxMesh" id="ConnectedMesh_10"]
+size = Vector3(0.065, 0.045, 1.135)
+
+[sub_resource type="BoxMesh" id="ConnectedMesh_11"]
+size = Vector3(0.075, 0.15, 1.565)
+
+[sub_resource type="BoxMesh" id="ConnectedMesh_12"]
+size = Vector3(0.075, 0.085, 1.565)
+
+[sub_resource type="BoxMesh" id="ConnectedMesh_13"]
+size = Vector3(0.025, 1.31, 1.34)
+
+[sub_resource type="BoxMesh" id="ConnectedMesh_14"]
+size = Vector3(0.065, 0.045, 1.295)
+
+[sub_resource type="BoxMesh" id="ConnectedMesh_15"]
+size = Vector3(0.075, 0.15, 1.2825)
+
+[sub_resource type="BoxMesh" id="ConnectedMesh_16"]
+size = Vector3(0.075, 0.085, 1.2825)
+
+[sub_resource type="BoxMesh" id="ConnectedMesh_17"]
+size = Vector3(0.025, 1.31, 1.4)
+
+[sub_resource type="BoxMesh" id="ConnectedMesh_18"]
+size = Vector3(0.06, 1.31, 0.045)
+
+[sub_resource type="BoxMesh" id="ConnectedMesh_19"]
+size = Vector3(0.06, 0.045, 1.355)
+
+[sub_resource type="BoxMesh" id="ConnectedMesh_20"]
+size = Vector3(1.4445, 0.15, 0.075)
+
+[sub_resource type="BoxMesh" id="ConnectedMesh_21"]
+size = Vector3(1.4455, 0.085, 0.075)
+
+[sub_resource type="BoxMesh" id="ConnectedMesh_22"]
+size = Vector3(1.47, 0.14, 0.1)
+
+[sub_resource type="BoxMesh" id="ConnectedMesh_23"]
+size = Vector3(1.47, 0.035, 0.035)
+
+[sub_resource type="BoxMesh" id="ConnectedMesh_24"]
+size = Vector3(0.85, 0.15, 0.05)
+
+[sub_resource type="BoxMesh" id="ConnectedMesh_25"]
+size = Vector3(0.85, 0.085, 0.05)
+
+[sub_resource type="BoxMesh" id="ConnectedMesh_26"]
+size = Vector3(0.85, 0.14, 0.05)
+
+[sub_resource type="BoxMesh" id="ConnectedMesh_27"]
+size = Vector3(0.045, 0.11, 9.6)
+
+[sub_resource type="BoxMesh" id="ConnectedMesh_28"]
+size = Vector3(0.045, 0.055, 9.6)
 
 [node name="HotelRoom" type="Node3D"]
 
@@ -1560,8 +1647,8 @@ shape = SubResource("Shape20")
 position = Vector3(0.89, 1.3, -0.08)
 
 [node name="Mesh" type="MeshInstance3D" parent="Stairwell/LowerRightClosure"]
-position = Vector3(0, -0.5, 0)
-mesh = SubResource("JointFixMesh_1")
+position = Vector3(0, 0, 0.09)
+mesh = SubResource("ConnectedMesh_0")
 material_override = SubResource("Wall")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="Stairwell/LowerRightClosure"]
@@ -2379,18 +2466,18 @@ mesh = SubResource("DetailMesh_15")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestStairSideCrownBead" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.68, 2.44, 4.8)
-mesh = SubResource("DetailMesh_16")
+position = Vector3(-2.68, 2.45, 4.8)
+mesh = SubResource("ConnectedMesh_1")
 material_override = SubResource("DetailBrass")
 
 [node name="WestStairSideBase0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.712, 0.075, 0.67)
-mesh = SubResource("DetailMesh_17")
+position = Vector3(-2.712, 0.075, 0.7075)
+mesh = SubResource("ConnectedMesh_2")
 material_override = SubResource("DetailDark")
 
 [node name="WestStairSideChairRail0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.713, 0.985, 0.67)
-mesh = SubResource("DetailMesh_18")
+position = Vector3(-2.713, 0.985, 0.7075)
+mesh = SubResource("ConnectedMesh_3")
 material_override = SubResource("DetailRaised")
 
 [node name="WestStairSidePanel0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
@@ -2404,38 +2491,38 @@ mesh = SubResource("DetailMesh_20")
 material_override = SubResource("DetailRaised")
 
 [node name="WestStairSideUpperField0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.778, 1.7, 0.67)
-mesh = SubResource("DetailMesh_21")
+position = Vector3(-2.778, 1.725, 0.67)
+mesh = SubResource("ConnectedMesh_4")
 material_override = SubResource("DetailIvory")
 
 [node name="WestStairSideUpperStile0_0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.741, 1.7, 0.1)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(-2.741, 1.725, 0.1)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestStairSideUpperStile0_1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.741, 1.7, 1.24)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(-2.741, 1.725, 1.24)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestStairSideUpperRail0_0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.74, 1.12, 0.67)
-mesh = SubResource("DetailMesh_23")
+position = Vector3(-2.74, 1.0925, 0.67)
+mesh = SubResource("ConnectedMesh_6")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestStairSideUpperRail0_1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.74, 2.28, 0.67)
-mesh = SubResource("DetailMesh_23")
+position = Vector3(-2.74, 2.3575, 0.67)
+mesh = SubResource("ConnectedMesh_6")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestStairSideBase1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
 position = Vector3(-2.712, 0.075, 3.35)
-mesh = SubResource("DetailMesh_24")
+mesh = SubResource("ConnectedMesh_7")
 material_override = SubResource("DetailDark")
 
 [node name="WestStairSideChairRail1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
 position = Vector3(-2.713, 0.985, 3.35)
-mesh = SubResource("DetailMesh_25")
+mesh = SubResource("ConnectedMesh_8")
 material_override = SubResource("DetailRaised")
 
 [node name="WestStairSidePanel1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
@@ -2449,38 +2536,38 @@ mesh = SubResource("DetailMesh_27")
 material_override = SubResource("DetailRaised")
 
 [node name="WestStairSideUpperField1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.778, 1.7, 3.35)
-mesh = SubResource("DetailMesh_28")
+position = Vector3(-2.778, 1.725, 3.35)
+mesh = SubResource("ConnectedMesh_9")
 material_override = SubResource("DetailIvory")
 
 [node name="WestStairSideUpperStile1_0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.741, 1.7, 2.76)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(-2.741, 1.725, 2.76)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestStairSideUpperStile1_1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.741, 1.7, 3.94)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(-2.741, 1.725, 3.94)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestStairSideUpperRail1_0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.74, 1.12, 3.35)
-mesh = SubResource("DetailMesh_29")
+position = Vector3(-2.74, 1.0925, 3.35)
+mesh = SubResource("ConnectedMesh_10")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestStairSideUpperRail1_1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.74, 2.28, 3.35)
-mesh = SubResource("DetailMesh_29")
+position = Vector3(-2.74, 2.3575, 3.35)
+mesh = SubResource("ConnectedMesh_10")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestStairSideBase2" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
 position = Vector3(-2.712, 0.075, 6.05)
-mesh = SubResource("DetailMesh_24")
+mesh = SubResource("ConnectedMesh_7")
 material_override = SubResource("DetailDark")
 
 [node name="WestStairSideChairRail2" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
 position = Vector3(-2.713, 0.985, 6.05)
-mesh = SubResource("DetailMesh_25")
+mesh = SubResource("ConnectedMesh_8")
 material_override = SubResource("DetailRaised")
 
 [node name="WestStairSidePanel2" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
@@ -2494,38 +2581,38 @@ mesh = SubResource("DetailMesh_27")
 material_override = SubResource("DetailRaised")
 
 [node name="WestStairSideUpperField2" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.778, 1.7, 6.05)
-mesh = SubResource("DetailMesh_28")
+position = Vector3(-2.778, 1.725, 6.05)
+mesh = SubResource("ConnectedMesh_9")
 material_override = SubResource("DetailIvory")
 
 [node name="WestStairSideUpperStile2_0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.741, 1.7, 5.46)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(-2.741, 1.725, 5.46)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestStairSideUpperStile2_1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.741, 1.7, 6.64)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(-2.741, 1.725, 6.64)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestStairSideUpperRail2_0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.74, 1.12, 6.05)
-mesh = SubResource("DetailMesh_29")
+position = Vector3(-2.74, 1.0925, 6.05)
+mesh = SubResource("ConnectedMesh_10")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestStairSideUpperRail2_1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.74, 2.28, 6.05)
-mesh = SubResource("DetailMesh_29")
+position = Vector3(-2.74, 2.3575, 6.05)
+mesh = SubResource("ConnectedMesh_10")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestStairSideBase3" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.712, 0.075, 8.83)
-mesh = SubResource("DetailMesh_30")
+position = Vector3(-2.712, 0.075, 8.8175)
+mesh = SubResource("ConnectedMesh_11")
 material_override = SubResource("DetailDark")
 
 [node name="WestStairSideChairRail3" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.713, 0.985, 8.83)
-mesh = SubResource("DetailMesh_31")
+position = Vector3(-2.713, 0.985, 8.8175)
+mesh = SubResource("ConnectedMesh_12")
 material_override = SubResource("DetailRaised")
 
 [node name="WestStairSidePanel3" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
@@ -2539,28 +2626,28 @@ mesh = SubResource("DetailMesh_33")
 material_override = SubResource("DetailRaised")
 
 [node name="WestStairSideUpperField3" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.778, 1.7, 8.83)
-mesh = SubResource("DetailMesh_34")
+position = Vector3(-2.778, 1.725, 8.83)
+mesh = SubResource("ConnectedMesh_13")
 material_override = SubResource("DetailIvory")
 
 [node name="WestStairSideUpperStile3_0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.741, 1.7, 8.16)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(-2.741, 1.725, 8.16)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestStairSideUpperStile3_1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.741, 1.7, 9.5)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(-2.741, 1.725, 9.5)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestStairSideUpperRail3_0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.74, 1.12, 8.83)
-mesh = SubResource("DetailMesh_35")
+position = Vector3(-2.74, 1.0925, 8.83)
+mesh = SubResource("ConnectedMesh_14")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestStairSideUpperRail3_1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.74, 2.28, 8.83)
-mesh = SubResource("DetailMesh_35")
+position = Vector3(-2.74, 2.3575, 8.83)
+mesh = SubResource("ConnectedMesh_14")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestLobbySideCrown" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
@@ -2569,18 +2656,18 @@ mesh = SubResource("DetailMesh_15")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestLobbySideCrownBead" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.68, 2.44, 19.2)
-mesh = SubResource("DetailMesh_16")
+position = Vector3(-2.68, 2.45, 19.2)
+mesh = SubResource("ConnectedMesh_1")
 material_override = SubResource("DetailBrass")
 
 [node name="WestLobbySideBase0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.712, 0.075, 15.17)
-mesh = SubResource("DetailMesh_30")
+position = Vector3(-2.712, 0.075, 15.1825)
+mesh = SubResource("ConnectedMesh_11")
 material_override = SubResource("DetailDark")
 
 [node name="WestLobbySideChairRail0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.713, 0.985, 15.17)
-mesh = SubResource("DetailMesh_31")
+position = Vector3(-2.713, 0.985, 15.1825)
+mesh = SubResource("ConnectedMesh_12")
 material_override = SubResource("DetailRaised")
 
 [node name="WestLobbySidePanel0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
@@ -2594,38 +2681,38 @@ mesh = SubResource("DetailMesh_33")
 material_override = SubResource("DetailRaised")
 
 [node name="WestLobbySideUpperField0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.778, 1.7, 15.17)
-mesh = SubResource("DetailMesh_34")
+position = Vector3(-2.778, 1.725, 15.17)
+mesh = SubResource("ConnectedMesh_13")
 material_override = SubResource("DetailIvory")
 
 [node name="WestLobbySideUpperStile0_0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.741, 1.7, 14.5)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(-2.741, 1.725, 14.5)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestLobbySideUpperStile0_1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.741, 1.7, 15.84)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(-2.741, 1.725, 15.84)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestLobbySideUpperRail0_0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.74, 1.12, 15.17)
-mesh = SubResource("DetailMesh_35")
+position = Vector3(-2.74, 1.0925, 15.17)
+mesh = SubResource("ConnectedMesh_14")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestLobbySideUpperRail0_1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.74, 2.28, 15.17)
-mesh = SubResource("DetailMesh_35")
+position = Vector3(-2.74, 2.3575, 15.17)
+mesh = SubResource("ConnectedMesh_14")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestLobbySideBase1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
 position = Vector3(-2.712, 0.075, 17.95)
-mesh = SubResource("DetailMesh_24")
+mesh = SubResource("ConnectedMesh_7")
 material_override = SubResource("DetailDark")
 
 [node name="WestLobbySideChairRail1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
 position = Vector3(-2.713, 0.985, 17.95)
-mesh = SubResource("DetailMesh_25")
+mesh = SubResource("ConnectedMesh_8")
 material_override = SubResource("DetailRaised")
 
 [node name="WestLobbySidePanel1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
@@ -2639,38 +2726,38 @@ mesh = SubResource("DetailMesh_27")
 material_override = SubResource("DetailRaised")
 
 [node name="WestLobbySideUpperField1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.778, 1.7, 17.95)
-mesh = SubResource("DetailMesh_28")
+position = Vector3(-2.778, 1.725, 17.95)
+mesh = SubResource("ConnectedMesh_9")
 material_override = SubResource("DetailIvory")
 
 [node name="WestLobbySideUpperStile1_0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.741, 1.7, 17.36)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(-2.741, 1.725, 17.36)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestLobbySideUpperStile1_1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.741, 1.7, 18.54)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(-2.741, 1.725, 18.54)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestLobbySideUpperRail1_0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.74, 1.12, 17.95)
-mesh = SubResource("DetailMesh_29")
+position = Vector3(-2.74, 1.0925, 17.95)
+mesh = SubResource("ConnectedMesh_10")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestLobbySideUpperRail1_1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.74, 2.28, 17.95)
-mesh = SubResource("DetailMesh_29")
+position = Vector3(-2.74, 2.3575, 17.95)
+mesh = SubResource("ConnectedMesh_10")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestLobbySideBase2" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
 position = Vector3(-2.712, 0.075, 20.65)
-mesh = SubResource("DetailMesh_24")
+mesh = SubResource("ConnectedMesh_7")
 material_override = SubResource("DetailDark")
 
 [node name="WestLobbySideChairRail2" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
 position = Vector3(-2.713, 0.985, 20.65)
-mesh = SubResource("DetailMesh_25")
+mesh = SubResource("ConnectedMesh_8")
 material_override = SubResource("DetailRaised")
 
 [node name="WestLobbySidePanel2" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
@@ -2684,38 +2771,38 @@ mesh = SubResource("DetailMesh_27")
 material_override = SubResource("DetailRaised")
 
 [node name="WestLobbySideUpperField2" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.778, 1.7, 20.65)
-mesh = SubResource("DetailMesh_28")
+position = Vector3(-2.778, 1.725, 20.65)
+mesh = SubResource("ConnectedMesh_9")
 material_override = SubResource("DetailIvory")
 
 [node name="WestLobbySideUpperStile2_0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.741, 1.7, 20.06)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(-2.741, 1.725, 20.06)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestLobbySideUpperStile2_1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.741, 1.7, 21.24)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(-2.741, 1.725, 21.24)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestLobbySideUpperRail2_0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.74, 1.12, 20.65)
-mesh = SubResource("DetailMesh_29")
+position = Vector3(-2.74, 1.0925, 20.65)
+mesh = SubResource("ConnectedMesh_10")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestLobbySideUpperRail2_1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.74, 2.28, 20.65)
-mesh = SubResource("DetailMesh_29")
+position = Vector3(-2.74, 2.3575, 20.65)
+mesh = SubResource("ConnectedMesh_10")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestLobbySideBase3" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.712, 0.075, 23.33)
-mesh = SubResource("DetailMesh_17")
+position = Vector3(-2.712, 0.075, 23.27625)
+mesh = SubResource("ConnectedMesh_15")
 material_override = SubResource("DetailDark")
 
 [node name="WestLobbySideChairRail3" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.713, 0.985, 23.33)
-mesh = SubResource("DetailMesh_18")
+position = Vector3(-2.713, 0.985, 23.27625)
+mesh = SubResource("ConnectedMesh_16")
 material_override = SubResource("DetailRaised")
 
 [node name="WestLobbySidePanel3" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
@@ -2729,28 +2816,28 @@ mesh = SubResource("DetailMesh_20")
 material_override = SubResource("DetailRaised")
 
 [node name="WestLobbySideUpperField3" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.778, 1.7, 23.33)
-mesh = SubResource("DetailMesh_21")
+position = Vector3(-2.778, 1.725, 23.33)
+mesh = SubResource("ConnectedMesh_4")
 material_override = SubResource("DetailIvory")
 
 [node name="WestLobbySideUpperStile3_0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.741, 1.7, 22.76)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(-2.741, 1.725, 22.76)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestLobbySideUpperStile3_1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.741, 1.7, 23.9)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(-2.741, 1.725, 23.9)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestLobbySideUpperRail3_0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.74, 1.12, 23.33)
-mesh = SubResource("DetailMesh_23")
+position = Vector3(-2.74, 1.0925, 23.33)
+mesh = SubResource("ConnectedMesh_6")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestLobbySideUpperRail3_1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.74, 2.28, 23.33)
-mesh = SubResource("DetailMesh_23")
+position = Vector3(-2.74, 2.3575, 23.33)
+mesh = SubResource("ConnectedMesh_6")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestRunnerBorder" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/FloorTrim"]
@@ -2822,28 +2909,28 @@ mesh = SubResource("DetailMesh_45")
 material_override = SubResource("DetailRaised")
 
 [node name="UpperField0" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails"]
-position = Vector3(-1.077, 1.72, -1.55)
-mesh = SubResource("DetailMesh_46")
+position = Vector3(-1.077, 1.725, -1.55)
+mesh = SubResource("ConnectedMesh_17")
 material_override = SubResource("DetailIvory")
 
 [node name="UpperStile0_0" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails"]
-position = Vector3(-1.042, 1.72, -2.25)
-mesh = SubResource("DetailMesh_47")
+position = Vector3(-1.042, 1.725, -2.25)
+mesh = SubResource("ConnectedMesh_18")
 material_override = SubResource("DetailWalnut")
 
 [node name="UpperStile0_1" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails"]
-position = Vector3(-1.042, 1.72, -0.85)
-mesh = SubResource("DetailMesh_47")
+position = Vector3(-1.042, 1.725, -0.85)
+mesh = SubResource("ConnectedMesh_18")
 material_override = SubResource("DetailWalnut")
 
 [node name="UpperRail0_0" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails"]
-position = Vector3(-1.041, 1.1, -1.55)
-mesh = SubResource("DetailMesh_48")
+position = Vector3(-1.041, 1.0925, -1.55)
+mesh = SubResource("ConnectedMesh_19")
 material_override = SubResource("DetailWalnut")
 
 [node name="UpperRail0_1" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails"]
-position = Vector3(-1.041, 2.34, -1.55)
-mesh = SubResource("DetailMesh_48")
+position = Vector3(-1.041, 2.3575, -1.55)
+mesh = SubResource("ConnectedMesh_19")
 material_override = SubResource("DetailWalnut")
 
 [node name="LowerField1" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails"]
@@ -2857,28 +2944,28 @@ mesh = SubResource("DetailMesh_45")
 material_override = SubResource("DetailRaised")
 
 [node name="UpperField1" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails"]
-position = Vector3(-1.077, 1.72, 0)
-mesh = SubResource("DetailMesh_46")
+position = Vector3(-1.077, 1.725, 0)
+mesh = SubResource("ConnectedMesh_17")
 material_override = SubResource("DetailIvory")
 
 [node name="UpperStile1_0" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails"]
-position = Vector3(-1.042, 1.72, -0.7)
-mesh = SubResource("DetailMesh_47")
+position = Vector3(-1.042, 1.725, -0.7)
+mesh = SubResource("ConnectedMesh_18")
 material_override = SubResource("DetailWalnut")
 
 [node name="UpperStile1_1" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails"]
-position = Vector3(-1.042, 1.72, 0.7)
-mesh = SubResource("DetailMesh_47")
+position = Vector3(-1.042, 1.725, 0.7)
+mesh = SubResource("ConnectedMesh_18")
 material_override = SubResource("DetailWalnut")
 
 [node name="UpperRail1_0" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails"]
-position = Vector3(-1.041, 1.1, 0)
-mesh = SubResource("DetailMesh_48")
+position = Vector3(-1.041, 1.0925, 0)
+mesh = SubResource("ConnectedMesh_19")
 material_override = SubResource("DetailWalnut")
 
 [node name="UpperRail1_1" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails"]
-position = Vector3(-1.041, 2.34, 0)
-mesh = SubResource("DetailMesh_48")
+position = Vector3(-1.041, 2.3575, 0)
+mesh = SubResource("ConnectedMesh_19")
 material_override = SubResource("DetailWalnut")
 
 [node name="LowerField2" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails"]
@@ -2892,28 +2979,28 @@ mesh = SubResource("DetailMesh_45")
 material_override = SubResource("DetailRaised")
 
 [node name="UpperField2" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails"]
-position = Vector3(-1.077, 1.72, 1.55)
-mesh = SubResource("DetailMesh_46")
+position = Vector3(-1.077, 1.725, 1.55)
+mesh = SubResource("ConnectedMesh_17")
 material_override = SubResource("DetailIvory")
 
 [node name="UpperStile2_0" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails"]
-position = Vector3(-1.042, 1.72, 0.85)
-mesh = SubResource("DetailMesh_47")
+position = Vector3(-1.042, 1.725, 0.85)
+mesh = SubResource("ConnectedMesh_18")
 material_override = SubResource("DetailWalnut")
 
 [node name="UpperStile2_1" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails"]
-position = Vector3(-1.042, 1.72, 2.25)
-mesh = SubResource("DetailMesh_47")
+position = Vector3(-1.042, 1.725, 2.25)
+mesh = SubResource("ConnectedMesh_18")
 material_override = SubResource("DetailWalnut")
 
 [node name="UpperRail2_0" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails"]
-position = Vector3(-1.041, 1.1, 1.55)
-mesh = SubResource("DetailMesh_48")
+position = Vector3(-1.041, 1.0925, 1.55)
+mesh = SubResource("ConnectedMesh_19")
 material_override = SubResource("DetailWalnut")
 
 [node name="UpperRail2_1" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails"]
-position = Vector3(-1.041, 2.34, 1.55)
-mesh = SubResource("DetailMesh_48")
+position = Vector3(-1.041, 2.3575, 1.55)
+mesh = SubResource("ConnectedMesh_19")
 material_override = SubResource("DetailWalnut")
 
 [node name="ReturnCrown0" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails"]
@@ -3588,18 +3675,18 @@ mesh = SubResource("DetailMesh_15")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastStairSideCrownBead" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.68, 2.44, 4.8)
-mesh = SubResource("DetailMesh_16")
+position = Vector3(2.68, 2.45, 4.8)
+mesh = SubResource("ConnectedMesh_1")
 material_override = SubResource("DetailBrass")
 
 [node name="EastStairSideBase0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.712, 0.075, 0.67)
-mesh = SubResource("DetailMesh_17")
+position = Vector3(2.712, 0.075, 0.7075)
+mesh = SubResource("ConnectedMesh_2")
 material_override = SubResource("DetailDark")
 
 [node name="EastStairSideChairRail0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.713, 0.985, 0.67)
-mesh = SubResource("DetailMesh_18")
+position = Vector3(2.713, 0.985, 0.7075)
+mesh = SubResource("ConnectedMesh_3")
 material_override = SubResource("DetailRaised")
 
 [node name="EastStairSidePanel0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
@@ -3613,38 +3700,38 @@ mesh = SubResource("DetailMesh_20")
 material_override = SubResource("DetailRaised")
 
 [node name="EastStairSideUpperField0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.778, 1.7, 0.67)
-mesh = SubResource("DetailMesh_21")
+position = Vector3(2.778, 1.725, 0.67)
+mesh = SubResource("ConnectedMesh_4")
 material_override = SubResource("DetailIvory")
 
 [node name="EastStairSideUpperStile0_0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.741, 1.7, 0.1)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(2.741, 1.725, 0.1)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastStairSideUpperStile0_1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.741, 1.7, 1.24)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(2.741, 1.725, 1.24)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastStairSideUpperRail0_0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.74, 1.12, 0.67)
-mesh = SubResource("DetailMesh_23")
+position = Vector3(2.74, 1.0925, 0.67)
+mesh = SubResource("ConnectedMesh_6")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastStairSideUpperRail0_1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.74, 2.28, 0.67)
-mesh = SubResource("DetailMesh_23")
+position = Vector3(2.74, 2.3575, 0.67)
+mesh = SubResource("ConnectedMesh_6")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastStairSideBase1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
 position = Vector3(2.712, 0.075, 3.35)
-mesh = SubResource("DetailMesh_24")
+mesh = SubResource("ConnectedMesh_7")
 material_override = SubResource("DetailDark")
 
 [node name="EastStairSideChairRail1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
 position = Vector3(2.713, 0.985, 3.35)
-mesh = SubResource("DetailMesh_25")
+mesh = SubResource("ConnectedMesh_8")
 material_override = SubResource("DetailRaised")
 
 [node name="EastStairSidePanel1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
@@ -3658,38 +3745,38 @@ mesh = SubResource("DetailMesh_27")
 material_override = SubResource("DetailRaised")
 
 [node name="EastStairSideUpperField1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.778, 1.7, 3.35)
-mesh = SubResource("DetailMesh_28")
+position = Vector3(2.778, 1.725, 3.35)
+mesh = SubResource("ConnectedMesh_9")
 material_override = SubResource("DetailIvory")
 
 [node name="EastStairSideUpperStile1_0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.741, 1.7, 2.76)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(2.741, 1.725, 2.76)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastStairSideUpperStile1_1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.741, 1.7, 3.94)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(2.741, 1.725, 3.94)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastStairSideUpperRail1_0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.74, 1.12, 3.35)
-mesh = SubResource("DetailMesh_29")
+position = Vector3(2.74, 1.0925, 3.35)
+mesh = SubResource("ConnectedMesh_10")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastStairSideUpperRail1_1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.74, 2.28, 3.35)
-mesh = SubResource("DetailMesh_29")
+position = Vector3(2.74, 2.3575, 3.35)
+mesh = SubResource("ConnectedMesh_10")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastStairSideBase2" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
 position = Vector3(2.712, 0.075, 6.05)
-mesh = SubResource("DetailMesh_24")
+mesh = SubResource("ConnectedMesh_7")
 material_override = SubResource("DetailDark")
 
 [node name="EastStairSideChairRail2" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
 position = Vector3(2.713, 0.985, 6.05)
-mesh = SubResource("DetailMesh_25")
+mesh = SubResource("ConnectedMesh_8")
 material_override = SubResource("DetailRaised")
 
 [node name="EastStairSidePanel2" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
@@ -3703,38 +3790,38 @@ mesh = SubResource("DetailMesh_27")
 material_override = SubResource("DetailRaised")
 
 [node name="EastStairSideUpperField2" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.778, 1.7, 6.05)
-mesh = SubResource("DetailMesh_28")
+position = Vector3(2.778, 1.725, 6.05)
+mesh = SubResource("ConnectedMesh_9")
 material_override = SubResource("DetailIvory")
 
 [node name="EastStairSideUpperStile2_0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.741, 1.7, 5.46)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(2.741, 1.725, 5.46)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastStairSideUpperStile2_1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.741, 1.7, 6.64)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(2.741, 1.725, 6.64)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastStairSideUpperRail2_0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.74, 1.12, 6.05)
-mesh = SubResource("DetailMesh_29")
+position = Vector3(2.74, 1.0925, 6.05)
+mesh = SubResource("ConnectedMesh_10")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastStairSideUpperRail2_1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.74, 2.28, 6.05)
-mesh = SubResource("DetailMesh_29")
+position = Vector3(2.74, 2.3575, 6.05)
+mesh = SubResource("ConnectedMesh_10")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastStairSideBase3" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.712, 0.075, 8.83)
-mesh = SubResource("DetailMesh_30")
+position = Vector3(2.712, 0.075, 8.8175)
+mesh = SubResource("ConnectedMesh_11")
 material_override = SubResource("DetailDark")
 
 [node name="EastStairSideChairRail3" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.713, 0.985, 8.83)
-mesh = SubResource("DetailMesh_31")
+position = Vector3(2.713, 0.985, 8.8175)
+mesh = SubResource("ConnectedMesh_12")
 material_override = SubResource("DetailRaised")
 
 [node name="EastStairSidePanel3" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
@@ -3748,28 +3835,28 @@ mesh = SubResource("DetailMesh_33")
 material_override = SubResource("DetailRaised")
 
 [node name="EastStairSideUpperField3" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.778, 1.7, 8.83)
-mesh = SubResource("DetailMesh_34")
+position = Vector3(2.778, 1.725, 8.83)
+mesh = SubResource("ConnectedMesh_13")
 material_override = SubResource("DetailIvory")
 
 [node name="EastStairSideUpperStile3_0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.741, 1.7, 8.16)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(2.741, 1.725, 8.16)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastStairSideUpperStile3_1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.741, 1.7, 9.5)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(2.741, 1.725, 9.5)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastStairSideUpperRail3_0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.74, 1.12, 8.83)
-mesh = SubResource("DetailMesh_35")
+position = Vector3(2.74, 1.0925, 8.83)
+mesh = SubResource("ConnectedMesh_14")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastStairSideUpperRail3_1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.74, 2.28, 8.83)
-mesh = SubResource("DetailMesh_35")
+position = Vector3(2.74, 2.3575, 8.83)
+mesh = SubResource("ConnectedMesh_14")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastLobbySideCrown" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
@@ -3778,18 +3865,18 @@ mesh = SubResource("DetailMesh_15")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastLobbySideCrownBead" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.68, 2.44, 19.2)
-mesh = SubResource("DetailMesh_16")
+position = Vector3(2.68, 2.45, 19.2)
+mesh = SubResource("ConnectedMesh_1")
 material_override = SubResource("DetailBrass")
 
 [node name="EastLobbySideBase0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.712, 0.075, 15.17)
-mesh = SubResource("DetailMesh_30")
+position = Vector3(2.712, 0.075, 15.1825)
+mesh = SubResource("ConnectedMesh_11")
 material_override = SubResource("DetailDark")
 
 [node name="EastLobbySideChairRail0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.713, 0.985, 15.17)
-mesh = SubResource("DetailMesh_31")
+position = Vector3(2.713, 0.985, 15.1825)
+mesh = SubResource("ConnectedMesh_12")
 material_override = SubResource("DetailRaised")
 
 [node name="EastLobbySidePanel0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
@@ -3803,38 +3890,38 @@ mesh = SubResource("DetailMesh_33")
 material_override = SubResource("DetailRaised")
 
 [node name="EastLobbySideUpperField0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.778, 1.7, 15.17)
-mesh = SubResource("DetailMesh_34")
+position = Vector3(2.778, 1.725, 15.17)
+mesh = SubResource("ConnectedMesh_13")
 material_override = SubResource("DetailIvory")
 
 [node name="EastLobbySideUpperStile0_0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.741, 1.7, 14.5)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(2.741, 1.725, 14.5)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastLobbySideUpperStile0_1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.741, 1.7, 15.84)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(2.741, 1.725, 15.84)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastLobbySideUpperRail0_0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.74, 1.12, 15.17)
-mesh = SubResource("DetailMesh_35")
+position = Vector3(2.74, 1.0925, 15.17)
+mesh = SubResource("ConnectedMesh_14")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastLobbySideUpperRail0_1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.74, 2.28, 15.17)
-mesh = SubResource("DetailMesh_35")
+position = Vector3(2.74, 2.3575, 15.17)
+mesh = SubResource("ConnectedMesh_14")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastLobbySideBase1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
 position = Vector3(2.712, 0.075, 17.95)
-mesh = SubResource("DetailMesh_24")
+mesh = SubResource("ConnectedMesh_7")
 material_override = SubResource("DetailDark")
 
 [node name="EastLobbySideChairRail1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
 position = Vector3(2.713, 0.985, 17.95)
-mesh = SubResource("DetailMesh_25")
+mesh = SubResource("ConnectedMesh_8")
 material_override = SubResource("DetailRaised")
 
 [node name="EastLobbySidePanel1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
@@ -3848,38 +3935,38 @@ mesh = SubResource("DetailMesh_27")
 material_override = SubResource("DetailRaised")
 
 [node name="EastLobbySideUpperField1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.778, 1.7, 17.95)
-mesh = SubResource("DetailMesh_28")
+position = Vector3(2.778, 1.725, 17.95)
+mesh = SubResource("ConnectedMesh_9")
 material_override = SubResource("DetailIvory")
 
 [node name="EastLobbySideUpperStile1_0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.741, 1.7, 17.36)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(2.741, 1.725, 17.36)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastLobbySideUpperStile1_1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.741, 1.7, 18.54)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(2.741, 1.725, 18.54)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastLobbySideUpperRail1_0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.74, 1.12, 17.95)
-mesh = SubResource("DetailMesh_29")
+position = Vector3(2.74, 1.0925, 17.95)
+mesh = SubResource("ConnectedMesh_10")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastLobbySideUpperRail1_1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.74, 2.28, 17.95)
-mesh = SubResource("DetailMesh_29")
+position = Vector3(2.74, 2.3575, 17.95)
+mesh = SubResource("ConnectedMesh_10")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastLobbySideBase2" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
 position = Vector3(2.712, 0.075, 20.65)
-mesh = SubResource("DetailMesh_24")
+mesh = SubResource("ConnectedMesh_7")
 material_override = SubResource("DetailDark")
 
 [node name="EastLobbySideChairRail2" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
 position = Vector3(2.713, 0.985, 20.65)
-mesh = SubResource("DetailMesh_25")
+mesh = SubResource("ConnectedMesh_8")
 material_override = SubResource("DetailRaised")
 
 [node name="EastLobbySidePanel2" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
@@ -3893,38 +3980,38 @@ mesh = SubResource("DetailMesh_27")
 material_override = SubResource("DetailRaised")
 
 [node name="EastLobbySideUpperField2" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.778, 1.7, 20.65)
-mesh = SubResource("DetailMesh_28")
+position = Vector3(2.778, 1.725, 20.65)
+mesh = SubResource("ConnectedMesh_9")
 material_override = SubResource("DetailIvory")
 
 [node name="EastLobbySideUpperStile2_0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.741, 1.7, 20.06)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(2.741, 1.725, 20.06)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastLobbySideUpperStile2_1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.741, 1.7, 21.24)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(2.741, 1.725, 21.24)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastLobbySideUpperRail2_0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.74, 1.12, 20.65)
-mesh = SubResource("DetailMesh_29")
+position = Vector3(2.74, 1.0925, 20.65)
+mesh = SubResource("ConnectedMesh_10")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastLobbySideUpperRail2_1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.74, 2.28, 20.65)
-mesh = SubResource("DetailMesh_29")
+position = Vector3(2.74, 2.3575, 20.65)
+mesh = SubResource("ConnectedMesh_10")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastLobbySideBase3" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.712, 0.075, 23.33)
-mesh = SubResource("DetailMesh_17")
+position = Vector3(2.712, 0.075, 23.27625)
+mesh = SubResource("ConnectedMesh_15")
 material_override = SubResource("DetailDark")
 
 [node name="EastLobbySideChairRail3" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.713, 0.985, 23.33)
-mesh = SubResource("DetailMesh_18")
+position = Vector3(2.713, 0.985, 23.27625)
+mesh = SubResource("ConnectedMesh_16")
 material_override = SubResource("DetailRaised")
 
 [node name="EastLobbySidePanel3" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
@@ -3938,28 +4025,28 @@ mesh = SubResource("DetailMesh_20")
 material_override = SubResource("DetailRaised")
 
 [node name="EastLobbySideUpperField3" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.778, 1.7, 23.33)
-mesh = SubResource("DetailMesh_21")
+position = Vector3(2.778, 1.725, 23.33)
+mesh = SubResource("ConnectedMesh_4")
 material_override = SubResource("DetailIvory")
 
 [node name="EastLobbySideUpperStile3_0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.741, 1.7, 22.76)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(2.741, 1.725, 22.76)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastLobbySideUpperStile3_1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.741, 1.7, 23.9)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(2.741, 1.725, 23.9)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastLobbySideUpperRail3_0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.74, 1.12, 23.33)
-mesh = SubResource("DetailMesh_23")
+position = Vector3(2.74, 1.0925, 23.33)
+mesh = SubResource("ConnectedMesh_6")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastLobbySideUpperRail3_1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.74, 2.28, 23.33)
-mesh = SubResource("DetailMesh_23")
+position = Vector3(2.74, 2.3575, 23.33)
+mesh = SubResource("ConnectedMesh_6")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastRunnerBorder" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/FloorTrim"]
@@ -4031,28 +4118,28 @@ mesh = SubResource("DetailMesh_45")
 material_override = SubResource("DetailRaised")
 
 [node name="UpperField0" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails"]
-position = Vector3(1.077, 1.72, -1.55)
-mesh = SubResource("DetailMesh_46")
+position = Vector3(1.077, 1.725, -1.55)
+mesh = SubResource("ConnectedMesh_17")
 material_override = SubResource("DetailIvory")
 
 [node name="UpperStile0_0" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails"]
-position = Vector3(1.042, 1.72, -2.25)
-mesh = SubResource("DetailMesh_47")
+position = Vector3(1.042, 1.725, -2.25)
+mesh = SubResource("ConnectedMesh_18")
 material_override = SubResource("DetailWalnut")
 
 [node name="UpperStile0_1" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails"]
-position = Vector3(1.042, 1.72, -0.85)
-mesh = SubResource("DetailMesh_47")
+position = Vector3(1.042, 1.725, -0.85)
+mesh = SubResource("ConnectedMesh_18")
 material_override = SubResource("DetailWalnut")
 
 [node name="UpperRail0_0" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails"]
-position = Vector3(1.041, 1.1, -1.55)
-mesh = SubResource("DetailMesh_48")
+position = Vector3(1.041, 1.0925, -1.55)
+mesh = SubResource("ConnectedMesh_19")
 material_override = SubResource("DetailWalnut")
 
 [node name="UpperRail0_1" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails"]
-position = Vector3(1.041, 2.34, -1.55)
-mesh = SubResource("DetailMesh_48")
+position = Vector3(1.041, 2.3575, -1.55)
+mesh = SubResource("ConnectedMesh_19")
 material_override = SubResource("DetailWalnut")
 
 [node name="LowerField1" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails"]
@@ -4066,28 +4153,28 @@ mesh = SubResource("DetailMesh_45")
 material_override = SubResource("DetailRaised")
 
 [node name="UpperField1" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails"]
-position = Vector3(1.077, 1.72, 0)
-mesh = SubResource("DetailMesh_46")
+position = Vector3(1.077, 1.725, 0)
+mesh = SubResource("ConnectedMesh_17")
 material_override = SubResource("DetailIvory")
 
 [node name="UpperStile1_0" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails"]
-position = Vector3(1.042, 1.72, -0.7)
-mesh = SubResource("DetailMesh_47")
+position = Vector3(1.042, 1.725, -0.7)
+mesh = SubResource("ConnectedMesh_18")
 material_override = SubResource("DetailWalnut")
 
 [node name="UpperStile1_1" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails"]
-position = Vector3(1.042, 1.72, 0.7)
-mesh = SubResource("DetailMesh_47")
+position = Vector3(1.042, 1.725, 0.7)
+mesh = SubResource("ConnectedMesh_18")
 material_override = SubResource("DetailWalnut")
 
 [node name="UpperRail1_0" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails"]
-position = Vector3(1.041, 1.1, 0)
-mesh = SubResource("DetailMesh_48")
+position = Vector3(1.041, 1.0925, 0)
+mesh = SubResource("ConnectedMesh_19")
 material_override = SubResource("DetailWalnut")
 
 [node name="UpperRail1_1" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails"]
-position = Vector3(1.041, 2.34, 0)
-mesh = SubResource("DetailMesh_48")
+position = Vector3(1.041, 2.3575, 0)
+mesh = SubResource("ConnectedMesh_19")
 material_override = SubResource("DetailWalnut")
 
 [node name="LowerField2" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails"]
@@ -4101,28 +4188,28 @@ mesh = SubResource("DetailMesh_45")
 material_override = SubResource("DetailRaised")
 
 [node name="UpperField2" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails"]
-position = Vector3(1.077, 1.72, 1.55)
-mesh = SubResource("DetailMesh_46")
+position = Vector3(1.077, 1.725, 1.55)
+mesh = SubResource("ConnectedMesh_17")
 material_override = SubResource("DetailIvory")
 
 [node name="UpperStile2_0" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails"]
-position = Vector3(1.042, 1.72, 0.85)
-mesh = SubResource("DetailMesh_47")
+position = Vector3(1.042, 1.725, 0.85)
+mesh = SubResource("ConnectedMesh_18")
 material_override = SubResource("DetailWalnut")
 
 [node name="UpperStile2_1" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails"]
-position = Vector3(1.042, 1.72, 2.25)
-mesh = SubResource("DetailMesh_47")
+position = Vector3(1.042, 1.725, 2.25)
+mesh = SubResource("ConnectedMesh_18")
 material_override = SubResource("DetailWalnut")
 
 [node name="UpperRail2_0" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails"]
-position = Vector3(1.041, 1.1, 1.55)
-mesh = SubResource("DetailMesh_48")
+position = Vector3(1.041, 1.0925, 1.55)
+mesh = SubResource("ConnectedMesh_19")
 material_override = SubResource("DetailWalnut")
 
 [node name="UpperRail2_1" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails"]
-position = Vector3(1.041, 2.34, 1.55)
-mesh = SubResource("DetailMesh_48")
+position = Vector3(1.041, 2.3575, 1.55)
+mesh = SubResource("ConnectedMesh_19")
 material_override = SubResource("DetailWalnut")
 
 [node name="ReturnCrown0" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails"]
@@ -4475,29 +4562,24 @@ mesh = SubResource("DetailMesh_54")
 material_override = SubResource("DetailBrass")
 
 [node name="EndBase0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-1.81225, 0.075, 23.955)
-mesh = SubResource("JointFixMesh_21")
+position = Vector3(-1.95225, 0.075, 23.955)
+mesh = SubResource("ConnectedMesh_20")
 material_override = SubResource("DetailDark")
 
 [node name="EndChairRail0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-1.81275, 0.985, 23.955)
-mesh = SubResource("JointFixMesh_22")
+position = Vector3(-1.95275, 0.985, 23.955)
+mesh = SubResource("ConnectedMesh_21")
 material_override = SubResource("DetailRaised")
 
 [node name="EndBase1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(1.81225, 0.075, 23.955)
-mesh = SubResource("JointFixMesh_21")
+position = Vector3(1.95225, 0.075, 23.955)
+mesh = SubResource("ConnectedMesh_20")
 material_override = SubResource("DetailDark")
 
 [node name="EndChairRail1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(1.81275, 0.985, 23.955)
-mesh = SubResource("JointFixMesh_22")
+position = Vector3(1.95275, 0.985, 23.955)
+mesh = SubResource("ConnectedMesh_21")
 material_override = SubResource("DetailRaised")
-
-[node name="EndCrown" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(0, 2.53, 23.95)
-mesh = SubResource("JointFixMesh_23")
-material_override = SubResource("DetailWalnut")
 
 [node name="ArchitecturalDetails" type="Node3D" parent="UpperFloor"]
 position = Vector3(0, 0, 0)
@@ -5141,18 +5223,18 @@ mesh = SubResource("DetailMesh_15")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestStairSideCrownBead" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.68, 5.64, 4.8)
-mesh = SubResource("DetailMesh_16")
+position = Vector3(-2.68, 5.65, 4.8)
+mesh = SubResource("ConnectedMesh_1")
 material_override = SubResource("DetailBrass")
 
 [node name="WestStairSideBase0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.712, 3.275, 0.67)
-mesh = SubResource("DetailMesh_17")
+position = Vector3(-2.712, 3.275, 0.7075)
+mesh = SubResource("ConnectedMesh_2")
 material_override = SubResource("DetailDark")
 
 [node name="WestStairSideChairRail0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.713, 4.185, 0.67)
-mesh = SubResource("DetailMesh_18")
+position = Vector3(-2.713, 4.185, 0.7075)
+mesh = SubResource("ConnectedMesh_3")
 material_override = SubResource("DetailRaised")
 
 [node name="WestStairSidePanel0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
@@ -5166,38 +5248,38 @@ mesh = SubResource("DetailMesh_20")
 material_override = SubResource("DetailRaised")
 
 [node name="WestStairSideUpperField0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.778, 4.9, 0.67)
-mesh = SubResource("DetailMesh_21")
+position = Vector3(-2.778, 4.925, 0.67)
+mesh = SubResource("ConnectedMesh_4")
 material_override = SubResource("DetailIvory")
 
 [node name="WestStairSideUpperStile0_0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.741, 4.9, 0.1)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(-2.741, 4.925, 0.1)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestStairSideUpperStile0_1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.741, 4.9, 1.24)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(-2.741, 4.925, 1.24)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestStairSideUpperRail0_0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.74, 4.32, 0.67)
-mesh = SubResource("DetailMesh_23")
+position = Vector3(-2.74, 4.2925, 0.67)
+mesh = SubResource("ConnectedMesh_6")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestStairSideUpperRail0_1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.74, 5.48, 0.67)
-mesh = SubResource("DetailMesh_23")
+position = Vector3(-2.74, 5.5575, 0.67)
+mesh = SubResource("ConnectedMesh_6")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestStairSideBase1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
 position = Vector3(-2.712, 3.275, 3.35)
-mesh = SubResource("DetailMesh_24")
+mesh = SubResource("ConnectedMesh_7")
 material_override = SubResource("DetailDark")
 
 [node name="WestStairSideChairRail1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
 position = Vector3(-2.713, 4.185, 3.35)
-mesh = SubResource("DetailMesh_25")
+mesh = SubResource("ConnectedMesh_8")
 material_override = SubResource("DetailRaised")
 
 [node name="WestStairSidePanel1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
@@ -5211,38 +5293,38 @@ mesh = SubResource("DetailMesh_27")
 material_override = SubResource("DetailRaised")
 
 [node name="WestStairSideUpperField1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.778, 4.9, 3.35)
-mesh = SubResource("DetailMesh_28")
+position = Vector3(-2.778, 4.925, 3.35)
+mesh = SubResource("ConnectedMesh_9")
 material_override = SubResource("DetailIvory")
 
 [node name="WestStairSideUpperStile1_0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.741, 4.9, 2.76)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(-2.741, 4.925, 2.76)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestStairSideUpperStile1_1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.741, 4.9, 3.94)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(-2.741, 4.925, 3.94)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestStairSideUpperRail1_0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.74, 4.32, 3.35)
-mesh = SubResource("DetailMesh_29")
+position = Vector3(-2.74, 4.2925, 3.35)
+mesh = SubResource("ConnectedMesh_10")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestStairSideUpperRail1_1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.74, 5.48, 3.35)
-mesh = SubResource("DetailMesh_29")
+position = Vector3(-2.74, 5.5575, 3.35)
+mesh = SubResource("ConnectedMesh_10")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestStairSideBase2" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
 position = Vector3(-2.712, 3.275, 6.05)
-mesh = SubResource("DetailMesh_24")
+mesh = SubResource("ConnectedMesh_7")
 material_override = SubResource("DetailDark")
 
 [node name="WestStairSideChairRail2" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
 position = Vector3(-2.713, 4.185, 6.05)
-mesh = SubResource("DetailMesh_25")
+mesh = SubResource("ConnectedMesh_8")
 material_override = SubResource("DetailRaised")
 
 [node name="WestStairSidePanel2" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
@@ -5256,38 +5338,38 @@ mesh = SubResource("DetailMesh_27")
 material_override = SubResource("DetailRaised")
 
 [node name="WestStairSideUpperField2" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.778, 4.9, 6.05)
-mesh = SubResource("DetailMesh_28")
+position = Vector3(-2.778, 4.925, 6.05)
+mesh = SubResource("ConnectedMesh_9")
 material_override = SubResource("DetailIvory")
 
 [node name="WestStairSideUpperStile2_0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.741, 4.9, 5.46)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(-2.741, 4.925, 5.46)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestStairSideUpperStile2_1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.741, 4.9, 6.64)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(-2.741, 4.925, 6.64)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestStairSideUpperRail2_0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.74, 4.32, 6.05)
-mesh = SubResource("DetailMesh_29")
+position = Vector3(-2.74, 4.2925, 6.05)
+mesh = SubResource("ConnectedMesh_10")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestStairSideUpperRail2_1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.74, 5.48, 6.05)
-mesh = SubResource("DetailMesh_29")
+position = Vector3(-2.74, 5.5575, 6.05)
+mesh = SubResource("ConnectedMesh_10")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestStairSideBase3" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.712, 3.275, 8.83)
-mesh = SubResource("DetailMesh_30")
+position = Vector3(-2.712, 3.275, 8.8175)
+mesh = SubResource("ConnectedMesh_11")
 material_override = SubResource("DetailDark")
 
 [node name="WestStairSideChairRail3" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.713, 4.185, 8.83)
-mesh = SubResource("DetailMesh_31")
+position = Vector3(-2.713, 4.185, 8.8175)
+mesh = SubResource("ConnectedMesh_12")
 material_override = SubResource("DetailRaised")
 
 [node name="WestStairSidePanel3" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
@@ -5301,28 +5383,28 @@ mesh = SubResource("DetailMesh_33")
 material_override = SubResource("DetailRaised")
 
 [node name="WestStairSideUpperField3" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.778, 4.9, 8.83)
-mesh = SubResource("DetailMesh_34")
+position = Vector3(-2.778, 4.925, 8.83)
+mesh = SubResource("ConnectedMesh_13")
 material_override = SubResource("DetailIvory")
 
 [node name="WestStairSideUpperStile3_0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.741, 4.9, 8.16)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(-2.741, 4.925, 8.16)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestStairSideUpperStile3_1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.741, 4.9, 9.5)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(-2.741, 4.925, 9.5)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestStairSideUpperRail3_0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.74, 4.32, 8.83)
-mesh = SubResource("DetailMesh_35")
+position = Vector3(-2.74, 4.2925, 8.83)
+mesh = SubResource("ConnectedMesh_14")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestStairSideUpperRail3_1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.74, 5.48, 8.83)
-mesh = SubResource("DetailMesh_35")
+position = Vector3(-2.74, 5.5575, 8.83)
+mesh = SubResource("ConnectedMesh_14")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestLobbySideCrown" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
@@ -5331,18 +5413,18 @@ mesh = SubResource("DetailMesh_15")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestLobbySideCrownBead" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.68, 5.64, 19.2)
-mesh = SubResource("DetailMesh_16")
+position = Vector3(-2.68, 5.65, 19.2)
+mesh = SubResource("ConnectedMesh_1")
 material_override = SubResource("DetailBrass")
 
 [node name="WestLobbySideBase0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.712, 3.275, 15.17)
-mesh = SubResource("DetailMesh_30")
+position = Vector3(-2.712, 3.275, 15.1825)
+mesh = SubResource("ConnectedMesh_11")
 material_override = SubResource("DetailDark")
 
 [node name="WestLobbySideChairRail0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.713, 4.185, 15.17)
-mesh = SubResource("DetailMesh_31")
+position = Vector3(-2.713, 4.185, 15.1825)
+mesh = SubResource("ConnectedMesh_12")
 material_override = SubResource("DetailRaised")
 
 [node name="WestLobbySidePanel0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
@@ -5356,38 +5438,38 @@ mesh = SubResource("DetailMesh_33")
 material_override = SubResource("DetailRaised")
 
 [node name="WestLobbySideUpperField0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.778, 4.9, 15.17)
-mesh = SubResource("DetailMesh_34")
+position = Vector3(-2.778, 4.925, 15.17)
+mesh = SubResource("ConnectedMesh_13")
 material_override = SubResource("DetailIvory")
 
 [node name="WestLobbySideUpperStile0_0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.741, 4.9, 14.5)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(-2.741, 4.925, 14.5)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestLobbySideUpperStile0_1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.741, 4.9, 15.84)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(-2.741, 4.925, 15.84)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestLobbySideUpperRail0_0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.74, 4.32, 15.17)
-mesh = SubResource("DetailMesh_35")
+position = Vector3(-2.74, 4.2925, 15.17)
+mesh = SubResource("ConnectedMesh_14")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestLobbySideUpperRail0_1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.74, 5.48, 15.17)
-mesh = SubResource("DetailMesh_35")
+position = Vector3(-2.74, 5.5575, 15.17)
+mesh = SubResource("ConnectedMesh_14")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestLobbySideBase1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
 position = Vector3(-2.712, 3.275, 17.95)
-mesh = SubResource("DetailMesh_24")
+mesh = SubResource("ConnectedMesh_7")
 material_override = SubResource("DetailDark")
 
 [node name="WestLobbySideChairRail1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
 position = Vector3(-2.713, 4.185, 17.95)
-mesh = SubResource("DetailMesh_25")
+mesh = SubResource("ConnectedMesh_8")
 material_override = SubResource("DetailRaised")
 
 [node name="WestLobbySidePanel1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
@@ -5401,38 +5483,38 @@ mesh = SubResource("DetailMesh_27")
 material_override = SubResource("DetailRaised")
 
 [node name="WestLobbySideUpperField1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.778, 4.9, 17.95)
-mesh = SubResource("DetailMesh_28")
+position = Vector3(-2.778, 4.925, 17.95)
+mesh = SubResource("ConnectedMesh_9")
 material_override = SubResource("DetailIvory")
 
 [node name="WestLobbySideUpperStile1_0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.741, 4.9, 17.36)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(-2.741, 4.925, 17.36)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestLobbySideUpperStile1_1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.741, 4.9, 18.54)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(-2.741, 4.925, 18.54)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestLobbySideUpperRail1_0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.74, 4.32, 17.95)
-mesh = SubResource("DetailMesh_29")
+position = Vector3(-2.74, 4.2925, 17.95)
+mesh = SubResource("ConnectedMesh_10")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestLobbySideUpperRail1_1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.74, 5.48, 17.95)
-mesh = SubResource("DetailMesh_29")
+position = Vector3(-2.74, 5.5575, 17.95)
+mesh = SubResource("ConnectedMesh_10")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestLobbySideBase2" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
 position = Vector3(-2.712, 3.275, 20.65)
-mesh = SubResource("DetailMesh_24")
+mesh = SubResource("ConnectedMesh_7")
 material_override = SubResource("DetailDark")
 
 [node name="WestLobbySideChairRail2" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
 position = Vector3(-2.713, 4.185, 20.65)
-mesh = SubResource("DetailMesh_25")
+mesh = SubResource("ConnectedMesh_8")
 material_override = SubResource("DetailRaised")
 
 [node name="WestLobbySidePanel2" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
@@ -5446,38 +5528,38 @@ mesh = SubResource("DetailMesh_27")
 material_override = SubResource("DetailRaised")
 
 [node name="WestLobbySideUpperField2" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.778, 4.9, 20.65)
-mesh = SubResource("DetailMesh_28")
+position = Vector3(-2.778, 4.925, 20.65)
+mesh = SubResource("ConnectedMesh_9")
 material_override = SubResource("DetailIvory")
 
 [node name="WestLobbySideUpperStile2_0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.741, 4.9, 20.06)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(-2.741, 4.925, 20.06)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestLobbySideUpperStile2_1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.741, 4.9, 21.24)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(-2.741, 4.925, 21.24)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestLobbySideUpperRail2_0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.74, 4.32, 20.65)
-mesh = SubResource("DetailMesh_29")
+position = Vector3(-2.74, 4.2925, 20.65)
+mesh = SubResource("ConnectedMesh_10")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestLobbySideUpperRail2_1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.74, 5.48, 20.65)
-mesh = SubResource("DetailMesh_29")
+position = Vector3(-2.74, 5.5575, 20.65)
+mesh = SubResource("ConnectedMesh_10")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestLobbySideBase3" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.712, 3.275, 23.33)
-mesh = SubResource("DetailMesh_17")
+position = Vector3(-2.712, 3.275, 23.27625)
+mesh = SubResource("ConnectedMesh_15")
 material_override = SubResource("DetailDark")
 
 [node name="WestLobbySideChairRail3" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.713, 4.185, 23.33)
-mesh = SubResource("DetailMesh_18")
+position = Vector3(-2.713, 4.185, 23.27625)
+mesh = SubResource("ConnectedMesh_16")
 material_override = SubResource("DetailRaised")
 
 [node name="WestLobbySidePanel3" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
@@ -5491,28 +5573,28 @@ mesh = SubResource("DetailMesh_20")
 material_override = SubResource("DetailRaised")
 
 [node name="WestLobbySideUpperField3" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.778, 4.9, 23.33)
-mesh = SubResource("DetailMesh_21")
+position = Vector3(-2.778, 4.925, 23.33)
+mesh = SubResource("ConnectedMesh_4")
 material_override = SubResource("DetailIvory")
 
 [node name="WestLobbySideUpperStile3_0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.741, 4.9, 22.76)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(-2.741, 4.925, 22.76)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestLobbySideUpperStile3_1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.741, 4.9, 23.9)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(-2.741, 4.925, 23.9)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestLobbySideUpperRail3_0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.74, 4.32, 23.33)
-mesh = SubResource("DetailMesh_23")
+position = Vector3(-2.74, 4.2925, 23.33)
+mesh = SubResource("ConnectedMesh_6")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestLobbySideUpperRail3_1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-2.74, 5.48, 23.33)
-mesh = SubResource("DetailMesh_23")
+position = Vector3(-2.74, 5.5575, 23.33)
+mesh = SubResource("ConnectedMesh_6")
 material_override = SubResource("DetailWalnut")
 
 [node name="WestRunnerBorder" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/FloorTrim"]
@@ -5584,28 +5666,28 @@ mesh = SubResource("DetailMesh_45")
 material_override = SubResource("DetailRaised")
 
 [node name="UpperField0" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails"]
-position = Vector3(-1.077, 1.72, -1.55)
-mesh = SubResource("DetailMesh_46")
+position = Vector3(-1.077, 1.725, -1.55)
+mesh = SubResource("ConnectedMesh_17")
 material_override = SubResource("DetailIvory")
 
 [node name="UpperStile0_0" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails"]
-position = Vector3(-1.042, 1.72, -2.25)
-mesh = SubResource("DetailMesh_47")
+position = Vector3(-1.042, 1.725, -2.25)
+mesh = SubResource("ConnectedMesh_18")
 material_override = SubResource("DetailWalnut")
 
 [node name="UpperStile0_1" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails"]
-position = Vector3(-1.042, 1.72, -0.85)
-mesh = SubResource("DetailMesh_47")
+position = Vector3(-1.042, 1.725, -0.85)
+mesh = SubResource("ConnectedMesh_18")
 material_override = SubResource("DetailWalnut")
 
 [node name="UpperRail0_0" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails"]
-position = Vector3(-1.041, 1.1, -1.55)
-mesh = SubResource("DetailMesh_48")
+position = Vector3(-1.041, 1.0925, -1.55)
+mesh = SubResource("ConnectedMesh_19")
 material_override = SubResource("DetailWalnut")
 
 [node name="UpperRail0_1" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails"]
-position = Vector3(-1.041, 2.34, -1.55)
-mesh = SubResource("DetailMesh_48")
+position = Vector3(-1.041, 2.3575, -1.55)
+mesh = SubResource("ConnectedMesh_19")
 material_override = SubResource("DetailWalnut")
 
 [node name="LowerField1" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails"]
@@ -5619,28 +5701,28 @@ mesh = SubResource("DetailMesh_45")
 material_override = SubResource("DetailRaised")
 
 [node name="UpperField1" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails"]
-position = Vector3(-1.077, 1.72, 0)
-mesh = SubResource("DetailMesh_46")
+position = Vector3(-1.077, 1.725, 0)
+mesh = SubResource("ConnectedMesh_17")
 material_override = SubResource("DetailIvory")
 
 [node name="UpperStile1_0" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails"]
-position = Vector3(-1.042, 1.72, -0.7)
-mesh = SubResource("DetailMesh_47")
+position = Vector3(-1.042, 1.725, -0.7)
+mesh = SubResource("ConnectedMesh_18")
 material_override = SubResource("DetailWalnut")
 
 [node name="UpperStile1_1" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails"]
-position = Vector3(-1.042, 1.72, 0.7)
-mesh = SubResource("DetailMesh_47")
+position = Vector3(-1.042, 1.725, 0.7)
+mesh = SubResource("ConnectedMesh_18")
 material_override = SubResource("DetailWalnut")
 
 [node name="UpperRail1_0" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails"]
-position = Vector3(-1.041, 1.1, 0)
-mesh = SubResource("DetailMesh_48")
+position = Vector3(-1.041, 1.0925, 0)
+mesh = SubResource("ConnectedMesh_19")
 material_override = SubResource("DetailWalnut")
 
 [node name="UpperRail1_1" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails"]
-position = Vector3(-1.041, 2.34, 0)
-mesh = SubResource("DetailMesh_48")
+position = Vector3(-1.041, 2.3575, 0)
+mesh = SubResource("ConnectedMesh_19")
 material_override = SubResource("DetailWalnut")
 
 [node name="LowerField2" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails"]
@@ -5654,28 +5736,28 @@ mesh = SubResource("DetailMesh_45")
 material_override = SubResource("DetailRaised")
 
 [node name="UpperField2" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails"]
-position = Vector3(-1.077, 1.72, 1.55)
-mesh = SubResource("DetailMesh_46")
+position = Vector3(-1.077, 1.725, 1.55)
+mesh = SubResource("ConnectedMesh_17")
 material_override = SubResource("DetailIvory")
 
 [node name="UpperStile2_0" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails"]
-position = Vector3(-1.042, 1.72, 0.85)
-mesh = SubResource("DetailMesh_47")
+position = Vector3(-1.042, 1.725, 0.85)
+mesh = SubResource("ConnectedMesh_18")
 material_override = SubResource("DetailWalnut")
 
 [node name="UpperStile2_1" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails"]
-position = Vector3(-1.042, 1.72, 2.25)
-mesh = SubResource("DetailMesh_47")
+position = Vector3(-1.042, 1.725, 2.25)
+mesh = SubResource("ConnectedMesh_18")
 material_override = SubResource("DetailWalnut")
 
 [node name="UpperRail2_0" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails"]
-position = Vector3(-1.041, 1.1, 1.55)
-mesh = SubResource("DetailMesh_48")
+position = Vector3(-1.041, 1.0925, 1.55)
+mesh = SubResource("ConnectedMesh_19")
 material_override = SubResource("DetailWalnut")
 
 [node name="UpperRail2_1" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails"]
-position = Vector3(-1.041, 2.34, 1.55)
-mesh = SubResource("DetailMesh_48")
+position = Vector3(-1.041, 2.3575, 1.55)
+mesh = SubResource("ConnectedMesh_19")
 material_override = SubResource("DetailWalnut")
 
 [node name="ReturnCrown0" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails"]
@@ -6350,18 +6432,18 @@ mesh = SubResource("DetailMesh_15")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastStairSideCrownBead" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.68, 5.64, 4.8)
-mesh = SubResource("DetailMesh_16")
+position = Vector3(2.68, 5.65, 4.8)
+mesh = SubResource("ConnectedMesh_1")
 material_override = SubResource("DetailBrass")
 
 [node name="EastStairSideBase0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.712, 3.275, 0.67)
-mesh = SubResource("DetailMesh_17")
+position = Vector3(2.712, 3.275, 0.7075)
+mesh = SubResource("ConnectedMesh_2")
 material_override = SubResource("DetailDark")
 
 [node name="EastStairSideChairRail0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.713, 4.185, 0.67)
-mesh = SubResource("DetailMesh_18")
+position = Vector3(2.713, 4.185, 0.7075)
+mesh = SubResource("ConnectedMesh_3")
 material_override = SubResource("DetailRaised")
 
 [node name="EastStairSidePanel0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
@@ -6375,38 +6457,38 @@ mesh = SubResource("DetailMesh_20")
 material_override = SubResource("DetailRaised")
 
 [node name="EastStairSideUpperField0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.778, 4.9, 0.67)
-mesh = SubResource("DetailMesh_21")
+position = Vector3(2.778, 4.925, 0.67)
+mesh = SubResource("ConnectedMesh_4")
 material_override = SubResource("DetailIvory")
 
 [node name="EastStairSideUpperStile0_0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.741, 4.9, 0.1)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(2.741, 4.925, 0.1)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastStairSideUpperStile0_1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.741, 4.9, 1.24)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(2.741, 4.925, 1.24)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastStairSideUpperRail0_0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.74, 4.32, 0.67)
-mesh = SubResource("DetailMesh_23")
+position = Vector3(2.74, 4.2925, 0.67)
+mesh = SubResource("ConnectedMesh_6")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastStairSideUpperRail0_1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.74, 5.48, 0.67)
-mesh = SubResource("DetailMesh_23")
+position = Vector3(2.74, 5.5575, 0.67)
+mesh = SubResource("ConnectedMesh_6")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastStairSideBase1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
 position = Vector3(2.712, 3.275, 3.35)
-mesh = SubResource("DetailMesh_24")
+mesh = SubResource("ConnectedMesh_7")
 material_override = SubResource("DetailDark")
 
 [node name="EastStairSideChairRail1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
 position = Vector3(2.713, 4.185, 3.35)
-mesh = SubResource("DetailMesh_25")
+mesh = SubResource("ConnectedMesh_8")
 material_override = SubResource("DetailRaised")
 
 [node name="EastStairSidePanel1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
@@ -6420,38 +6502,38 @@ mesh = SubResource("DetailMesh_27")
 material_override = SubResource("DetailRaised")
 
 [node name="EastStairSideUpperField1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.778, 4.9, 3.35)
-mesh = SubResource("DetailMesh_28")
+position = Vector3(2.778, 4.925, 3.35)
+mesh = SubResource("ConnectedMesh_9")
 material_override = SubResource("DetailIvory")
 
 [node name="EastStairSideUpperStile1_0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.741, 4.9, 2.76)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(2.741, 4.925, 2.76)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastStairSideUpperStile1_1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.741, 4.9, 3.94)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(2.741, 4.925, 3.94)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastStairSideUpperRail1_0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.74, 4.32, 3.35)
-mesh = SubResource("DetailMesh_29")
+position = Vector3(2.74, 4.2925, 3.35)
+mesh = SubResource("ConnectedMesh_10")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastStairSideUpperRail1_1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.74, 5.48, 3.35)
-mesh = SubResource("DetailMesh_29")
+position = Vector3(2.74, 5.5575, 3.35)
+mesh = SubResource("ConnectedMesh_10")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastStairSideBase2" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
 position = Vector3(2.712, 3.275, 6.05)
-mesh = SubResource("DetailMesh_24")
+mesh = SubResource("ConnectedMesh_7")
 material_override = SubResource("DetailDark")
 
 [node name="EastStairSideChairRail2" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
 position = Vector3(2.713, 4.185, 6.05)
-mesh = SubResource("DetailMesh_25")
+mesh = SubResource("ConnectedMesh_8")
 material_override = SubResource("DetailRaised")
 
 [node name="EastStairSidePanel2" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
@@ -6465,38 +6547,38 @@ mesh = SubResource("DetailMesh_27")
 material_override = SubResource("DetailRaised")
 
 [node name="EastStairSideUpperField2" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.778, 4.9, 6.05)
-mesh = SubResource("DetailMesh_28")
+position = Vector3(2.778, 4.925, 6.05)
+mesh = SubResource("ConnectedMesh_9")
 material_override = SubResource("DetailIvory")
 
 [node name="EastStairSideUpperStile2_0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.741, 4.9, 5.46)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(2.741, 4.925, 5.46)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastStairSideUpperStile2_1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.741, 4.9, 6.64)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(2.741, 4.925, 6.64)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastStairSideUpperRail2_0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.74, 4.32, 6.05)
-mesh = SubResource("DetailMesh_29")
+position = Vector3(2.74, 4.2925, 6.05)
+mesh = SubResource("ConnectedMesh_10")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastStairSideUpperRail2_1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.74, 5.48, 6.05)
-mesh = SubResource("DetailMesh_29")
+position = Vector3(2.74, 5.5575, 6.05)
+mesh = SubResource("ConnectedMesh_10")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastStairSideBase3" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.712, 3.275, 8.83)
-mesh = SubResource("DetailMesh_30")
+position = Vector3(2.712, 3.275, 8.8175)
+mesh = SubResource("ConnectedMesh_11")
 material_override = SubResource("DetailDark")
 
 [node name="EastStairSideChairRail3" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.713, 4.185, 8.83)
-mesh = SubResource("DetailMesh_31")
+position = Vector3(2.713, 4.185, 8.8175)
+mesh = SubResource("ConnectedMesh_12")
 material_override = SubResource("DetailRaised")
 
 [node name="EastStairSidePanel3" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
@@ -6510,28 +6592,28 @@ mesh = SubResource("DetailMesh_33")
 material_override = SubResource("DetailRaised")
 
 [node name="EastStairSideUpperField3" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.778, 4.9, 8.83)
-mesh = SubResource("DetailMesh_34")
+position = Vector3(2.778, 4.925, 8.83)
+mesh = SubResource("ConnectedMesh_13")
 material_override = SubResource("DetailIvory")
 
 [node name="EastStairSideUpperStile3_0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.741, 4.9, 8.16)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(2.741, 4.925, 8.16)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastStairSideUpperStile3_1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.741, 4.9, 9.5)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(2.741, 4.925, 9.5)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastStairSideUpperRail3_0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.74, 4.32, 8.83)
-mesh = SubResource("DetailMesh_35")
+position = Vector3(2.74, 4.2925, 8.83)
+mesh = SubResource("ConnectedMesh_14")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastStairSideUpperRail3_1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.74, 5.48, 8.83)
-mesh = SubResource("DetailMesh_35")
+position = Vector3(2.74, 5.5575, 8.83)
+mesh = SubResource("ConnectedMesh_14")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastLobbySideCrown" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
@@ -6540,18 +6622,18 @@ mesh = SubResource("DetailMesh_15")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastLobbySideCrownBead" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.68, 5.64, 19.2)
-mesh = SubResource("DetailMesh_16")
+position = Vector3(2.68, 5.65, 19.2)
+mesh = SubResource("ConnectedMesh_1")
 material_override = SubResource("DetailBrass")
 
 [node name="EastLobbySideBase0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.712, 3.275, 15.17)
-mesh = SubResource("DetailMesh_30")
+position = Vector3(2.712, 3.275, 15.1825)
+mesh = SubResource("ConnectedMesh_11")
 material_override = SubResource("DetailDark")
 
 [node name="EastLobbySideChairRail0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.713, 4.185, 15.17)
-mesh = SubResource("DetailMesh_31")
+position = Vector3(2.713, 4.185, 15.1825)
+mesh = SubResource("ConnectedMesh_12")
 material_override = SubResource("DetailRaised")
 
 [node name="EastLobbySidePanel0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
@@ -6565,38 +6647,38 @@ mesh = SubResource("DetailMesh_33")
 material_override = SubResource("DetailRaised")
 
 [node name="EastLobbySideUpperField0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.778, 4.9, 15.17)
-mesh = SubResource("DetailMesh_34")
+position = Vector3(2.778, 4.925, 15.17)
+mesh = SubResource("ConnectedMesh_13")
 material_override = SubResource("DetailIvory")
 
 [node name="EastLobbySideUpperStile0_0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.741, 4.9, 14.5)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(2.741, 4.925, 14.5)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastLobbySideUpperStile0_1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.741, 4.9, 15.84)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(2.741, 4.925, 15.84)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastLobbySideUpperRail0_0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.74, 4.32, 15.17)
-mesh = SubResource("DetailMesh_35")
+position = Vector3(2.74, 4.2925, 15.17)
+mesh = SubResource("ConnectedMesh_14")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastLobbySideUpperRail0_1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.74, 5.48, 15.17)
-mesh = SubResource("DetailMesh_35")
+position = Vector3(2.74, 5.5575, 15.17)
+mesh = SubResource("ConnectedMesh_14")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastLobbySideBase1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
 position = Vector3(2.712, 3.275, 17.95)
-mesh = SubResource("DetailMesh_24")
+mesh = SubResource("ConnectedMesh_7")
 material_override = SubResource("DetailDark")
 
 [node name="EastLobbySideChairRail1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
 position = Vector3(2.713, 4.185, 17.95)
-mesh = SubResource("DetailMesh_25")
+mesh = SubResource("ConnectedMesh_8")
 material_override = SubResource("DetailRaised")
 
 [node name="EastLobbySidePanel1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
@@ -6610,38 +6692,38 @@ mesh = SubResource("DetailMesh_27")
 material_override = SubResource("DetailRaised")
 
 [node name="EastLobbySideUpperField1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.778, 4.9, 17.95)
-mesh = SubResource("DetailMesh_28")
+position = Vector3(2.778, 4.925, 17.95)
+mesh = SubResource("ConnectedMesh_9")
 material_override = SubResource("DetailIvory")
 
 [node name="EastLobbySideUpperStile1_0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.741, 4.9, 17.36)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(2.741, 4.925, 17.36)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastLobbySideUpperStile1_1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.741, 4.9, 18.54)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(2.741, 4.925, 18.54)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastLobbySideUpperRail1_0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.74, 4.32, 17.95)
-mesh = SubResource("DetailMesh_29")
+position = Vector3(2.74, 4.2925, 17.95)
+mesh = SubResource("ConnectedMesh_10")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastLobbySideUpperRail1_1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.74, 5.48, 17.95)
-mesh = SubResource("DetailMesh_29")
+position = Vector3(2.74, 5.5575, 17.95)
+mesh = SubResource("ConnectedMesh_10")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastLobbySideBase2" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
 position = Vector3(2.712, 3.275, 20.65)
-mesh = SubResource("DetailMesh_24")
+mesh = SubResource("ConnectedMesh_7")
 material_override = SubResource("DetailDark")
 
 [node name="EastLobbySideChairRail2" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
 position = Vector3(2.713, 4.185, 20.65)
-mesh = SubResource("DetailMesh_25")
+mesh = SubResource("ConnectedMesh_8")
 material_override = SubResource("DetailRaised")
 
 [node name="EastLobbySidePanel2" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
@@ -6655,38 +6737,38 @@ mesh = SubResource("DetailMesh_27")
 material_override = SubResource("DetailRaised")
 
 [node name="EastLobbySideUpperField2" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.778, 4.9, 20.65)
-mesh = SubResource("DetailMesh_28")
+position = Vector3(2.778, 4.925, 20.65)
+mesh = SubResource("ConnectedMesh_9")
 material_override = SubResource("DetailIvory")
 
 [node name="EastLobbySideUpperStile2_0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.741, 4.9, 20.06)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(2.741, 4.925, 20.06)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastLobbySideUpperStile2_1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.741, 4.9, 21.24)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(2.741, 4.925, 21.24)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastLobbySideUpperRail2_0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.74, 4.32, 20.65)
-mesh = SubResource("DetailMesh_29")
+position = Vector3(2.74, 4.2925, 20.65)
+mesh = SubResource("ConnectedMesh_10")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastLobbySideUpperRail2_1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.74, 5.48, 20.65)
-mesh = SubResource("DetailMesh_29")
+position = Vector3(2.74, 5.5575, 20.65)
+mesh = SubResource("ConnectedMesh_10")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastLobbySideBase3" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.712, 3.275, 23.33)
-mesh = SubResource("DetailMesh_17")
+position = Vector3(2.712, 3.275, 23.27625)
+mesh = SubResource("ConnectedMesh_15")
 material_override = SubResource("DetailDark")
 
 [node name="EastLobbySideChairRail3" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.713, 4.185, 23.33)
-mesh = SubResource("DetailMesh_18")
+position = Vector3(2.713, 4.185, 23.27625)
+mesh = SubResource("ConnectedMesh_16")
 material_override = SubResource("DetailRaised")
 
 [node name="EastLobbySidePanel3" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
@@ -6700,28 +6782,28 @@ mesh = SubResource("DetailMesh_20")
 material_override = SubResource("DetailRaised")
 
 [node name="EastLobbySideUpperField3" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.778, 4.9, 23.33)
-mesh = SubResource("DetailMesh_21")
+position = Vector3(2.778, 4.925, 23.33)
+mesh = SubResource("ConnectedMesh_4")
 material_override = SubResource("DetailIvory")
 
 [node name="EastLobbySideUpperStile3_0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.741, 4.9, 22.76)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(2.741, 4.925, 22.76)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastLobbySideUpperStile3_1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.741, 4.9, 23.9)
-mesh = SubResource("DetailMesh_22")
+position = Vector3(2.741, 4.925, 23.9)
+mesh = SubResource("ConnectedMesh_5")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastLobbySideUpperRail3_0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.74, 4.32, 23.33)
-mesh = SubResource("DetailMesh_23")
+position = Vector3(2.74, 4.2925, 23.33)
+mesh = SubResource("ConnectedMesh_6")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastLobbySideUpperRail3_1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(2.74, 5.48, 23.33)
-mesh = SubResource("DetailMesh_23")
+position = Vector3(2.74, 5.5575, 23.33)
+mesh = SubResource("ConnectedMesh_6")
 material_override = SubResource("DetailWalnut")
 
 [node name="EastRunnerBorder" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/FloorTrim"]
@@ -6793,28 +6875,28 @@ mesh = SubResource("DetailMesh_45")
 material_override = SubResource("DetailRaised")
 
 [node name="UpperField0" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails"]
-position = Vector3(1.077, 1.72, -1.55)
-mesh = SubResource("DetailMesh_46")
+position = Vector3(1.077, 1.725, -1.55)
+mesh = SubResource("ConnectedMesh_17")
 material_override = SubResource("DetailIvory")
 
 [node name="UpperStile0_0" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails"]
-position = Vector3(1.042, 1.72, -2.25)
-mesh = SubResource("DetailMesh_47")
+position = Vector3(1.042, 1.725, -2.25)
+mesh = SubResource("ConnectedMesh_18")
 material_override = SubResource("DetailWalnut")
 
 [node name="UpperStile0_1" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails"]
-position = Vector3(1.042, 1.72, -0.85)
-mesh = SubResource("DetailMesh_47")
+position = Vector3(1.042, 1.725, -0.85)
+mesh = SubResource("ConnectedMesh_18")
 material_override = SubResource("DetailWalnut")
 
 [node name="UpperRail0_0" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails"]
-position = Vector3(1.041, 1.1, -1.55)
-mesh = SubResource("DetailMesh_48")
+position = Vector3(1.041, 1.0925, -1.55)
+mesh = SubResource("ConnectedMesh_19")
 material_override = SubResource("DetailWalnut")
 
 [node name="UpperRail0_1" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails"]
-position = Vector3(1.041, 2.34, -1.55)
-mesh = SubResource("DetailMesh_48")
+position = Vector3(1.041, 2.3575, -1.55)
+mesh = SubResource("ConnectedMesh_19")
 material_override = SubResource("DetailWalnut")
 
 [node name="LowerField1" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails"]
@@ -6828,28 +6910,28 @@ mesh = SubResource("DetailMesh_45")
 material_override = SubResource("DetailRaised")
 
 [node name="UpperField1" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails"]
-position = Vector3(1.077, 1.72, 0)
-mesh = SubResource("DetailMesh_46")
+position = Vector3(1.077, 1.725, 0)
+mesh = SubResource("ConnectedMesh_17")
 material_override = SubResource("DetailIvory")
 
 [node name="UpperStile1_0" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails"]
-position = Vector3(1.042, 1.72, -0.7)
-mesh = SubResource("DetailMesh_47")
+position = Vector3(1.042, 1.725, -0.7)
+mesh = SubResource("ConnectedMesh_18")
 material_override = SubResource("DetailWalnut")
 
 [node name="UpperStile1_1" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails"]
-position = Vector3(1.042, 1.72, 0.7)
-mesh = SubResource("DetailMesh_47")
+position = Vector3(1.042, 1.725, 0.7)
+mesh = SubResource("ConnectedMesh_18")
 material_override = SubResource("DetailWalnut")
 
 [node name="UpperRail1_0" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails"]
-position = Vector3(1.041, 1.1, 0)
-mesh = SubResource("DetailMesh_48")
+position = Vector3(1.041, 1.0925, 0)
+mesh = SubResource("ConnectedMesh_19")
 material_override = SubResource("DetailWalnut")
 
 [node name="UpperRail1_1" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails"]
-position = Vector3(1.041, 2.34, 0)
-mesh = SubResource("DetailMesh_48")
+position = Vector3(1.041, 2.3575, 0)
+mesh = SubResource("ConnectedMesh_19")
 material_override = SubResource("DetailWalnut")
 
 [node name="LowerField2" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails"]
@@ -6863,28 +6945,28 @@ mesh = SubResource("DetailMesh_45")
 material_override = SubResource("DetailRaised")
 
 [node name="UpperField2" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails"]
-position = Vector3(1.077, 1.72, 1.55)
-mesh = SubResource("DetailMesh_46")
+position = Vector3(1.077, 1.725, 1.55)
+mesh = SubResource("ConnectedMesh_17")
 material_override = SubResource("DetailIvory")
 
 [node name="UpperStile2_0" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails"]
-position = Vector3(1.042, 1.72, 0.85)
-mesh = SubResource("DetailMesh_47")
+position = Vector3(1.042, 1.725, 0.85)
+mesh = SubResource("ConnectedMesh_18")
 material_override = SubResource("DetailWalnut")
 
 [node name="UpperStile2_1" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails"]
-position = Vector3(1.042, 1.72, 2.25)
-mesh = SubResource("DetailMesh_47")
+position = Vector3(1.042, 1.725, 2.25)
+mesh = SubResource("ConnectedMesh_18")
 material_override = SubResource("DetailWalnut")
 
 [node name="UpperRail2_0" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails"]
-position = Vector3(1.041, 1.1, 1.55)
-mesh = SubResource("DetailMesh_48")
+position = Vector3(1.041, 1.0925, 1.55)
+mesh = SubResource("ConnectedMesh_19")
 material_override = SubResource("DetailWalnut")
 
 [node name="UpperRail2_1" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails"]
-position = Vector3(1.041, 2.34, 1.55)
-mesh = SubResource("DetailMesh_48")
+position = Vector3(1.041, 2.3575, 1.55)
+mesh = SubResource("ConnectedMesh_19")
 material_override = SubResource("DetailWalnut")
 
 [node name="ReturnCrown0" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails"]
@@ -7237,29 +7319,24 @@ mesh = SubResource("DetailMesh_54")
 material_override = SubResource("DetailBrass")
 
 [node name="EndBase0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-1.81225, 3.275, 23.955)
-mesh = SubResource("JointFixMesh_21")
+position = Vector3(-1.95225, 3.275, 23.955)
+mesh = SubResource("ConnectedMesh_20")
 material_override = SubResource("DetailDark")
 
 [node name="EndChairRail0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(-1.81275, 4.185, 23.955)
-mesh = SubResource("JointFixMesh_22")
+position = Vector3(-1.95275, 4.185, 23.955)
+mesh = SubResource("ConnectedMesh_21")
 material_override = SubResource("DetailRaised")
 
 [node name="EndBase1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(1.81225, 3.275, 23.955)
-mesh = SubResource("JointFixMesh_21")
+position = Vector3(1.95225, 3.275, 23.955)
+mesh = SubResource("ConnectedMesh_20")
 material_override = SubResource("DetailDark")
 
 [node name="EndChairRail1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(1.81275, 4.185, 23.955)
-mesh = SubResource("JointFixMesh_22")
+position = Vector3(1.95275, 4.185, 23.955)
+mesh = SubResource("ConnectedMesh_21")
 material_override = SubResource("DetailRaised")
-
-[node name="EndCrown" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
-position = Vector3(0, 5.73, 23.95)
-mesh = SubResource("JointFixMesh_23")
-material_override = SubResource("DetailWalnut")
 
 [node name="ArchitecturalDetails" type="Node3D" parent="Stairwell"]
 position = Vector3(0, 0, 0)
@@ -7682,3 +7759,183 @@ light_bake_mode = 0
 shadow_enabled = false
 
 [node name="CityExterior" parent="." instance=ExtResource("CityExterior")]
+
+[node name="WestElevatorCrownReturn" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
+position = Vector3(-1.965, 2.53, 23.95)
+mesh = SubResource("ConnectedMesh_22")
+material_override = SubResource("DetailWalnut")
+
+[node name="WestElevatorCrownBead" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
+position = Vector3(-1.965, 2.45, 23.89)
+mesh = SubResource("ConnectedMesh_23")
+material_override = SubResource("DetailBrass")
+
+[node name="WestStairReturnBase" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
+position = Vector3(-2.365, 0.075, 0.025)
+mesh = SubResource("ConnectedMesh_24")
+material_override = SubResource("DetailDark")
+
+[node name="WestStairReturnRail" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
+position = Vector3(-2.365, 0.985, 0.025)
+mesh = SubResource("ConnectedMesh_25")
+material_override = SubResource("DetailRaised")
+
+[node name="WestStairReturnCrown" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
+position = Vector3(-2.365, 2.53, 0.025)
+mesh = SubResource("ConnectedMesh_26")
+material_override = SubResource("DetailWalnut")
+
+[node name="WestStairSideUpperConnection" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
+position = Vector3(-2.773, 2.405, 4.8)
+mesh = SubResource("ConnectedMesh_27")
+material_override = SubResource("DetailWalnut")
+
+[node name="WestStairSideLowerConnection" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
+position = Vector3(-2.763, 1.055, 4.8)
+mesh = SubResource("ConnectedMesh_28")
+material_override = SubResource("DetailWalnut")
+
+[node name="WestLobbySideUpperConnection" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
+position = Vector3(-2.773, 2.405, 19.2)
+mesh = SubResource("ConnectedMesh_27")
+material_override = SubResource("DetailWalnut")
+
+[node name="WestLobbySideLowerConnection" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
+position = Vector3(-2.763, 1.055, 19.2)
+mesh = SubResource("ConnectedMesh_28")
+material_override = SubResource("DetailWalnut")
+
+[node name="EastElevatorCrownReturn" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
+position = Vector3(1.965, 2.53, 23.95)
+mesh = SubResource("ConnectedMesh_22")
+material_override = SubResource("DetailWalnut")
+
+[node name="EastElevatorCrownBead" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
+position = Vector3(1.965, 2.45, 23.89)
+mesh = SubResource("ConnectedMesh_23")
+material_override = SubResource("DetailBrass")
+
+[node name="EastStairReturnBase" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
+position = Vector3(2.365, 0.075, 0.025)
+mesh = SubResource("ConnectedMesh_24")
+material_override = SubResource("DetailDark")
+
+[node name="EastStairReturnRail" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
+position = Vector3(2.365, 0.985, 0.025)
+mesh = SubResource("ConnectedMesh_25")
+material_override = SubResource("DetailRaised")
+
+[node name="EastStairReturnCrown" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
+position = Vector3(2.365, 2.53, 0.025)
+mesh = SubResource("ConnectedMesh_26")
+material_override = SubResource("DetailWalnut")
+
+[node name="EastStairSideUpperConnection" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
+position = Vector3(2.773, 2.405, 4.8)
+mesh = SubResource("ConnectedMesh_27")
+material_override = SubResource("DetailWalnut")
+
+[node name="EastStairSideLowerConnection" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
+position = Vector3(2.763, 1.055, 4.8)
+mesh = SubResource("ConnectedMesh_28")
+material_override = SubResource("DetailWalnut")
+
+[node name="EastLobbySideUpperConnection" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
+position = Vector3(2.773, 2.405, 19.2)
+mesh = SubResource("ConnectedMesh_27")
+material_override = SubResource("DetailWalnut")
+
+[node name="EastLobbySideLowerConnection" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
+position = Vector3(2.763, 1.055, 19.2)
+mesh = SubResource("ConnectedMesh_28")
+material_override = SubResource("DetailWalnut")
+
+[node name="WestElevatorCrownReturn" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
+position = Vector3(-1.965, 5.73, 23.95)
+mesh = SubResource("ConnectedMesh_22")
+material_override = SubResource("DetailWalnut")
+
+[node name="WestElevatorCrownBead" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
+position = Vector3(-1.965, 5.65, 23.89)
+mesh = SubResource("ConnectedMesh_23")
+material_override = SubResource("DetailBrass")
+
+[node name="WestStairReturnBase" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
+position = Vector3(-2.365, 3.275, 0.025)
+mesh = SubResource("ConnectedMesh_24")
+material_override = SubResource("DetailDark")
+
+[node name="WestStairReturnRail" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
+position = Vector3(-2.365, 4.185, 0.025)
+mesh = SubResource("ConnectedMesh_25")
+material_override = SubResource("DetailRaised")
+
+[node name="WestStairReturnCrown" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
+position = Vector3(-2.365, 5.73, 0.025)
+mesh = SubResource("ConnectedMesh_26")
+material_override = SubResource("DetailWalnut")
+
+[node name="WestStairSideUpperConnection" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
+position = Vector3(-2.773, 5.605, 4.8)
+mesh = SubResource("ConnectedMesh_27")
+material_override = SubResource("DetailWalnut")
+
+[node name="WestStairSideLowerConnection" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
+position = Vector3(-2.763, 4.255, 4.8)
+mesh = SubResource("ConnectedMesh_28")
+material_override = SubResource("DetailWalnut")
+
+[node name="WestLobbySideUpperConnection" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
+position = Vector3(-2.773, 5.605, 19.2)
+mesh = SubResource("ConnectedMesh_27")
+material_override = SubResource("DetailWalnut")
+
+[node name="WestLobbySideLowerConnection" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
+position = Vector3(-2.763, 4.255, 19.2)
+mesh = SubResource("ConnectedMesh_28")
+material_override = SubResource("DetailWalnut")
+
+[node name="EastElevatorCrownReturn" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
+position = Vector3(1.965, 5.73, 23.95)
+mesh = SubResource("ConnectedMesh_22")
+material_override = SubResource("DetailWalnut")
+
+[node name="EastElevatorCrownBead" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
+position = Vector3(1.965, 5.65, 23.89)
+mesh = SubResource("ConnectedMesh_23")
+material_override = SubResource("DetailBrass")
+
+[node name="EastStairReturnBase" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
+position = Vector3(2.365, 3.275, 0.025)
+mesh = SubResource("ConnectedMesh_24")
+material_override = SubResource("DetailDark")
+
+[node name="EastStairReturnRail" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
+position = Vector3(2.365, 4.185, 0.025)
+mesh = SubResource("ConnectedMesh_25")
+material_override = SubResource("DetailRaised")
+
+[node name="EastStairReturnCrown" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
+position = Vector3(2.365, 5.73, 0.025)
+mesh = SubResource("ConnectedMesh_26")
+material_override = SubResource("DetailWalnut")
+
+[node name="EastStairSideUpperConnection" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
+position = Vector3(2.773, 5.605, 4.8)
+mesh = SubResource("ConnectedMesh_27")
+material_override = SubResource("DetailWalnut")
+
+[node name="EastStairSideLowerConnection" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
+position = Vector3(2.763, 4.255, 4.8)
+mesh = SubResource("ConnectedMesh_28")
+material_override = SubResource("DetailWalnut")
+
+[node name="EastLobbySideUpperConnection" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
+position = Vector3(2.773, 5.605, 19.2)
+mesh = SubResource("ConnectedMesh_27")
+material_override = SubResource("DetailWalnut")
+
+[node name="EastLobbySideLowerConnection" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery"]
+position = Vector3(2.763, 4.255, 19.2)
+mesh = SubResource("ConnectedMesh_28")
+material_override = SubResource("DetailWalnut")

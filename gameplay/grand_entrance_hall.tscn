@@ -1,4 +1,4 @@
-[gd_scene load_steps=181 format=3]
+[gd_scene load_steps=194 format=3]
 
 [ext_resource type="Script" path="res://gameplay/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://gameplay/tutorial.gd" id="HallTutorial"]
@@ -705,6 +705,45 @@ bottom_radius = 0.17
 height = 0.075
 radial_segments = 24
 rings = 1
+
+[sub_resource type="BoxMesh" id="LobbyLiftMesh_0"]
+size = Vector3(2.4, 3.1, 0.3)
+
+[sub_resource type="BoxMesh" id="LobbyLiftMesh_1"]
+size = Vector3(0.22, 3.3, 0.42)
+
+[sub_resource type="BoxMesh" id="LobbyLiftMesh_2"]
+size = Vector3(1.18, 3.04, 0.04)
+
+[sub_resource type="BoxMesh" id="LobbyLiftMesh_3"]
+size = Vector3(1.05, 2.87, 0.018)
+
+[sub_resource type="BoxMesh" id="LobbyLiftMesh_4"]
+size = Vector3(0.98, 2.8, 0.018)
+
+[sub_resource type="BoxMesh" id="LobbyLiftMesh_5"]
+size = Vector3(0.22, 3.3, 0.04)
+
+[sub_resource type="BoxMesh" id="LobbyLiftMesh_6"]
+size = Vector3(0.025, 3.12, 0.025)
+
+[sub_resource type="BoxMesh" id="LobbyLiftMesh_7"]
+size = Vector3(0.26, 0.26, 0.055)
+
+[sub_resource type="BoxMesh" id="LobbyLiftMesh_8"]
+size = Vector3(2.84, 0.74, 0.38)
+
+[sub_resource type="BoxMesh" id="LobbyLiftMesh_9"]
+size = Vector3(2.68, 0.64, 0.04)
+
+[sub_resource type="BoxMesh" id="LobbyLiftMesh_10"]
+size = Vector3(2.54, 0.56, 0.022)
+
+[sub_resource type="BoxMesh" id="LobbyLiftMesh_11"]
+size = Vector3(0.21, 0.4, 0.12)
+
+[sub_resource type="BoxMesh" id="LobbyLiftMesh_12"]
+size = Vector3(0.105, 0.13, 0.032)
 
 [node name="GrandEntranceHall" type="Node3D"]
 script = ExtResource("HallTutorial")
@@ -2126,8 +2165,9 @@ rotation = Vector3(0, -1.5708, 0)
 position = Vector3(0, 1.55, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="SideGalleries/EastGallery/AccessBays/ReservedAccess_3/ClosedLeaf"]
-mesh = SubResource("Box_54")
-material_override = SubResource("ReservedDoor")
+position = Vector3(0, 0, 0)
+mesh = SubResource("LobbyLiftMesh_0")
+material_override = SubResource("DarkBronze")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="SideGalleries/EastGallery/AccessBays/ReservedAccess_3/ClosedLeaf"]
 shape = SubResource("Shape_55")
@@ -2146,64 +2186,26 @@ shape = SubResource("Shape_57")
 position = Vector3(-1.31, 1.65, 0.22)
 
 [node name="Mesh" type="MeshInstance3D" parent="SideGalleries/EastGallery/AccessBays/ReservedAccess_3/LeftJamb"]
-mesh = SubResource("Box_58")
-material_override = SubResource("Limestone")
+position = Vector3(0, 0, 0)
+mesh = SubResource("LobbyLiftMesh_1")
+material_override = SubResource("DarkBronze")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="SideGalleries/EastGallery/AccessBays/ReservedAccess_3/LeftJamb"]
 shape = SubResource("Shape_59")
-
-[node name="LeftPanel" type="MeshInstance3D" parent="SideGalleries/EastGallery/AccessBays/ReservedAccess_3"]
-position = Vector3(-0.59, 1.55, 0.164)
-mesh = SubResource("Box_60")
-material_override = SubResource("HallWood")
-
-[node name="LeftHandle" type="MeshInstance3D" parent="SideGalleries/EastGallery/AccessBays/ReservedAccess_3"]
-position = Vector3(-0.14, 1.12, 0.23)
-mesh = SubResource("Box_61")
-material_override = SubResource("DarkBronze")
 
 [node name="RightJamb" type="StaticBody3D" parent="SideGalleries/EastGallery/AccessBays/ReservedAccess_3"]
 position = Vector3(1.31, 1.65, 0.22)
 
 [node name="Mesh" type="MeshInstance3D" parent="SideGalleries/EastGallery/AccessBays/ReservedAccess_3/RightJamb"]
-mesh = SubResource("Box_58")
-material_override = SubResource("Limestone")
+position = Vector3(0, 0, 0)
+mesh = SubResource("LobbyLiftMesh_1")
+material_override = SubResource("DarkBronze")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="SideGalleries/EastGallery/AccessBays/ReservedAccess_3/RightJamb"]
 shape = SubResource("Shape_59")
 
-[node name="RightPanel" type="MeshInstance3D" parent="SideGalleries/EastGallery/AccessBays/ReservedAccess_3"]
-position = Vector3(0.59, 1.55, 0.164)
-mesh = SubResource("Box_60")
-material_override = SubResource("HallWood")
-
-[node name="RightHandle" type="MeshInstance3D" parent="SideGalleries/EastGallery/AccessBays/ReservedAccess_3"]
-position = Vector3(0.14, 1.12, 0.23)
-mesh = SubResource("Box_61")
-material_override = SubResource("DarkBronze")
-
-[node name="CenterSeam" type="MeshInstance3D" parent="SideGalleries/EastGallery/AccessBays/ReservedAccess_3"]
-position = Vector3(0, 1.55, 0.167)
-mesh = SubResource("Box_62")
-material_override = SubResource("DarkBronze")
-
-[node name="Crown" type="MeshInstance3D" parent="SideGalleries/EastGallery/AccessBays/ReservedAccess_3"]
-position = Vector3(0, 3.37, 0.22)
-mesh = SubResource("Box_63")
-material_override = SubResource("Limestone")
-
-[node name="CrownInlay" type="MeshInstance3D" parent="SideGalleries/EastGallery/AccessBays/ReservedAccess_3"]
-position = Vector3(0, 3.57, 0.22)
-mesh = SubResource("Box_64")
-material_override = SubResource("Brass")
-
-[node name="HeaderPlaque" type="MeshInstance3D" parent="SideGalleries/EastGallery/AccessBays/ReservedAccess_3"]
-position = Vector3(0, 3.96, 0.171)
-mesh = SubResource("Box_65")
-material_override = SubResource("DarkBronze")
-
 [node name="TemporarySign" type="Label3D" parent="SideGalleries/EastGallery/AccessBays/ReservedAccess_3"]
-position = Vector3(0, 3.96, 0.195)
+position = Vector3(0, 3.67, 0.50)
 text = "UNDER CONSTRUCTION"
 font_size = 32
 pixel_size = 0.006
@@ -3773,3 +3775,88 @@ scale = Vector3(1.5, 1.5, 1.5)
 [node name="OriginalAsset" parent="Interior/ReceptionDressing/EastStaffSideboard/SmallBrassVase" instance=ExtResource("Detail_brass_vase_04")]
 
 [editable path="CroupierStation"]
+
+[node name="LiftWestLeaf" type="MeshInstance3D" parent="SideGalleries/EastGallery/AccessBays/ReservedAccess_3"]
+position = Vector3(-0.596, 1.55, 0.173)
+mesh = SubResource("LobbyLiftMesh_2")
+material_override = SubResource("DarkBronze")
+
+[node name="LiftWestFace" type="MeshInstance3D" parent="SideGalleries/EastGallery/AccessBays/ReservedAccess_3"]
+position = Vector3(-0.596, 1.55, 0.2)
+mesh = SubResource("LobbyLiftMesh_3")
+material_override = SubResource("Brass")
+
+[node name="LiftWestInset" type="MeshInstance3D" parent="SideGalleries/EastGallery/AccessBays/ReservedAccess_3"]
+position = Vector3(-0.596, 1.55, 0.215)
+mesh = SubResource("LobbyLiftMesh_4")
+material_override = SubResource("DarkBronze")
+
+[node name="LiftWestJambFace" type="MeshInstance3D" parent="SideGalleries/EastGallery/AccessBays/ReservedAccess_3"]
+position = Vector3(-1.31, 1.65, 0.45)
+mesh = SubResource("LobbyLiftMesh_5")
+material_override = SubResource("Brass")
+
+[node name="LiftWestJambLine" type="MeshInstance3D" parent="SideGalleries/EastGallery/AccessBays/ReservedAccess_3"]
+position = Vector3(-1.25, 1.65, 0.48)
+mesh = SubResource("LobbyLiftMesh_6")
+material_override = SubResource("DarkBronze")
+
+[node name="LiftWestPlinth" type="MeshInstance3D" parent="SideGalleries/EastGallery/AccessBays/ReservedAccess_3"]
+position = Vector3(-1.31, 0.13, 0.48)
+mesh = SubResource("LobbyLiftMesh_7")
+material_override = SubResource("DarkBronze")
+
+[node name="LiftEastLeaf" type="MeshInstance3D" parent="SideGalleries/EastGallery/AccessBays/ReservedAccess_3"]
+position = Vector3(0.596, 1.55, 0.173)
+mesh = SubResource("LobbyLiftMesh_2")
+material_override = SubResource("DarkBronze")
+
+[node name="LiftEastFace" type="MeshInstance3D" parent="SideGalleries/EastGallery/AccessBays/ReservedAccess_3"]
+position = Vector3(0.596, 1.55, 0.2)
+mesh = SubResource("LobbyLiftMesh_3")
+material_override = SubResource("Brass")
+
+[node name="LiftEastInset" type="MeshInstance3D" parent="SideGalleries/EastGallery/AccessBays/ReservedAccess_3"]
+position = Vector3(0.596, 1.55, 0.215)
+mesh = SubResource("LobbyLiftMesh_4")
+material_override = SubResource("DarkBronze")
+
+[node name="LiftEastJambFace" type="MeshInstance3D" parent="SideGalleries/EastGallery/AccessBays/ReservedAccess_3"]
+position = Vector3(1.31, 1.65, 0.45)
+mesh = SubResource("LobbyLiftMesh_5")
+material_override = SubResource("Brass")
+
+[node name="LiftEastJambLine" type="MeshInstance3D" parent="SideGalleries/EastGallery/AccessBays/ReservedAccess_3"]
+position = Vector3(1.25, 1.65, 0.48)
+mesh = SubResource("LobbyLiftMesh_6")
+material_override = SubResource("DarkBronze")
+
+[node name="LiftEastPlinth" type="MeshInstance3D" parent="SideGalleries/EastGallery/AccessBays/ReservedAccess_3"]
+position = Vector3(1.31, 0.13, 0.48)
+mesh = SubResource("LobbyLiftMesh_7")
+material_override = SubResource("DarkBronze")
+
+[node name="LiftHeader" type="MeshInstance3D" parent="SideGalleries/EastGallery/AccessBays/ReservedAccess_3"]
+position = Vector3(0, 3.67, 0.24)
+mesh = SubResource("LobbyLiftMesh_8")
+material_override = SubResource("DarkBronze")
+
+[node name="LiftHeaderBorder" type="MeshInstance3D" parent="SideGalleries/EastGallery/AccessBays/ReservedAccess_3"]
+position = Vector3(0, 3.67, 0.45)
+mesh = SubResource("LobbyLiftMesh_9")
+material_override = SubResource("Brass")
+
+[node name="LiftHeaderScreen" type="MeshInstance3D" parent="SideGalleries/EastGallery/AccessBays/ReservedAccess_3"]
+position = Vector3(0, 3.67, 0.479)
+mesh = SubResource("LobbyLiftMesh_10")
+material_override = SubResource("DarkBronze")
+
+[node name="LiftCallPlate" type="MeshInstance3D" parent="SideGalleries/EastGallery/AccessBays/ReservedAccess_3"]
+position = Vector3(1.62, 1.3, 0.22)
+mesh = SubResource("LobbyLiftMesh_11")
+material_override = SubResource("DarkBronze")
+
+[node name="LiftCallButton" type="MeshInstance3D" parent="SideGalleries/EastGallery/AccessBays/ReservedAccess_3"]
+position = Vector3(1.62, 1.3, 0.29)
+mesh = SubResource("LobbyLiftMesh_12")
+material_override = SubResource("Brass")
