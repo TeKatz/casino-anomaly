@@ -12,10 +12,9 @@ height = 1.87
 script = ExtResource("Pool")
 
 [node name="Room" parent="." instance=ExtResource("Room")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.8262348, -1.07449, -0.7389412)
 
 [node name="Player" type="CharacterBody3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, 15.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.02, 15.55)
 floor_snap_length = 0.45
 script = ExtResource("Player")
 
