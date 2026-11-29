@@ -7,6 +7,10 @@
     {
       "script": "tests/hotel_wing_qa.gd",
       "marker": "Casino Anomaly Hotel Wing blockout QA PASS"
+    },
+    {
+      "script": "tests/midnight_pool_qa.gd",
+      "marker": "Casino Anomaly Midnight Pool QA PASS"
     }
   ],
   "baseline": [
