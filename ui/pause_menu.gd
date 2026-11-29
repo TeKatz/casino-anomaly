@@ -168,7 +168,10 @@ func _on_setting_changed(key: String) -> void:
 
 func _refresh_localization() -> void:
     for button in localized_buttons:
-        button.text = Loc.t(str(button.get_meta("translation_key")), self)
+        var translation_key := str(button.get_meta("translation_key"))
+        button.text = Loc.t(translation_key, self)
+        if translation_key == "pause.load":
+            button.disabled = _hotel_scene() != null
     for section in section_labels:
         section.text = Loc.t(str(section.get_meta("translation_key")), self)
     confirmation.title = Loc.t("pause.save_title", self)
@@ -181,6 +184,8 @@ func _refresh_localization() -> void:
         key = "pause.confirm_new"
     elif confirmation_action == "load":
         key = "pause.confirm_load"
+    if confirmation_action == "new" and _hotel_scene() != null:
+        key = "hotel.restart_confirm"
     confirmation.dialog_text = Loc.t(key, self)
 
 
@@ -317,7 +322,13 @@ func _fade_panel(panel: Control) -> void:
     panel_tween.tween_property(panel, "modulate:a", 1.0, 0.24)
 
 
+func _hotel_scene() -> Node:
+    var scene := get_parent().get_parent()
+    return scene if scene != null and scene.has_method("hotel_restart") else null
+
 func _confirm_action(action: String) -> void:
+    if action == "load" and _hotel_scene() != null:
+        return
     var state := get_node_or_null("/root/LoopState")
     if action == "load" and (state == null or not state.has_continue()):
         return
@@ -334,6 +345,11 @@ func _confirm_action(action: String) -> void:
 
 
 func _run_action(action: String) -> void:
+    var hotel := _hotel_scene()
+    if hotel != null:
+        if action == "new":
+            hotel.call("hotel_restart")
+        return
     var state := get_node_or_null("/root/LoopState")
     if state == null:
         return

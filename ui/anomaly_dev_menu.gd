@@ -46,6 +46,7 @@ var normal_button: Button
 var random_button: Button
 var close_button: Button
 var collision_toggle: CheckButton
+var level_filter: OptionButton
 
 
 func _ready() -> void:
@@ -73,7 +74,10 @@ func _loop() -> Node:
     var owner_player := get_parent()
     if owner_player == null or owner_player.get_parent() == null:
         return null
-    return owner_player.get_parent().get_node_or_null("LoopController")
+    var scene := owner_player.get_parent()
+    if scene.has_method("debug_catalog_entries"):
+        return scene
+    return scene.get_node_or_null("LoopController")
 
 
 func _build_ui() -> void:
@@ -96,7 +100,7 @@ func _build_ui() -> void:
 
     var panel := PanelContainer.new()
     panel.name = "AnomalyPanel"
-    panel.custom_minimum_size = Vector2(700, 540)
+    panel.custom_minimum_size = Vector2(700, 570)
     var style := StyleBoxFlat.new()
     style.bg_color = Color("#151c26")
     style.border_color = GOLD
@@ -124,6 +128,12 @@ func _build_ui() -> void:
     help_label = _label(stack, 14, Color("#9babb9"))
     status_label = _label(stack, 14, Color("#f1d39d"))
 
+    level_filter = OptionButton.new()
+    level_filter.name = "LevelCategory"
+    level_filter.add_item("Casino Hall", 0)
+    level_filter.add_item("Hotel Wing", 1)
+    level_filter.item_selected.connect(_on_level_selected)
+    stack.add_child(level_filter)
     search = LineEdit.new()
     search.name = "AnomalySearch"
     search.custom_minimum_size.y = 39
@@ -200,7 +210,10 @@ func _open_menu() -> void:
     var loop := _loop()
     if loop == null or bool(loop.get("won")) or bool(loop.get("finishing")) or bool(loop.get("backrooms_active")):
         return
+    if loop.has_method("debug_catalog_entries") and int(loop.get("phase")) != 0:
+        return
     open = true
+    level_filter.select(1 if loop.has_method("debug_catalog_entries") else 0)
     search.text = ""
     _refresh()
     visible = true
@@ -246,6 +259,11 @@ func _refresh() -> void:
 func _display_id(id: String) -> String:
     if id.is_empty():
         return _word("normal")
+    var loop := _loop()
+    if loop != null and loop.has_method("debug_catalog_entries"):
+        for item: Dictionary in loop.call("debug_catalog_entries"):
+            if str(item.get("id")) == id:
+                return _field(item, "title")
     var entry := Catalog.get_entry(id)
     return _field(entry, "title") if not entry.is_empty() else id
 
@@ -253,7 +271,13 @@ func _display_id(id: String) -> String:
 func _refresh_status() -> void:
     var loop := _loop()
     var state = get_node_or_null("/root/LoopState")
-    if loop == null or state == null:
+    if loop == null:
+        return
+    if loop.has_method("debug_status"):
+        var info: Dictionary = loop.call("debug_status")
+        status_label.text = _word("queued") % (_display_id(str(info["id"])) if bool(info["queued"]) else _word("random"))
+        return
+    if state == null:
         return
     if bool(loop.get("choice_taken")):
         status_label.text = _word("current") % _display_id(str(state.anomaly_id))
@@ -262,6 +286,9 @@ func _refresh_status() -> void:
     else:
         status_label.text = _word("queued") % _word("random")
 
+
+func _on_level_selected(_index: int) -> void:
+    _rebuild_catalog()
 
 func _on_search_changed(_value: String) -> void:
     if open:
@@ -276,7 +303,21 @@ func _rebuild_catalog() -> void:
     if loop == null:
         return
     var available: Array[String] = loop.call("debug_available_ids")
-    var entries: Array[Dictionary] = Catalog.entries()
+    var hotel_active := loop.has_method("debug_catalog_entries")
+    var hotel_selected := level_filter.get_selected_id() == 1
+    var same_level := hotel_active == hotel_selected
+    normal_button.disabled = not same_level
+    random_button.disabled = not same_level
+    if not same_level:
+        available.clear()
+    var entries: Array[Dictionary] = []
+    if hotel_selected:
+        if hotel_active:
+            entries = loop.call("debug_catalog_entries")
+        else:
+            entries = preload("res://gameplay/hotel_wing/hotel_loop_state.gd").ENTRIES.duplicate(true)
+    else:
+        entries = Catalog.entries()
     entries.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
         var cat_a := _field(a, "category")
         var cat_b := _field(b, "category")

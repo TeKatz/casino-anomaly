@@ -1,70 +1,281 @@
 extends Node3D
-## Standalone layout preview. No Casino LoopState, verdicts or XP are changed.
+## Persistent hotel player/controller with independently staged room geometry.
 const Controls = preload("res://gameplay/input_bindings.gd")
 const Loc = preload("res://gameplay/localization.gd")
 const DoorPrompt = preload("res://ui/door_prompt.gd")
+const DevMenu = preload("res://ui/anomaly_dev_menu.gd")
 const RuntimeCache = preload("res://gameplay/runtime_asset_cache.gd")
+const RoomAssembly = preload("res://gameplay/room_assembly.gd")
+const RoomDisposal = preload("res://gameplay/room_disposal.gd")
+const State = preload("res://gameplay/hotel_wing/hotel_loop_state.gd")
+const ROOM = preload("res://gameplay/hotel_wing/room.tscn")
 const LOBBY := "res://gameplay/tutorial.tscn"
+const STAGE_SECTIONS := ["GroundFloor", "UpperFloor", "Stairwell",
+    "GroundFloor/ArchitecturalDetails", "UpperFloor/ArchitecturalDetails",
+    "Stairwell/ArchitecturalDetails",
+    "GroundFloor/ArchitecturalDetails/WallJoinery", "GroundFloor/ArchitecturalDetails/CeilingJoinery",
+    "GroundFloor/ArchitecturalDetails/AlcoveJoinery", "GroundFloor/ArchitecturalDetails/FloorTrim",
+    "UpperFloor/ArchitecturalDetails/WallJoinery", "UpperFloor/ArchitecturalDetails/CeilingJoinery",
+    "UpperFloor/ArchitecturalDetails/AlcoveJoinery", "UpperFloor/ArchitecturalDetails/FloorTrim"]
+enum Phase { WALK, CLOSING, RIDING, OPENING, COMPLETE, LEAVING }
 
 @onready var player: CharacterBody3D = $Player
 @onready var camera: Camera3D = $Player/Camera3D
-@onready var entry: StaticBody3D = $GroundFloor/LobbyDoor
-@onready var exit: StaticBody3D = $UpperFloor/LobbyDoor
-@onready var probe: VoxelGI = $HotelVoxelGI
-
+@onready var room: Node3D = $Room
+var staged: Node3D
+var pending: Node3D
+var assembly: RefCounted
+var disposal := RoomDisposal.new()
+var state := State.new()
 var prompt: CanvasLayer
-var changing := false
+var phase := Phase.WALK
+var entry_departed := false
+var ride_time := 0.0
+var settle_frames := 0
+var last_verdict: Dictionary = {}
+var won := false
+var finishing := false
+var backrooms_active := false
+var choice_taken := false
+var _return_requested := false
+var _stage_requested := false
 
 func _ready() -> void:
     prompt = DoorPrompt.new()
     add_child(prompt)
-    _refresh_locale()
-    _sync_gi()
+    var dev := DevMenu.new()
+    dev.name = "AnomalyDevMenu"
+    player.add_child(dev)
+    _configure_room(room, true)
     var settings := get_node_or_null("/root/GameSettings")
     if settings != null:
         settings.options_changed.connect(_on_settings_changed)
 
-func _refresh_locale() -> void:
-    prompt.call("set_prompt_text", Loc.t("hotel.return", self))
+func _entry(target: Node3D) -> Node3D:
+    return target.get_node("GroundFloor/Elevator")
 
-func _sync_gi() -> void:
-    # Bake this authored volume in the editor once the layout is approved.
-    # An empty probe never runs in game, and no runtime bake is attempted.
-    probe.visible = RuntimeCache.valid_gi(probe.data) and bool(Controls.pref(self, "voxel_gi", true))
+func _exit_lift(target: Node3D) -> Node3D:
+    return target.get_node("UpperFloor/Elevator")
+
+func _configure_room(target: Node3D, first: bool) -> void:
+    _entry(target).call("set_open_immediate", first)
+    _exit_lift(target).call("set_open_immediate", true)
+    _entry(target).call("set_selectable", false)
+    _exit_lift(target).call("set_selectable", true)
+    for lift in [_entry(target), _exit_lift(target)]:
+        lift.call("set_panel", state.panel_text())
+    _sync_gi(target)
+
+func _sync_gi(target: Node3D) -> void:
+    var probe := target.get_node("HotelVoxelGI") as VoxelGI
+    probe.visible = target == room and RuntimeCache.valid_gi(probe.data) and bool(Controls.pref(self, "voxel_gi", true))
 
 func _on_settings_changed(key: String) -> void:
-    if key == "language":
-        _refresh_locale()
-    elif key == "voxel_gi":
-        _sync_gi()
+    if key == "voxel_gi":
+        _sync_gi(room)
 
 func _loader_active() -> bool:
     var loader := get_node_or_null("/root/SceneLoader")
     return loader != null and bool(loader.get("active"))
 
-func _looking_at_exit() -> bool:
-    var exclude: Array[RID] = [player.get_rid()]
-    var ray := PhysicsRayQueryParameters3D.create(camera.global_position, camera.global_position - camera.global_basis.z * 3.2, 1, exclude)
-    var hit := get_world_3d().direct_space_state.intersect_ray(ray)
-    return not hit.is_empty() and (hit.get("collider") == entry or hit.get("collider") == exit)
-
-func _process(_delta: float) -> void:
-    if changing and not _loader_active():
-        changing = false
+func _process(delta: float) -> void:
+    disposal.advance()
+    if _stage_requested and staged == null and not state.completed:
+        _advance_stage()
+    if phase == Phase.LEAVING:
+        if not _loader_active():
+            phase = Phase.COMPLETE
+            player.call("set_interaction_locked", false)
+        return
+    if _loader_active() or get_tree().paused:
+        return
+    var local := room.to_local(player.global_position)
+    if phase == Phase.WALK:
+        var entry := _entry(room)
+        if local.y < 2.1:
+            if not entry_departed and local.z < 23.0:
+                entry_departed = true
+                entry.call("open", false)
+            elif entry_departed and not bool(entry.call("settled")) and local.z > 23.0:
+                # A player turning back during closure must never be trapped
+                # inside the arrival cabin or pinched by the sliding doors.
+                entry_departed = false
+                entry.call("open", true)
+        if entry_departed:
+            _stage_requested = true
+        _update_prompt()
+    elif phase == Phase.CLOSING:
+        if bool(_exit_lift(room).call("settled")):
+            phase = Phase.RIDING
+            ride_time = 0.0
+    elif phase == Phase.RIDING:
+        ride_time += delta
+        if ride_time >= 1.25:
+            if state.completed:
+                phase = Phase.COMPLETE
+                won = true
+                finishing = false
+                player.call("set_interaction_locked", false)
+            elif staged != null:
+                _handoff()
+    elif phase == Phase.OPENING:
+        if settle_frames > 0:
+            return
+        if not bool(_entry(room).call("settled")):
+            return
+        phase = Phase.WALK
+        choice_taken = false
         player.call("set_interaction_locked", false)
-    var show_hint := not changing and not _loader_active() and not get_tree().paused and bool(Controls.pref(self, "hud_visible", true)) and bool(Controls.pref(self, "interaction_hints", true))
-    prompt.call("set_prompt_visible", show_hint and _looking_at_exit())
+        player.call("restore_streaming_view")
+    elif phase == Phase.COMPLETE:
+        _update_prompt()
+
+func _physics_process(_delta: float) -> void:
+    if phase == Phase.OPENING and settle_frames > 0:
+        settle_frames -= 1
+        if settle_frames == 0:
+            _entry(room).call("open", true)
+
+func _advance_stage() -> void:
+    if pending == null:
+        pending = ROOM.instantiate() as Node3D
+        if pending == null:
+            return
+        pending.name = "NextHotelRoom"
+        pending.position.x = 80.0 if room.position.x < 40.0 else 0.0
+        pending.hide()
+        pending.process_mode = Node.PROCESS_MODE_DISABLED
+        assembly = RoomAssembly.new()
+        assembly.call("begin", pending, STAGE_SECTIONS)
+        return
+    if not bool(assembly.call("advance", self)):
+        return
+    assembly = null
+    pending.remove_meta("_streaming_assembly")
+    _configure_room(pending, false)
+    staged = pending
+    pending = null
+
+func _choice_under_crosshair() -> int:
+    var local := room.to_local(player.global_position)
+    if local.y < 3.2 or local.z < 24.75 or local.z > 27.1 or absf(local.x) > 1.4:
+        return -1
+    var exclude: Array[RID] = [player.get_rid()]
+    var ray := PhysicsRayQueryParameters3D.create(camera.global_position, camera.global_position - camera.global_basis.z * 2.8, 1, exclude)
+    var hit := get_world_3d().direct_space_state.intersect_ray(ray)
+    if hit.is_empty():
+        return -1
+    return int(_exit_lift(room).call("choice", hit.get("collider")))
+
+func _update_prompt() -> void:
+    var choice := _choice_under_crosshair() if phase == Phase.WALK else -1
+    var show_hint := bool(Controls.pref(self, "hud_visible", true)) and bool(Controls.pref(self, "interaction_hints", true))
+    if phase == Phase.COMPLETE:
+        prompt.call("set_prompt_text", Loc.t("hotel.complete_return", self))
+        prompt.call("set_prompt_visible", show_hint)
+    else:
+        if choice >= 0:
+            prompt.call("set_prompt_text", Loc.t("world.anomaly" if choice == 1 else "world.normal", self))
+        prompt.call("set_prompt_visible", show_hint and choice >= 0)
 
 func _unhandled_input(event: InputEvent) -> void:
-    if changing or _loader_active() or get_tree().paused or not Controls.pressed(event, "interact"):
+    if _loader_active() or get_tree().paused or not Controls.pressed(event, "interact"):
         return
-    if not _looking_at_exit():
+    if phase == Phase.COMPLETE:
+        get_viewport().set_input_as_handled()
+        _return_to_lobby()
+        return
+    if phase != Phase.WALK:
+        return
+    var choice := _choice_under_crosshair()
+    if choice < 0:
         return
     get_viewport().set_input_as_handled()
-    var loader := get_node_or_null("/root/SceneLoader")
-    if loader == null or not loader.travel_to(LOBBY):
-        return
-    changing = true
+    _commit_choice(choice == 1)
+
+func _commit_choice(is_anomaly: bool) -> bool:
+    if phase != Phase.WALK:
+        return false
+    last_verdict = state.decide(is_anomaly)
+    if last_verdict.is_empty():
+        return false
+    finishing = state.completed
+    choice_taken = true
+    phase = Phase.CLOSING
+    _stage_requested = true
     player.call("interaction_vibration")
     player.call("set_interaction_locked", true)
     prompt.call("set_prompt_visible", false)
+    _exit_lift(room).call("set_selectable", false)
+    var result := Loc.t("hotel.correct" if bool(last_verdict["correct"]) else "hotel.reset", self)
+    if finishing:
+        result = Loc.t("hotel.complete", self)
+    _exit_lift(room).call("set_panel", result)
+    _exit_lift(room).call("open", false)
+    return true
+
+func _handoff() -> void:
+    if staged == null:
+        return
+    var previous := room
+    var relative := _exit_lift(previous).to_local(player.global_position)
+    state.anomaly_id = state.next_id()
+    state.apply(staged, state.anomaly_id)
+    room = staged
+    staged = null
+    _stage_requested = false
+    # Both cabins have identical local geometry. Preserve camera/body rotation
+    # and relative position; only the enclosed cabin's world origin changes.
+    previous.hide()
+    previous.process_mode = Node.PROCESS_MODE_DISABLED
+    _sync_gi(previous)
+    room.process_mode = Node.PROCESS_MODE_INHERIT
+    room.show()
+    _sync_gi(room)
+    _configure_room(room, false)
+    player.call("begin_streaming_handoff")
+    player.global_position = _entry(room).to_global(relative)
+    player.velocity = Vector3.ZERO
+    player.call("end_streaming_handoff")
+    disposal.enqueue(previous)
+    entry_departed = false
+    phase = Phase.OPENING
+    settle_frames = 2
+
+func _return_to_lobby() -> void:
+    var loader := get_node_or_null("/root/SceneLoader")
+    if loader != null and loader.travel_to(LOBBY):
+        phase = Phase.LEAVING
+        player.call("set_interaction_locked", true)
+        prompt.call("set_prompt_visible", false)
+
+func debug_catalog_entries() -> Array[Dictionary]:
+    return State.ENTRIES.duplicate(true)
+
+func debug_available_ids() -> Array[String]:
+    var ids: Array[String] = [State.TEST_ID]
+    return ids
+
+func debug_select_next_anomaly(id: String) -> bool:
+    return phase == Phase.WALK and state.force_next(id)
+
+func debug_restore_random() -> bool:
+    if phase != Phase.WALK:
+        return false
+    state.queued = false
+    state.queued_id = ""
+    return true
+
+func debug_status() -> Dictionary:
+    return {"queued": state.queued, "id": state.queued_id}
+
+func hotel_restart() -> void:
+    get_tree().paused = false
+    get_tree().change_scene_to_file("res://gameplay/hotel_wing/main.tscn")
+
+func _exit_tree() -> void:
+    if assembly != null:
+        assembly.call("cancel")
+    if is_instance_valid(pending) and pending.get_parent() == null:
+        pending.free()
+    disposal.clear()

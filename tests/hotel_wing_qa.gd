@@ -53,7 +53,8 @@ func _run() -> void:
     await physics_frame
     await physics_frame
     var player := hotel.get_node("Player") as CharacterBody3D
-    var probe := hotel.get_node("HotelVoxelGI") as VoxelGI
+    var room := hotel.get_node("Room") as Node3D
+    var probe := room.get_node("HotelVoxelGI") as VoxelGI
     if probe.visible and probe.data == null:
         _fail("Empty VoxelGI probe is active")
         return
@@ -72,7 +73,7 @@ func _run() -> void:
     # including the shoulder transitions into the original stairwell.
     var room_door_count := 0
     for floor_name: String in ["GroundFloor", "UpperFloor"]:
-        var floor := hotel.get_node(floor_name) as Node3D
+        var floor := room.get_node(floor_name) as Node3D
         var y := 0.0 if floor_name == "GroundFloor" else 3.2
         var slab := floor.get_node("Floor/CollisionShape3D") as CollisionShape3D
         var slab_size := (slab.shape as BoxShape3D).size
@@ -116,7 +117,7 @@ func _run() -> void:
     # are visual only: the existing physical architecture remains authoritative.
     var numbers := {}
     for floor_name: String in ["GroundFloor", "UpperFloor"]:
-        var floor := hotel.get_node(floor_name) as Node3D
+        var floor := room.get_node(floor_name) as Node3D
         if not floor.has_node("ArchitecturalDetails/CeilingJoinery") or not floor.has_node("ArchitecturalDetails/AlcoveJoinery"):
             _fail("Missing authored architectural detail groups")
             return
@@ -131,15 +132,18 @@ func _run() -> void:
                 if not joinery.find_children("*", "CollisionObject3D", true, false).is_empty():
                     _fail("Decorative door joinery changed the collision contract")
                     return
-    if numbers.size() != 24 or not hotel.has_node("Stairwell/ArchitecturalDetails/WestWallHandrail"):
+    if numbers.size() != 24 or not room.has_node("Stairwell/ArchitecturalDetails/WestWallHandrail"):
         _fail("Missing hotel architectural finishing")
         return
     if room_door_count != 24:
         _fail("Expected 24 hotel room doors")
         return
-    if not is_equal_approx(player.position.z, 22.85):
+    if not is_equal_approx(player.position.z, 25.65):
         _fail("Player spawn must be near new lobby door")
         return
+    for y: float in [0.0, 3.2]:
+        for z: float in [23.8, 24.2, 24.8, 25.65, 26.4]:
+            points.append(Vector3(0, y, z))
     var capsule := CapsuleShape3D.new()
     capsule.radius = 0.34
     capsule.height = 1.87
@@ -156,6 +160,57 @@ func _run() -> void:
         if not space.intersect_shape(query,1).is_empty():
             _fail("Player headroom or route obstructed at " + str(p))
             return
+    # Independent state, one-shot dev override, actual handoff and completion.
+    var hotel_state = hotel.get("state")
+    var casino_state := root.get_node("LoopState")
+    var casino_before: int = casino_state.get("correct_streak")
+    if not bool(hotel.call("debug_select_next_anomaly", "hotel_wrong_room_number")):
+        _fail("Hotel developer override not accepted")
+        return
+    var menu := player.get_node("AnomalyDevMenu") as CanvasLayer
+    menu.call("_open_menu")
+    if not menu.visible or (menu.get("level_filter") as OptionButton).get_selected_id() != 1:
+        _fail("Hotel developer dropdown did not select hotel")
+        return
+    menu.call("_close_menu")
+    player.global_position = Vector3(0, 4.22, 25.65)
+    var camera := player.get_node("Camera3D") as Camera3D
+    camera.look_at(Vector3(-0.44, 4.48, 2.985 + 24.0), Vector3.UP)
+    await physics_frame
+    await physics_frame
+    if int(hotel.call("_choice_under_crosshair")) != 0:
+        _fail("Physical normal button is not aimable")
+        return
+    if not bool(hotel.call("_commit_choice", false)) or bool(hotel.call("_commit_choice", false)):
+        _fail("Decision must be accepted exactly once")
+        return
+    var first_room_id := room.get_instance_id()
+    var frames := 0
+    while int(hotel.get("phase")) != 0 and frames < 600:
+        await physics_frame
+        await process_frame
+        frames += 1
+    if int(hotel.get("phase")) != 0 or hotel_state.streak != 1 or hotel_state.anomaly_id != "hotel_wrong_room_number":
+        _fail("Elevator did not hand off to forced next anomaly")
+        return
+    var second := hotel.get("room") as Node3D
+    if second.get_instance_id() == first_room_id or player.get_parent() != hotel or (second.get_node("UpperFloor/EastDoor3/Joinery/RoomNumber") as Label3D).text != "606":
+        _fail("Persistent player or anomaly failed")
+        return
+    if absf(second.to_local(player.global_position).z - 25.65) > 0.10 or absf(second.to_local(player.global_position).y - 1.02) > 0.15:
+        _fail("Cabin relative position was not preserved")
+        return
+    var isolated = preload("res://gameplay/hotel_wing/hotel_loop_state.gd").new()
+    isolated.anomaly_id = "hotel_wrong_room_number"
+    if bool(isolated.decide(false)["correct"]) or isolated.streak != 0:
+        _fail("Hotel mistake did not reset")
+        return
+    isolated.anomaly_id = ""
+    for i in range(12):
+        isolated.decide(false)
+    if not isolated.completed or isolated.streak != 12 or not isolated.decide(false).is_empty() or int(casino_state.get("correct_streak")) != casino_before:
+        _fail("Hotel completion or Casino state isolation failed")
+        return
     hotel.queue_free()
     await process_frame
     print("Casino Anomaly Hotel Wing blockout QA PASS")

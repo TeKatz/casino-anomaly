@@ -1,0 +1,300 @@
+[gd_scene load_steps=27 format=3]
+
+[ext_resource type="Script" path="res://gameplay/hotel_wing/elevator.gd" id="LiftScript"]
+
+[sub_resource type="StandardMaterial3D" id="CabinWood"]
+albedo_color = Color(0.2, 0.12, 0.075, 1)
+metallic = 0
+roughness = 0.58
+
+[sub_resource type="StandardMaterial3D" id="CabinMetal"]
+albedo_color = Color(0.43, 0.34, 0.23, 1)
+metallic = 0.65
+roughness = 0.58
+
+[sub_resource type="StandardMaterial3D" id="CabinDark"]
+albedo_color = Color(0.09, 0.075, 0.06, 1)
+metallic = 0
+roughness = 0.58
+
+[sub_resource type="StandardMaterial3D" id="CabinFloor"]
+albedo_color = Color(0.28, 0.15, 0.13, 1)
+metallic = 0
+roughness = 0.58
+
+[sub_resource type="StandardMaterial3D" id="CabinGlow"]
+albedo_color = Color(0.8, 0.64, 0.41, 1)
+metallic = 0
+roughness = 0.58
+emission_enabled = true
+emission = Color(1, 0.76, 0.43, 1)
+emission_energy_multiplier = 0.7
+
+[sub_resource type="BoxMesh" id="Lift_0"]
+size = Vector3(2.8, 0.24, 3.1)
+
+[sub_resource type="BoxShape3D" id="Lift_1"]
+size = Vector3(2.8, 0.24, 3.1)
+
+[sub_resource type="BoxMesh" id="Lift_2"]
+size = Vector3(3.04, 0.24, 3.1)
+
+[sub_resource type="BoxShape3D" id="Lift_3"]
+size = Vector3(3.04, 0.24, 3.1)
+
+[sub_resource type="BoxMesh" id="Lift_4"]
+size = Vector3(3.04, 2.4, 0.24)
+
+[sub_resource type="BoxShape3D" id="Lift_5"]
+size = Vector3(3.04, 2.4, 0.24)
+
+[sub_resource type="BoxMesh" id="Lift_6"]
+size = Vector3(0.24, 2.4, 2.86)
+
+[sub_resource type="BoxShape3D" id="Lift_7"]
+size = Vector3(0.24, 2.4, 2.86)
+
+[sub_resource type="BoxMesh" id="Lift_8"]
+size = Vector3(0.06, 0.08, 2.7)
+
+[sub_resource type="BoxMesh" id="Lift_9"]
+size = Vector3(0.46, 2.25, 0.1)
+
+[sub_resource type="BoxShape3D" id="Lift_10"]
+size = Vector3(0.46, 2.25, 0.1)
+
+[sub_resource type="BoxMesh" id="Lift_11"]
+size = Vector3(2.8, 0.15, 0.1)
+
+[sub_resource type="BoxShape3D" id="Lift_12"]
+size = Vector3(2.8, 0.15, 0.1)
+
+[sub_resource type="BoxMesh" id="Lift_13"]
+size = Vector3(0.95, 2.25, 0.105)
+
+[sub_resource type="BoxShape3D" id="Lift_14"]
+size = Vector3(0.95, 2.25, 0.105)
+
+[sub_resource type="BoxMesh" id="Lift_15"]
+size = Vector3(1.68, 0.74, 0.075)
+
+[sub_resource type="BoxMesh" id="Lift_16"]
+size = Vector3(0.7, 0.3, 0.11)
+
+[sub_resource type="BoxShape3D" id="Lift_17"]
+size = Vector3(0.7, 0.3, 0.11)
+
+[sub_resource type="BoxMesh" id="Lift_18"]
+size = Vector3(1, 0.38, 0.08)
+
+[sub_resource type="BoxMesh" id="Lift_19"]
+size = Vector3(1.05, 0.03, 0.64)
+
+[node name="Elevator" type="Node3D"]
+script = ExtResource("LiftScript")
+
+[node name="Floor" type="StaticBody3D" parent="."]
+position = Vector3(0, -0.12, 1.55)
+
+[node name="Mesh" type="MeshInstance3D" parent="Floor"]
+mesh = SubResource("Lift_0")
+material_override = SubResource("CabinFloor")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
+shape = SubResource("Lift_1")
+
+[node name="Ceiling" type="StaticBody3D" parent="."]
+position = Vector3(0, 2.52, 1.55)
+
+[node name="Mesh" type="MeshInstance3D" parent="Ceiling"]
+mesh = SubResource("Lift_2")
+material_override = SubResource("CabinWood")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Ceiling"]
+shape = SubResource("Lift_3")
+
+[node name="BackWall" type="StaticBody3D" parent="."]
+position = Vector3(0, 1.2, 3.22)
+
+[node name="Mesh" type="MeshInstance3D" parent="BackWall"]
+mesh = SubResource("Lift_4")
+material_override = SubResource("CabinWood")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="BackWall"]
+shape = SubResource("Lift_5")
+
+[node name="WestWall" type="StaticBody3D" parent="."]
+position = Vector3(-1.52, 1.2, 1.67)
+
+[node name="Mesh" type="MeshInstance3D" parent="WestWall"]
+mesh = SubResource("Lift_6")
+material_override = SubResource("CabinWood")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WestWall"]
+shape = SubResource("Lift_7")
+
+[node name="WestTrim" type="MeshInstance3D" parent="."]
+position = Vector3(-1.365, 0.92, 1.7)
+mesh = SubResource("Lift_8")
+material_override = SubResource("CabinMetal")
+
+[node name="EastWall" type="StaticBody3D" parent="."]
+position = Vector3(1.52, 1.2, 1.67)
+
+[node name="Mesh" type="MeshInstance3D" parent="EastWall"]
+mesh = SubResource("Lift_6")
+material_override = SubResource("CabinWood")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EastWall"]
+shape = SubResource("Lift_7")
+
+[node name="EastTrim" type="MeshInstance3D" parent="."]
+position = Vector3(1.365, 0.92, 1.7)
+mesh = SubResource("Lift_8")
+material_override = SubResource("CabinMetal")
+
+[node name="WestPocket" type="StaticBody3D" parent="."]
+position = Vector3(-1.18, 1.125, 0.29)
+
+[node name="Mesh" type="MeshInstance3D" parent="WestPocket"]
+mesh = SubResource("Lift_9")
+material_override = SubResource("CabinMetal")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="WestPocket"]
+shape = SubResource("Lift_10")
+
+[node name="EastPocket" type="StaticBody3D" parent="."]
+position = Vector3(1.18, 1.125, 0.29)
+
+[node name="Mesh" type="MeshInstance3D" parent="EastPocket"]
+mesh = SubResource("Lift_9")
+material_override = SubResource("CabinMetal")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="EastPocket"]
+shape = SubResource("Lift_10")
+
+[node name="DoorHeader" type="StaticBody3D" parent="."]
+position = Vector3(0, 2.325, 0.29)
+
+[node name="Mesh" type="MeshInstance3D" parent="DoorHeader"]
+mesh = SubResource("Lift_11")
+material_override = SubResource("CabinMetal")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="DoorHeader"]
+shape = SubResource("Lift_12")
+
+[node name="LeftDoor" type="AnimatableBody3D" parent="."]
+position = Vector3(-1.475, 1.125, 0.15)
+sync_to_physics = false
+
+[node name="Mesh" type="MeshInstance3D" parent="LeftDoor"]
+mesh = SubResource("Lift_13")
+material_override = SubResource("CabinMetal")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="LeftDoor"]
+shape = SubResource("Lift_14")
+
+[node name="RightDoor" type="AnimatableBody3D" parent="."]
+position = Vector3(1.475, 1.125, 0.15)
+sync_to_physics = false
+
+[node name="Mesh" type="MeshInstance3D" parent="RightDoor"]
+mesh = SubResource("Lift_13")
+material_override = SubResource("CabinMetal")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="RightDoor"]
+shape = SubResource("Lift_14")
+
+[node name="BackPanel" type="MeshInstance3D" parent="."]
+position = Vector3(0, 1.38, 3.055)
+mesh = SubResource("Lift_15")
+material_override = SubResource("CabinDark")
+
+[node name="NormalButton" type="StaticBody3D" parent="."]
+position = Vector3(-0.44, 1.28, 2.985)
+
+[node name="Mesh" type="MeshInstance3D" parent="NormalButton"]
+mesh = SubResource("Lift_16")
+material_override = SubResource("CabinMetal")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="NormalButton"]
+shape = SubResource("Lift_17")
+
+[node name="Caption" type="Label3D" parent="NormalButton"]
+position = Vector3(0, 0, -0.058)
+rotation = Vector3(0, 3.141593, 0)
+text = "NORMAL"
+font_size = 40
+pixel_size = 0.0021
+modulate = Color(0.94, 0.85, 0.63, 1)
+outline_size = 2
+double_sided = false
+
+[node name="AnomalyButton" type="StaticBody3D" parent="."]
+position = Vector3(0.44, 1.28, 2.985)
+
+[node name="Mesh" type="MeshInstance3D" parent="AnomalyButton"]
+mesh = SubResource("Lift_16")
+material_override = SubResource("CabinMetal")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="AnomalyButton"]
+shape = SubResource("Lift_17")
+
+[node name="Caption" type="Label3D" parent="AnomalyButton"]
+position = Vector3(0, 0, -0.058)
+rotation = Vector3(0, 3.141593, 0)
+text = "ANOMALY"
+font_size = 40
+pixel_size = 0.0021
+modulate = Color(0.94, 0.85, 0.63, 1)
+outline_size = 2
+double_sided = false
+
+[node name="LoopPanel" type="Node3D" parent="."]
+position = Vector3(0, 1.94, 3.045)
+
+[node name="Plate" type="MeshInstance3D" parent="LoopPanel"]
+position = Vector3(0, 0, 0)
+mesh = SubResource("Lift_18")
+material_override = SubResource("CabinDark")
+
+[node name="Display" type="Label3D" parent="LoopPanel"]
+position = Vector3(0, 0, -0.045)
+rotation = Vector3(0, 3.141593, 0)
+text = "01 / 12"
+font_size = 40
+pixel_size = 0.0035
+modulate = Color(0.94, 0.85, 0.63, 1)
+outline_size = 2
+double_sided = false
+
+[node name="CeilingLamp" type="MeshInstance3D" parent="."]
+position = Vector3(0, 2.385, 1.65)
+mesh = SubResource("Lift_19")
+material_override = SubResource("CabinGlow")
+
+[node name="Light" type="OmniLight3D" parent="."]
+position = Vector3(0, 2.21, 1.65)
+light_color = Color(1, 0.78, 0.52, 1)
+light_energy = 0.9
+omni_range = 4.1
+shadow_enabled = true
+
+
+[node name="HallPanel" type="Node3D" parent="."]
+position = Vector3(0, 2.425, -0.035)
+
+[node name="Plate" type="MeshInstance3D" parent="HallPanel"]
+scale = Vector3(0.90, 0.60, 0.75)
+mesh = SubResource("Lift_18")
+material_override = SubResource("CabinDark")
+
+[node name="Display" type="Label3D" parent="HallPanel"]
+position = Vector3(0, 0, -0.036)
+rotation = Vector3(0, 3.141593, 0)
+text = "01 / 12"
+font_size = 40
+pixel_size = 0.0028
+modulate = Color(0.94, 0.85, 0.63, 1)
+outline_size = 2
+double_sided = false

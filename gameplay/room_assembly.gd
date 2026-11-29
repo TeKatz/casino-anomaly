@@ -9,6 +9,7 @@ const SECTIONS := ["Architecture", "RedCarpet", "SlotMachines", "GamingTables",
 const BUDGET_US := 2500
 const MAX_ATTACH_JOBS := 12
 
+var _sections: Array = SECTIONS
 var _root: Node3D
 var _jobs: Array[Dictionary] = []
 var _cursor := 0
@@ -18,7 +19,8 @@ var _split_children: Array[Node] = []
 var _split_cursor := 0
 var _attached := false
 
-func begin(hall: Node3D) -> void:
+func begin(hall: Node3D, sections: Array = SECTIONS) -> void:
+    _sections = sections
     _root = hall
     _root.set_meta("_streaming_assembly", true)
 
@@ -39,13 +41,27 @@ func _collect_owners(node: Node, subtree: Node, owners: Dictionary) -> void:
 func _advance_split(immediate: bool) -> bool:
     var started := Time.get_ticks_usec()
     var count := 0
-    while _section_cursor < SECTIONS.size():
+    while _section_cursor < _sections.size():
         if _split_parent == null:
-            _split_parent = _root.get_node_or_null(SECTIONS[_section_cursor])
+            _split_parent = _root.get_node_or_null(_sections[_section_cursor])
             if _split_parent == null:
                 _section_cursor += 1
                 continue
             _split_children = _split_parent.get_children()
+            # Custom room layouts may preserve nested section anchors so
+            # their children can be attached individually on later frames.
+            if _sections != SECTIONS:
+                var children: Array[Node] = []
+                for child in _split_children:
+                    var path := str(_root.get_path_to(child))
+                    var keep_anchor := false
+                    for section in _sections:
+                        if str(section) == path or str(section).begins_with(path + "/"):
+                            keep_anchor = true
+                            break
+                    if not keep_anchor:
+                        children.append(child)
+                _split_children = children
             _split_cursor = 0
         if _split_cursor >= _split_children.size():
             _split_children.clear()
@@ -66,7 +82,7 @@ func _advance_split(immediate: bool) -> bool:
 func advance(tree_root: Node, immediate: bool = false) -> bool:
     var started := Time.get_ticks_usec()
     var trace_start := Trace.begin()
-    if _section_cursor < SECTIONS.size():
+    if _section_cursor < _sections.size():
         var split_done := _advance_split(immediate)
         Trace.finish("casino.split_sections", trace_start)
         if not split_done or not immediate:
