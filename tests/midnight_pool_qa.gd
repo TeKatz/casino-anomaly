@@ -1,6 +1,8 @@
 extends SceneTree
 ## Midnight Pool architectural and loop QA.
 const POOL = preload("res://gameplay/midnight_pool/main.tscn")
+const POOL_PATH := "res://gameplay/midnight_pool/main.tscn"
+const LOBBY_PATH := "res://gameplay/tutorial.tscn"
 
 func _initialize() -> void:
     call_deferred("_run")
@@ -133,5 +135,90 @@ func _run() -> void:
         return
     pool.queue_free()
     await process_frame
+    if not await _test_lobby_entry():
+        return
     print("Casino Anomaly Midnight Pool QA PASS")
     root.get_node("AudioDirector").call("request_quit")
+
+
+func _wait_scene(path: String, loader: Node) -> bool:
+    var start := Time.get_ticks_msec()
+    while Time.get_ticks_msec() - start < 45000:
+        await process_frame
+        if bool(loader.get("failed")):
+            return false
+        if not bool(loader.get("active")):
+            return current_scene != null and current_scene.scene_file_path == path
+    return false
+
+
+func _test_lobby_entry() -> bool:
+    var loader := root.get_node("SceneLoader")
+    var profiles := root.get_node("ProfileManager")
+    var old_slot: int = profiles.get("active_slot")
+    var old_stats: Dictionary = profiles.get("stats")
+    profiles.set("active_slot", 1)
+    profiles.set("stats", {"classic_completions": 1})
+    if not loader.call("travel_to", LOBBY_PATH) or not await _wait_scene(LOBBY_PATH, loader):
+        _fail("Cannot load lobby for pool access regression")
+        return false
+    var lobby := current_scene as Node3D
+    var door := lobby.get_node("SideGalleries/WestGallery/AccessBays/ReservedAccess_1") as Node3D
+    var player := lobby.get_node("Player") as CharacterBody3D
+    var camera := player.get_node("Camera3D") as Camera3D
+    player.global_position = door.to_global(Vector3(0, 1.02, 2.0))
+    camera.look_at(door.to_global(Vector3(0, 1.55, 0)), Vector3.UP)
+    if not bool(lobby.call("_is_looking_at_access", door)):
+        _fail("Pool entrance cannot be targeted")
+        return false
+    var interact := InputEventAction.new()
+    interact.action = "casino_interact"
+    interact.pressed = true
+    lobby.call("_unhandled_input", interact)
+    if bool(loader.get("active")) or bool(lobby.call("_midnight_pool_unlocked")):
+        _fail("Pool door ignored the profile lock")
+        return false
+    profiles.set("stats", {"classic_completions": 1, "hotel_wing_completions": 1})
+    lobby.call("_refresh_hint")
+    lobby.call("_unhandled_input", interact)
+    if not bool(loader.get("active")) or str(loader.get("target_path")) != POOL_PATH:
+        _fail("Unlocked pool door did not start the scene transition")
+        return false
+    if not await _wait_scene(POOL_PATH, loader):
+        _fail("Pool scene transition failed")
+        return false
+    if bool(current_scene.get("debug_visit")):
+        _fail("Regular door incorrectly created a debug visit")
+        return false
+    current_scene.call("_return_to_lobby")
+    if not await _wait_scene(LOBBY_PATH, loader):
+        _fail("Pool return to lobby failed")
+        return false
+    profiles.set("stats", {"classic_completions": 1})
+    lobby = current_scene as Node3D
+    lobby.call("_refresh_hint")
+    var menu := lobby.get_node("Player/AnomalyDevMenu")
+    menu.call("_open_menu")
+    var button := menu.find_child("TestMidnightPool", true, false) as Button
+    if not bool(menu.get("open")) or button == null or not button.visible:
+        _fail("Lobby developer test entry missing")
+        return false
+    button.pressed.emit()
+    if not await _wait_scene(POOL_PATH, loader):
+        _fail("Developer pool entry did not load")
+        return false
+    if not bool(current_scene.get("debug_visit")) or paused:
+        _fail("Developer visit lost its isolation or retained pause")
+        return false
+    current_scene.call("_record_completion")
+    if int((profiles.get("stats") as Dictionary).get("midnight_pool_completions", 0)) != 0:
+        _fail("Developer visit wrote completion progress")
+        return false
+    profiles.set("active_slot", old_slot)
+    profiles.set("stats", old_stats)
+    var finished_scene := current_scene
+    current_scene = null
+    finished_scene.queue_free()
+    await process_frame
+    await process_frame
+    return true

@@ -10,7 +10,8 @@
     },
     {
       "script": "tests/midnight_pool_qa.gd",
-      "marker": "Casino Anomaly Midnight Pool QA PASS"
+      "marker": "Casino Anomaly Midnight Pool QA PASS",
+      "seconds": 240
     }
   ],
   "baseline": [

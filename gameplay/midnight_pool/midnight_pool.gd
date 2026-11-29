@@ -26,8 +26,11 @@ var choice_taken := false
 var _return_requested := false
 var fade_rect: ColorRect
 var _transitioning := false
+var debug_visit := false
 
 func _ready() -> void:
+	var loader := get_node_or_null("/root/SceneLoader")
+	debug_visit = loader != null and bool(loader.get("debug_visit")) and str(loader.get("target_path")) == scene_file_path
 	prompt = DoorPrompt.new()
 	add_child(prompt)
 	var dev := DevMenu.new()
@@ -217,6 +220,8 @@ func _return_to_lobby() -> void:
 		_fade_to(0.0, 0.35)
 
 func _record_completion() -> void:
+	if debug_visit:
+		return
 	var profiles := get_node_or_null("/root/ProfileManager")
 	if profiles == null or int(profiles.get("active_slot")) <= 0:
 		return
@@ -236,7 +241,10 @@ func debug_available_ids() -> Array[String]:
 func debug_select_next_anomaly(id: String) -> bool:
 	if phase != Phase.WALK:
 		return false
-	return state.force_next(id)
+	if not state.force_next(id):
+		return false
+	debug_visit = true
+	return true
 
 func debug_restore_random() -> bool:
 	if phase != Phase.WALK:
@@ -253,7 +261,10 @@ func get_phase() -> int:
 
 func pool_restart() -> void:
 	get_tree().paused = false
-	get_tree().change_scene_to_file("res://gameplay/midnight_pool/main.tscn")
+	var loader := get_node_or_null("/root/SceneLoader")
+	if loader != null and loader.travel_to("res://gameplay/midnight_pool/main.tscn", false, debug_visit):
+		phase = Phase.LEAVING
+		player.call("set_interaction_locked", true)
 
 func _exit_tree() -> void:
 	pass

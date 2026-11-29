@@ -1,6 +1,8 @@
 extends Node3D
 ## Main lobby: existing dialogue and casino handoff, plus the unlocked hotel wing.
 const HOTEL_SCENE := "res://gameplay/hotel_wing/main.tscn"
+const POOL_SCENE := "res://gameplay/midnight_pool/main.tscn"
+const DevMenu = preload("res://ui/anomaly_dev_menu.gd")
 const Controls = preload("res://gameplay/input_bindings.gd")
 const Loc = preload("res://gameplay/localization.gd")
 const Conversation = preload("res://gameplay/croupier_dialogue.gd")
@@ -46,6 +48,9 @@ func _ready() -> void:
     objective_hud = ObjectiveHUD.new()
     objective_hud.name = "ObjectiveHUD"
     player.add_child(objective_hud)
+    var dev := DevMenu.new()
+    dev.name = "AnomalyDevMenu"
+    player.add_child(dev)
     var settings = get_node_or_null("/root/GameSettings")
     if settings != null:
         settings.options_changed.connect(_on_settings_changed)
@@ -222,17 +227,30 @@ func _unhandled_input(event: InputEvent) -> void:
     if not enter_casino and not enter_hotel and not enter_midnight:
         return
     get_viewport().set_input_as_handled()
+    var target := POOL_SCENE if enter_midnight else (HOTEL_SCENE if enter_hotel else "res://gameplay/casino/main.tscn")
+    _travel_to_access(target, enter_casino)
+
+
+# Developer-only path, without changing the regular profile unlock.
+func debug_enter_midnight_pool() -> bool:
+    if changing or _loader_active() or is_dialogue_open() or get_tree().paused:
+        return false
+    return _travel_to_access(POOL_SCENE, false, true)
+
+
+func _travel_to_access(target: String, enter_casino: bool, test_visit: bool = false) -> bool:
     var journal := get_node_or_null("/root/CrashJournal")
     if journal != null:
-        journal.call("record", "hotel_door_interacted" if enter_hotel else "casino_door_interacted", {"conversation_completed": has_spoken})
+        var event_name := "midnight_pool_door_interacted" if target == POOL_SCENE else ("hotel_door_interacted" if target == HOTEL_SCENE else "casino_door_interacted")
+        journal.call("record", event_name, {"conversation_completed": has_spoken, "test_visit": test_visit})
     var loader := get_node_or_null("/root/SceneLoader")
-    var target := "res://gameplay/midnight_pool/main.tscn" if enter_midnight else (HOTEL_SCENE if enter_hotel else "res://gameplay/casino/main.tscn")
-    if loader == null or not loader.travel_to(target, enter_casino):
+    if loader == null or not loader.travel_to(target, enter_casino, test_visit):
         push_warning("Could not show the destination loading screen.")
-        return
+        return false
     player.call("interaction_vibration")
     changing = true
     _update_destination_marker(0.0)
     player.call("set_interaction_locked", true)
     door_prompt.call("set_prompt_visible", false)
     croupier.call("set_hint_visible", false)
+    return true

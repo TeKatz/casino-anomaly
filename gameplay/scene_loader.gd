@@ -9,7 +9,8 @@ const Controls = preload("res://gameplay/input_bindings.gd")
 const FitCenter = preload("res://ui/fit_centered_panel.gd")
 const Loc = preload("res://gameplay/localization.gd")
 const ButtonSkin = preload("res://ui/luminous_button.gd")
-const SCENES := ["res://gameplay/tutorial.tscn", "res://gameplay/casino/main.tscn", "res://gameplay/hotel_wing/main.tscn"]
+const POOL_SCENE := "res://gameplay/midnight_pool/main.tscn"
+const SCENES := ["res://gameplay/tutorial.tscn", "res://gameplay/casino/main.tscn", "res://gameplay/hotel_wing/main.tscn", POOL_SCENE]
 const BACKGROUND_SHADER = preload("res://ui/abstract_menu.gdshader")
 
 var overlay: Control
@@ -23,6 +24,7 @@ var retry_button: Button
 var return_button: Button
 var target_path := ""
 var finish_tutorial := false
+var debug_visit := false
 var active := false
 var requested := false
 var committing := false
@@ -183,8 +185,8 @@ func _build_screen() -> void:
     _refresh_locale()
 
 
-func travel_to(path: String, complete_intro: bool = false) -> bool:
-    if active or not SCENES.has(path):
+func travel_to(path: String, complete_intro: bool = false, test_visit: bool = false) -> bool:
+    if active or not SCENES.has(path) or (test_visit and path != POOL_SCENE):
         return false
     active = true
     failed = false
@@ -192,6 +194,7 @@ func travel_to(path: String, complete_intro: bool = false) -> bool:
     requested = false
     target_path = path
     finish_tutorial = complete_intro
+    debug_visit = test_visit
     elapsed = 0.0
     display_progress = 0.0
     _last_journal_progress = -1
@@ -319,6 +322,7 @@ func _finish() -> void:
     requested = false
     failed = false
     target_path = ""
+    debug_visit = false
 
 
 func _fail(detail: String) -> void:
@@ -339,8 +343,9 @@ func _retry() -> void:
         return
     var path := target_path
     var complete_intro := finish_tutorial
+    var test_visit := debug_visit
     _finish()
-    travel_to(path, complete_intro)
+    travel_to(path, complete_intro, test_visit)
 
 
 func _dismiss_error() -> void:

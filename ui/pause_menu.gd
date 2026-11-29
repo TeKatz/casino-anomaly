@@ -171,7 +171,7 @@ func _refresh_localization() -> void:
         var translation_key := str(button.get_meta("translation_key"))
         button.text = Loc.t(translation_key, self)
         if translation_key == "pause.load":
-            button.disabled = _hotel_scene() != null
+            button.disabled = _independent_scene() != null
     for section in section_labels:
         section.text = Loc.t(str(section.get_meta("translation_key")), self)
     confirmation.title = Loc.t("pause.save_title", self)
@@ -184,8 +184,8 @@ func _refresh_localization() -> void:
         key = "pause.confirm_new"
     elif confirmation_action == "load":
         key = "pause.confirm_load"
-    if confirmation_action == "new" and _hotel_scene() != null:
-        key = "hotel.restart_confirm"
+    if confirmation_action == "new" and _independent_scene() != null:
+        key = "pool.restart_confirm" if _independent_scene().has_method("pool_restart") else "hotel.restart_confirm"
     confirmation.dialog_text = Loc.t(key, self)
 
 
@@ -322,12 +322,12 @@ func _fade_panel(panel: Control) -> void:
     panel_tween.tween_property(panel, "modulate:a", 1.0, 0.24)
 
 
-func _hotel_scene() -> Node:
+func _independent_scene() -> Node:
     var scene := get_parent().get_parent()
-    return scene if scene != null and scene.has_method("hotel_restart") else null
+    return scene if scene != null and (scene.has_method("hotel_restart") or scene.has_method("pool_restart")) else null
 
 func _confirm_action(action: String) -> void:
-    if action == "load" and _hotel_scene() != null:
+    if action == "load" and _independent_scene() != null:
         return
     var state := get_node_or_null("/root/LoopState")
     if action == "load" and (state == null or not state.has_continue()):
@@ -345,10 +345,10 @@ func _confirm_action(action: String) -> void:
 
 
 func _run_action(action: String) -> void:
-    var hotel := _hotel_scene()
+    var hotel := _independent_scene()
     if hotel != null:
         if action == "new":
-            hotel.call("hotel_restart")
+            hotel.call("pool_restart" if hotel.has_method("pool_restart") else "hotel_restart")
         return
     var state := get_node_or_null("/root/LoopState")
     if state == null:

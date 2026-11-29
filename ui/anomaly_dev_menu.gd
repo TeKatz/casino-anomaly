@@ -47,6 +47,7 @@ var random_button: Button
 var close_button: Button
 var collision_toggle: CheckButton
 var level_filter: OptionButton
+var test_pool_button: Button
 
 
 func _ready() -> void:
@@ -78,6 +79,19 @@ func _loop() -> Node:
 	if scene.has_method("debug_catalog_entries"):
 		return scene
 	return scene.get_node_or_null("LoopController")
+
+
+func _lobby() -> Node:
+	var scene := get_parent().get_parent() if get_parent() != null else null
+	return scene if scene != null and scene.has_method("debug_enter_midnight_pool") else null
+
+
+func _start_pool_test() -> void:
+	var lobby := _lobby()
+	if lobby == null:
+		return
+	_close_menu()
+	lobby.call("debug_enter_midnight_pool")
 
 
 func _build_ui() -> void:
@@ -135,6 +149,12 @@ func _build_ui() -> void:
 	level_filter.add_item("Midnight Pool", 2)
 	level_filter.item_selected.connect(_on_level_selected)
 	stack.add_child(level_filter)
+	test_pool_button = Button.new()
+	test_pool_button.name = "TestMidnightPool"
+	test_pool_button.custom_minimum_size.y = 44
+	test_pool_button.pressed.connect(_start_pool_test)
+	stack.add_child(test_pool_button)
+	test_pool_button.hide()
 	search = LineEdit.new()
 	search.name = "AnomalySearch"
 	search.custom_minimum_size.y = 39
@@ -208,6 +228,20 @@ func _input(event: InputEvent) -> void:
 func _open_menu() -> void:
 	if open or get_tree().paused:
 		return
+	var loader := get_node_or_null("/root/SceneLoader")
+	if loader != null and bool(loader.get("active")):
+		return
+	var lobby := _lobby()
+	if lobby != null:
+		if bool(lobby.get("changing")) or bool(lobby.call("is_dialogue_open")):
+			return
+		open = true
+		level_filter.select(2)
+		_refresh()
+		visible = true
+		get_tree().paused = true
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+		return
 	var loop := _loop()
 	if loop == null or bool(loop.get("won")) or bool(loop.get("finishing")) or bool(loop.get("backrooms_active")):
 		return
@@ -249,7 +283,20 @@ func _toggle_collision_diagnostics(enabled: bool) -> void:
 func _refresh() -> void:
 	title_label.text = _word("title")
 	subtitle_label.text = _word("subtitle")
-	help_label.text = _word("staged") if bool(_loop().get("choice_taken")) else _word("help")
+	var lobby_mode := _lobby() != null
+	test_pool_button.visible = lobby_mode
+	test_pool_button.text = "MIDNIGHT POOL TESTEN" if _lang() == "de" else "TEST MIDNIGHT POOL"
+	level_filter.visible = not lobby_mode
+	search.visible = not lobby_mode
+	normal_button.visible = not lobby_mode
+	random_button.visible = not lobby_mode
+	count_label.visible = not lobby_mode
+	if lobby_mode:
+		subtitle_label.text = "LEVEL-TEST" if _lang() == "de" else "LEVEL TEST"
+		help_label.text = "Direktzugang ohne Freischaltung oder Profilfortschritt." if _lang() == "de" else "Direct access without unlock or profile progression."
+		status_label.text = ""
+	else:
+		help_label.text = _word("staged") if bool(_loop().get("choice_taken")) else _word("help")
 	search.placeholder_text = _word("search")
 	normal_button.text = _word("force_normal")
 	random_button.text = _word("restore_random")
