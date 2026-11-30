@@ -6,6 +6,8 @@ paths. Missing ZIP is a supported pre-upload state: no substitute audio is
 silently inserted. Never download copyrighted assets during game runtime.
 """
 import argparse
+from array import array
+import struct
 import hashlib
 import json
 import sys
@@ -25,17 +27,14 @@ HOTEL_SOURCE_URL = "https://incompetech.com/music/royalty-free/mp3-royaltyfree/N
 HOTEL_SOURCE_SHA256 = "c61435f6f86853b5aefcf4479f3a1266f8887da97d8022c8f1137798076129e4"
 HOTEL_SOURCE_BYTES = 8860758
 HOTEL_OUTPUT = "night_in_venice_gramophone.ogg"
-# Exact edit of the owner-approved original. Remove opening/closing fades
-# and overlap the two beat-aligned excerpts before joining the loop.
-HOTEL_FILTER = (
-    "[0:a]aformat=sample_rates=44100:channel_layouts=mono,"
-    "highpass=f=180,lowpass=f=4200,volume=0.72,asplit=3[m][t][h];"
-    "[m]atrim=start=2.13063:end=212.936,asetpts=PTS-STARTPTS[mid];"
-    "[t]atrim=start=212.936:end=213.98863,asetpts=PTS-STARTPTS[tail];"
-    "[h]atrim=start=1.078:end=2.13063,asetpts=PTS-STARTPTS[head];"
-    "[tail][head]acrossfade=d=1.05263:c1=tri:c2=tri[blend];"
-    "[mid][blend]concat=n=2:v=0:a=1[loop]"
-)
+# Decode once, then cut and crossfade exact PCM sample indices rather than
+# relying on FFmpeg filter timestamps/concat behaviour across versions.
+HOTEL_SAMPLE_RATE = 44100
+HOTEL_START_SAMPLE = 47540
+HOTEL_END_SAMPLE = 9390478
+HOTEL_CROSSFADE_SAMPLES = 46421
+HOTEL_LOOP_SAMPLES = HOTEL_END_SAMPLE - HOTEL_START_SAMPLE - HOTEL_CROSSFADE_SAMPLES
+HOTEL_FILTER = "highpass=f=180,lowpass=f=4200,volume=0.72"
 ARCHIVE_SHA256 = "51fda271b62575657d86a11390879db8f7f6468f3ea7166298045ff70a9d6d44"
 TRACKS = {
     "menu": {
@@ -114,6 +113,58 @@ def _verify_hotel_source(source: Path) -> None:
             raise ValueError("Night in Venice source SHA-256 differs from owner-approved MP3")
 
 
+def _crossfade_pcm(pcm: bytes, start: int, end: int, overlap: int) -> bytes:
+    if len(pcm) % 2:
+        raise ValueError("Invalid 16-bit PCM byte count")
+    samples = array("h")
+    samples.frombytes(pcm)
+    if sys.byteorder != "little":
+        samples.byteswap()
+    if not (0 <= start < end <= len(samples) and 2 <= overlap * 2 < end - start and overlap >= 2):
+        raise ValueError("Invalid hotel music sample boundaries")
+    # Start just after the incoming crossfade. The final crossfade joins
+    # the outgoing segment to the sample immediately before this start.
+    loop = samples[start + overlap:end - overlap]
+    for i in range(overlap):
+        loop.append(round((samples[end - overlap + i] * (overlap - 1 - i)
+                           + samples[start + i] * i) / (overlap - 1)))
+    if len(loop) != end - start - overlap:
+        raise ValueError("Incorrect hotel PCM loop sample count")
+    if sys.byteorder != "little":
+        loop.byteswap()
+    return loop.tobytes()
+
+
+def _verify_hotel_ogg(path: Path) -> None:
+    # Validate the identification packet and final granule position before
+    # publishing the file. No ffprobe dependency or duration rounding.
+    last_granule = None
+    with path.open("rb") as stream:
+        first = True
+        while True:
+            header = stream.read(27)
+            if not header:
+                break
+            if len(header) != 27 or header[:5] != b"OggS\x00":
+                raise ValueError("Invalid hotel Ogg page header")
+            segments = stream.read(header[26])
+            if len(segments) != header[26]:
+                raise ValueError("Truncated hotel Ogg segment table")
+            body = stream.read(sum(segments))
+            if len(body) != sum(segments):
+                raise ValueError("Truncated hotel Ogg page")
+            if first:
+                if len(body) < 16 or body[:7] != b"\x01vorbis" or body[11] != 1 or struct.unpack_from("<I", body, 12)[0] != HOTEL_SAMPLE_RATE:
+                    raise ValueError("Hotel Ogg must be mono 44.1 kHz Vorbis")
+                first = False
+            if header[5] & 4:
+                last_granule = struct.unpack_from("<Q", header, 6)[0]
+    if last_granule != HOTEL_LOOP_SAMPLES:
+        raise ValueError(f"Hotel Ogg granule mismatch: {last_granule}, expected {HOTEL_LOOP_SAMPLES}")
+    print(f"Hotel Ogg verified: mono, {HOTEL_SAMPLE_RATE} Hz, {last_granule} samples "
+          f"({last_granule / HOTEL_SAMPLE_RATE:.6f} seconds).")
+
+
 def import_hotel_audio(source: Path, output: Path) -> None:
     """Prepare a filtered, mono Ogg loop before editor import/export."""
     ffmpeg = shutil.which("ffmpeg")
@@ -140,22 +191,29 @@ def import_hotel_audio(source: Path, output: Path) -> None:
                 raise ValueError("Downloaded music does not match the approved file size")
             source.write_bytes(payload)
         _verify_hotel_source(source)
+        pcm = subprocess.check_output(
+            [ffmpeg, "-hide_banner", "-loglevel", "error", "-i", str(source),
+             "-map", "0:a:0", "-ac", "1", "-ar", str(HOTEL_SAMPLE_RATE),
+             "-af", HOTEL_FILTER, "-f", "s16le", "-c:a", "pcm_s16le", "pipe:1"]
+        )
+        loop = _crossfade_pcm(pcm, HOTEL_START_SAMPLE, HOTEL_END_SAMPLE, HOTEL_CROSSFADE_SAMPLES)
+        del pcm
+        if len(loop) != HOTEL_LOOP_SAMPLES * 2:
+            raise ValueError("Unexpected hotel loop byte count")
         staged = output / (HOTEL_OUTPUT + ".tmp")
         try:
             subprocess.run(
                 [ffmpeg, "-hide_banner", "-loglevel", "error", "-y",
-                 "-i", str(source), "-filter_complex", HOTEL_FILTER,
-                 "-map", "[loop]", "-c:a", "libvorbis", "-q:a", "4",
+                 "-f", "s16le", "-ar", str(HOTEL_SAMPLE_RATE), "-ac", "1",
+                 "-i", "pipe:0", "-c:a", "libvorbis", "-q:a", "4",
                  "-map_metadata", "-1",
                  "-metadata", "title=Night in Venice (Gramophone Loop)",
                  "-metadata", "artist=Kevin MacLeod",
                  "-metadata", "license=CC BY 4.0",
                  "-metadata", "comment=Mono, filtered and crossfaded for Casino Anomaly",
-                 "-f", "ogg", str(staged)], check=True
+                 "-f", "ogg", str(staged)], input=loop, check=True
             )
-            with staged.open("rb") as result:
-                if result.read(4) != b"OggS":
-                    raise ValueError("Hotel audio encoder did not produce Ogg")
+            _verify_hotel_ogg(staged)
             staged.replace(output / HOTEL_OUTPUT)
         finally:
             staged.unlink(missing_ok=True)

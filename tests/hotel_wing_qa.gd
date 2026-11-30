@@ -63,8 +63,17 @@ func _run() -> void:
         _fail("Missing hotel gramophone or persistent spatial voice")
         return
     var track := music.stream as AudioStreamOggVorbis
-    if track == null or not track.loop or absf(track.get_length() - 210.805) > 0.15 or music.bus != "AMBIENCE" or music.max_distance > 15.0:
-        _fail("Gramophone needs the prepared looping spatial music stream")
+    if track == null:
+        _fail("Gramophone Ogg stream missing or wrong resource type")
+        return
+    if not track.loop or not is_zero_approx(track.loop_offset):
+        _fail("Gramophone loop settings incorrect: loop=%s offset=%s" % [track.loop, track.loop_offset])
+        return
+    if absf(track.get_length() - 210.805374) > 0.15:
+        _fail("Gramophone imported duration differs: %.6f seconds (expected 210.805374)" % track.get_length())
+        return
+    if music.bus != "AMBIENCE" or music.max_distance > 15.0:
+        _fail("Gramophone spatial settings incorrect: bus=%s range=%s" % [music.bus, music.max_distance])
         return
     if not music.global_position.is_equal_approx((gramophone.get_node("SoundOrigin") as Marker3D).global_position):
         _fail("Gramophone voice is not anchored to the active room")
