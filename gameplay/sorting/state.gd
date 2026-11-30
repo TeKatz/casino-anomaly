@@ -75,6 +75,9 @@ var upgrades: Dictionary = {}
 var wallet := 0
 var lifetime_earned := 0
 var shift := 1
+var wave := 1
+var legacy_until := 0
+var value25_shift := 0
 var completed_shifts := 0
 var spent := 0
 var extra_earned := 0
@@ -92,7 +95,7 @@ func _init() -> void:
     reset()
 
 func kind(id: int) -> int:
-    return kinds[id] if id >= 0 and id < TOTAL else -1
+    return kinds[id] if id >= 0 and id < kinds.size() else -1
 
 func capacity() -> int:
     for pair in [["freight_cart", 300], ["container_cart", 180], ["industrial_cart", 100], ["heavy_cart", 65], ["cart", 35], ["large_basket", 28], ["basket", 20], ["pouch", 10]]:
@@ -128,10 +131,48 @@ func staff_rank() -> String:
     var index := 5 if completed_shifts >= 20 else (4 if completed_shifts >= 12 else (3 if completed_shifts >= 6 else (2 if completed_shifts >= 3 else (1 if completed_shifts >= 1 else 0))))
     return RANKS[index]
 
-func shift_type() -> String:
-    if shift < 3 or legacy_batch:
+static func _job_type(number: int, cutoff: int) -> String:
+    if number < 3:
         return "Regular Shift"
-    return ["Weekend Rush", "Tournament Cleanup", "VIP Night", "Maintenance Shift", "Grand Casino Event"][(shift - 3) % 5]
+    if number > cutoff and number >= 12 and (number - 12) % 6 == 0:
+        return "Jackpot Aftermath"
+    return ["Weekend Rush", "Tournament Cleanup", "VIP Night", "Maintenance Shift", "Grand Casino Event"][(number - 3) % 5]
+
+static func _job_total(number: int, cutoff: int) -> int:
+    if number <= cutoff:
+        return TOTAL
+    match _job_type(number, cutoff):
+        "Weekend Rush": return 2000
+        "Tournament Cleanup": return 3500
+        "VIP Night": return 1500
+        "Maintenance Shift": return 2500
+        "Grand Casino Event": return 5000
+        "Jackpot Aftermath": return 10000
+    return TOTAL
+
+func shift_type() -> String:
+    return "Regular Shift" if legacy_batch else _job_type(shift, legacy_until)
+
+func shift_total() -> int:
+    return _job_total(shift, legacy_until)
+
+func wave_count() -> int:
+    return ceili(float(shift_total()) / TOTAL)
+
+func batch_size() -> int:
+    return mini(TOTAL, shift_total() - (wave - 1) * TOTAL)
+
+func shift_done() -> int:
+    return (wave - 1) * TOTAL + sorted.size()
+
+func is_shift_complete() -> bool:
+    return wave == wave_count() and is_complete()
+
+static func _previous_work(number: int, cutoff: int) -> int:
+    var amount := 0
+    for previous in range(1, number):
+        amount += _job_total(previous, cutoff)
+    return amount
 
 func quota(k: int) -> int:
     return target_counts[k] if k >= 0 and k < target_counts.size() else 0
@@ -146,6 +187,7 @@ func _build_quotas() -> void:
         "VIP Night": target_counts.assign([120, 140, 160, 180, 280, 320, 0, 0])
         "Maintenance Shift": target_counts.assign([190, 190, 190, 210, 210, 210, 0, 0])
         "Grand Casino Event": target_counts.assign([150, 150, 180, 220, 240, 260, 0, 0])
+        "Jackpot Aftermath": target_counts.assign([160, 180, 200, 220, 220, 220, 0, 0])
     if shift >= 5:
         target_counts[4] -= 50
         target_counts[5] -= 50
@@ -154,6 +196,16 @@ func _build_quotas() -> void:
         target_counts[4] -= 40
         target_counts[5] -= 40
         target_counts[7] = 80
+    if batch_size() < TOTAL:
+        var remaining := batch_size()
+        var eligible: Array[int] = []
+        for k in range(target_counts.size()):
+            if target_counts[k] > 0:
+                eligible.append(k)
+            target_counts[k] = floori(float(target_counts[k] * batch_size()) / TOTAL)
+            remaining -= target_counts[k]
+        for i in range(remaining):
+            target_counts[eligible[i % eligible.size()]] += 1
 
 func card_count() -> int:
     return 16 if shift < 3 or legacy_batch else CARD_IDS.size()
@@ -161,7 +213,7 @@ func card_count() -> int:
 func condition(id: int) -> String:
     if shift < 3 or legacy_batch or kind(id) < 0:
         return ""
-    var roll := (id * 73 + shift * 31) % 100
+    var roll := (id * 73 + shift * 31 + (wave - 1) * 17) % 100
     var threshold := 18 if shift_type() == "Maintenance Shift" else 8
     if roll < threshold:
         return "Dirty"
@@ -199,7 +251,7 @@ func contract_target(index: int) -> int:
 func contract_progress(index: int) -> int:
     match index:
         0: return manual_shift
-        1: return counts[3]
+        1: return value25_shift
         2: return card_sorted.size()
     return 0
 
@@ -254,6 +306,8 @@ func _mark_sorted(id: int, by_machine: bool = false) -> void:
         return
     sorted[id] = true
     counts[kind(id)] += 1
+    if kind(id) == 3:
+        value25_shift += 1
     _credit(PAY)
     if by_machine:
         machine_total += 1
@@ -266,7 +320,7 @@ func _mark_sorted(id: int, by_machine: bool = false) -> void:
         "VIP": _bonus(5)
     if upgrades.has("packaging") and counts[kind(id)] % 100 == 0:
         _bonus(20 + (30 if upgrades.has("packaging_plus") else 0))
-    if is_complete():
+    if is_shift_complete():
         completed_shifts += 1
         _credit(SHIFT_BONUS)
 
@@ -313,12 +367,17 @@ func return_held() -> Array[int]:
     return ids
 
 func is_complete() -> bool:
-    return sorted.size() == TOTAL
+    return sorted.size() == batch_size()
 
 func next_shift() -> bool:
     if not is_complete() or not held.is_empty() or not queued.is_empty():
         return false
+    if wave < wave_count():
+        wave += 1
+        _reset_batch(false)
+        return true
     shift += 1
+    wave = 1
     legacy_batch = false
     _reset_batch()
     return true
@@ -327,6 +386,8 @@ func reset() -> void:
     wallet = 0
     lifetime_earned = 0
     shift = 1
+    wave = 1
+    legacy_until = 0
     completed_shifts = 0
     spent = 0
     extra_earned = 0
@@ -337,12 +398,14 @@ func reset() -> void:
     upgrades.clear()
     _reset_batch()
 
-func _reset_batch() -> void:
-    manual_shift = 0
+func _reset_batch(new_shift: bool = true) -> void:
+    if new_shift:
+        manual_shift = 0
+        value25_shift = 0
+        claimed.clear()
+        card_held = -1
+        card_sorted.clear()
     treated.clear()
-    claimed.clear()
-    card_held = -1
-    card_sorted.clear()
     held.clear()
     queued.clear()
     sorted.clear()
@@ -354,7 +417,7 @@ func _reset_batch() -> void:
         for i in range(quota(k)):
             kinds.append(k)
     var rng := RandomNumberGenerator.new()
-    rng.seed = BATCH_SEED + shift - 1
+    rng.seed = BATCH_SEED + shift - 1 + (wave - 1) * 100003
     for i in range(kinds.size() - 1, 0, -1):
         var j := rng.randi_range(0, i)
         var old := kinds[i]
@@ -364,7 +427,7 @@ func _reset_batch() -> void:
 ## JSON-safe snapshot. Economy is derived from completed work and purchases
 ## on restore, so a partially written or inconsistent save cannot double-pay.
 func snapshot() -> Dictionary:
-    return {"schema": 2, "total": TOTAL, "shift": shift, "spent": spent, "extra_earned": extra_earned,
+    return {"schema": 3, "total": TOTAL, "shift": shift, "wave": wave, "legacy_until": legacy_until, "value25_shift": value25_shift, "spent": spent, "extra_earned": extra_earned,
         "manual_total": manual_total, "machine_total": machine_total, "cards_total": cards_total, "manual_shift": manual_shift,
         "treated": treated.keys(), "claimed": claimed.keys(), "legacy_batch": legacy_batch,
         "upgrades": upgrades.keys(), "held": held.duplicate(),
@@ -377,13 +440,23 @@ func _integer(value: Variant, low: int, high: int) -> bool:
 func restore(data: Variant) -> bool:
     if not data is Dictionary:
         return false
-    if data.get("schema") not in [1, 2] or data.get("total") != TOTAL or not _integer(data.get("shift"), 1, 100000):
+    if data.get("schema") not in [1, 2, 3] or data.get("total") != TOTAL or not _integer(data.get("shift"), 1, 100000):
         return false
     var next_upgrades: Dictionary = {}
     var saved_upgrades: Variant = data.get("upgrades")
     if not saved_upgrades is Array or saved_upgrades.size() > UPGRADES.size():
         return false
     var legacy := data.get("schema") == 1
+    var old_schedule := data.get("schema") != 3
+    var next_shift_number := int(data["shift"])
+    var cutoff: Variant = next_shift_number if old_schedule else data.get("legacy_until")
+    if not _integer(cutoff, 0, next_shift_number):
+        return false
+    var job_total := _job_total(next_shift_number, int(cutoff))
+    var next_wave: Variant = 1 if old_schedule else data.get("wave")
+    if not _integer(next_wave, 1, ceili(float(job_total) / TOTAL)):
+        return false
+    var active_size := mini(TOTAL, job_total - (int(next_wave) - 1) * TOTAL)
     var calculated_spent := 0
     for id in saved_upgrades:
         if not id is String or not UPGRADES.has(id) or next_upgrades.has(id):
@@ -400,11 +473,11 @@ func restore(data: Variant) -> bool:
     var lists: Dictionary = {}
     for key in ["held", "queued", "sorted"]:
         var raw: Variant = data.get(key)
-        if not raw is Array or raw.size() > TOTAL:
+        if not raw is Array or raw.size() > active_size:
             return false
         var clean: Array[int] = []
         for value in raw:
-            if not _integer(value, 0, TOTAL - 1) or seen.has(int(value)):
+            if not _integer(value, 0, active_size - 1) or seen.has(int(value)):
                 return false
             seen[int(value)] = true
             clean.append(int(value))
@@ -425,25 +498,25 @@ func restore(data: Variant) -> bool:
         if not _integer(value, 0, saved_card_limit - 1) or int(value) == int(next_card_held) or clean_cards.has(int(value)):
             return false
         clean_cards[int(value)] = true
-    var next_shift_number := int(data["shift"])
     var finished_count: int = lists["sorted"].size()
-    var finished := finished_count == TOTAL
-    var earned := (next_shift_number - 1) * (TOTAL * PAY + SHIFT_BONUS) + finished_count * PAY + (SHIFT_BONUS if finished else 0)
+    var shift_work := (int(next_wave) - 1) * TOTAL + finished_count
+    var finished := shift_work == job_total
+    var total_sorted := _previous_work(next_shift_number, int(cutoff)) + shift_work
+    var earned := total_sorted * PAY + (next_shift_number - 1 + (1 if finished else 0)) * SHIFT_BONUS
     var next_spent: Variant = calculated_spent if legacy else data.get("spent")
     var next_extra: Variant = 0 if legacy else data.get("extra_earned")
-    var total_sorted := (next_shift_number - 1) * TOTAL + finished_count
     var next_manual: Variant = total_sorted if legacy else data.get("manual_total")
     var next_machine: Variant = 0 if legacy else data.get("machine_total")
     var next_manual_shift: Variant = finished_count if legacy else data.get("manual_shift")
     var next_cards: Variant = clean_cards.size() if legacy else data.get("cards_total")
     if not _integer(next_extra, 0, 1000000000) or not _integer(next_spent, 0, earned + int(next_extra)):
         return false
-    if not _integer(next_manual, 0, total_sorted) or not _integer(next_machine, 0, total_sorted) or int(next_manual) + int(next_machine) != total_sorted or not _integer(next_manual_shift, 0, finished_count) or not _integer(next_cards, clean_cards.size(), next_shift_number * CARD_IDS.size()):
+    if not _integer(next_manual, 0, total_sorted) or not _integer(next_machine, 0, total_sorted) or int(next_manual) + int(next_machine) != total_sorted or not _integer(next_manual_shift, 0, shift_work) or not _integer(next_cards, clean_cards.size(), next_shift_number * CARD_IDS.size()):
         return false
     var extra_lists: Dictionary = {}
     for key in ["treated", "claimed"]:
         var raw: Variant = [] if legacy else data.get(key)
-        var upper := TOTAL - 1 if key == "treated" else CONTRACT_TARGETS.size() - 1
+        var upper := active_size - 1 if key == "treated" else CONTRACT_TARGETS.size() - 1
         if not raw is Array or raw.size() > upper + 1:
             return false
         var clean: Dictionary = {}
@@ -454,8 +527,12 @@ func restore(data: Variant) -> bool:
         extra_lists[key] = clean
     if not legacy and not data.get("legacy_batch") is bool:
         return false
+    if not old_schedule and not _integer(data.get("value25_shift"), 0, shift_work):
+        return false
     # Validation is complete. Only now replace the live state.
     shift = next_shift_number
+    wave = int(next_wave)
+    legacy_until = int(cutoff)
     upgrades = next_upgrades
     legacy_batch = legacy or bool(data.get("legacy_batch", false))
     _reset_batch()
@@ -464,6 +541,7 @@ func restore(data: Variant) -> bool:
     for id in lists["sorted"]:
         sorted[id] = true
         counts[kind(id)] += 1
+    value25_shift = counts[3] if old_schedule else int(data["value25_shift"])
     card_held = int(next_card_held)
     card_sorted = clean_cards
     spent = int(next_spent)

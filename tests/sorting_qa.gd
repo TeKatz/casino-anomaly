@@ -123,6 +123,26 @@ func _run() -> void:
     if not advanced.card_pick(51) or advanced.card_deposit(3) != 51:
         _fail("Full deck suit mapping failed")
         return
+    var large_job := State.new()
+    large_job.shift = 3
+    large_job.call("_reset_batch")
+    if large_job.shift_total() != 2000 or large_job.wave_count() != 2 or large_job.batch_size() != 1200:
+        _fail("Multi-delivery shift planning failed")
+        return
+    for id in range(large_job.batch_size()):
+        large_job.pick(id)
+        large_job.service_held()
+        large_job.deposit(large_job.kind(id))
+    if not large_job.is_complete() or large_job.is_shift_complete() or large_job.completed_shifts != 0 or not large_job.next_shift() or large_job.wave != 2 or large_job.batch_size() != 800 or large_job.kinds.size() != 800 or large_job.shift_done() != 1200:
+        _fail("Delivery transitions or final batch size failed")
+        return
+    for id in range(large_job.batch_size()):
+        large_job.pick(id)
+        large_job.service_held()
+        large_job.deposit(large_job.kind(id))
+    if not large_job.is_shift_complete() or large_job.shift_done() != 2000 or large_job.completed_shifts != 1:
+        _fail("Large shift completion failed")
+        return
     var restored := State.new()
     if not restored.restore(JSON.parse_string(JSON.stringify(snapshot))) or restored.snapshot() != snapshot or restored.wallet != state.wallet:
         _fail("JSON save round-trip failed")

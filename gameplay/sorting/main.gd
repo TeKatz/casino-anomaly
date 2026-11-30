@@ -156,7 +156,7 @@ func _ready() -> void:
     _build_hud()
     _refresh_hud()
     if state.is_complete():
-        _feedback("sorting.complete")
+        _delivery_feedback()
 
 func _material(color: Color, roughness: float, metallic: float = 0.0) -> StandardMaterial3D:
     var material := StandardMaterial3D.new()
@@ -328,10 +328,12 @@ func _sync_board(reconfigure: bool = true) -> void:
     if reconfigure:
         field.configure(visuals, state)
     for id in range(chips.size()):
-        var available := not state.sorted.has(id) and not state.held.has(id) and not state.queued.has(id)
+        var active := id < state.batch_size()
+        var available := active and not state.sorted.has(id) and not state.held.has(id) and not state.queued.has(id)
         chips[id].visible = available
         chips[id].collision_layer = 2 if available else 0
-        field.set_chip(id, source_poses[id], available)
+        if active:
+            field.set_chip(id, source_poses[id], available)
         _sync_special_marker(id, available)
     var positions: Array[int] = []
     positions.resize(State.VALUES.size())
@@ -725,7 +727,7 @@ func _claim_contract(index: int) -> void:
         _refresh_shop()
 
 func _refresh_shop() -> void:
-    shop_summary.text = "%s  |  %s  |  Manual %d  ·  Machine %d  ·  Cards %d" % [state.staff_rank(), state.shift_type(), state.manual_total, state.machine_total, state.cards_total]
+    shop_summary.text = "%s  |  %s  ·  %d chips  |  Manual %d  ·  Machine %d  ·  Cards %d" % [state.staff_rank(), state.shift_type(), state.shift_total(), state.manual_total, state.machine_total, state.cards_total]
     for index in range(contract_buttons.size()):
         var button := contract_buttons[index]
         var goal: int = state.contract_target(index)
@@ -762,6 +764,7 @@ func _refresh_shop() -> void:
             status.text = Loc.t("sorting.available", self)
             status.modulate = Color("#75c899")
     next_button.disabled = not state.is_complete()
+    next_button.text = Loc.t("sorting.next", self) if state.wave == state.wave_count() else "Next delivery (%d/%d)" % [state.wave + 1, state.wave_count()]
 
 func _set_shop(value: bool) -> void:
     shop_open = value
@@ -1052,7 +1055,10 @@ func _interact(target: StaticBody3D) -> void:
             _mark_dirty()
             sfx.play_event("deposit")
             _refresh_hud()
-            _feedback("sorting.complete" if state.is_complete() else "sorting.batch", moved.size())
+            if state.is_complete():
+                _delivery_feedback()
+            else:
+                _feedback("sorting.batch", moved.size())
 
 func _sort_one() -> void:
     var id := state.process_one()
@@ -1065,7 +1071,7 @@ func _sort_one() -> void:
     sfx.play_event("deposit", true)
     _refresh_hud()
     if state.is_complete():
-        _feedback("sorting.complete")
+        _delivery_feedback()
 
 func _return_chip() -> void:
     var ids := state.return_held()
@@ -1083,6 +1089,12 @@ func _return_chip() -> void:
         _refresh_hud()
         _feedback("sorting.returned")
 
+func _delivery_feedback() -> void:
+    if state.is_shift_complete():
+        _feedback("sorting.complete")
+    else:
+        _show_service_message("Delivery complete! Request the next delivery at equipment.")
+
 func _show_service_message(value: String) -> void:
     message.text = value
     message.modulate = Color("#f5e3b9")
@@ -1091,8 +1103,9 @@ func _show_service_message(value: String) -> void:
     toast_panel.show()
 
 func _refresh_hud() -> void:
-    progress.text = Loc.t("sorting.progress", self) % [state.sorted.size(), State.TOTAL]
-    progress_bar.value = state.sorted.size()
+    progress.text = Loc.t("sorting.progress", self) % [state.shift_done(), state.shift_total()]
+    progress_bar.max_value = state.shift_total()
+    progress_bar.value = state.shift_done()
     capacity_bar.max_value = state.capacity()
     capacity_bar.value = state.held.size()
     for k in range(State.VALUES.size()):
@@ -1105,6 +1118,8 @@ func _refresh_hud() -> void:
         bin_labels[k].text = "%s  |  LOCKED" % State.VALUES[k] if state.quota(k) == 0 else "%s  |  %d / %d" % [State.VALUES[k], state.counts[k], state.quota(k)]
         bin_labels[k].modulate = Color("#8be4a5") if state.quota(k) > 0 and state.counts[k] == state.quota(k) else Color("#f5e3b9")
     shift_label.text = Loc.t("sorting.shift_label", self) % state.shift
+    if state.wave_count() > 1:
+        shift_label.text += " · %d/%d" % [state.wave, state.wave_count()]
     wallet_label.text = "%d CR" % state.wallet
     economy_label.text = "Queue %d/%d" % [state.queued.size(), state.sorter_capacity()]
     queue_line.visible = not state.queued.is_empty()
@@ -1193,7 +1208,10 @@ func _next_shift() -> void:
         return
     _reset_board()
     _set_shop(false)
-    _feedback("sorting.shift_started")
+    if state.wave > 1:
+        _show_service_message("Delivery %d / %d ready" % [state.wave, state.wave_count()])
+    else:
+        _feedback("sorting.shift_started")
 
 func _restart() -> void:
     state.reset()

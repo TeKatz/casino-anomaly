@@ -23,9 +23,10 @@ func configure(visuals: RefCounted, state: RefCounted) -> void:
     offsets.append(Transform3D.IDENTITY)
     offsets.append(Transform3D(Basis.IDENTITY, Vector3(0, 0.0105, 0)))
     offsets.append(Transform3D(Basis(Vector3.RIGHT, -PI / 2.0), Vector3(0, 0.012, 0)))
-    slot_by_id.resize(State.TOTAL)
-    kind_by_id.resize(State.TOTAL)
-    visible_by_id.resize(State.TOTAL)
+    var active: int = state.call("batch_size")
+    slot_by_id.resize(active)
+    kind_by_id.resize(active)
+    visible_by_id.resize(active)
     var ink := StandardMaterial3D.new()
     ink.albedo_color = Color("#241d17")
     ink.roughness = 0.8
@@ -60,7 +61,7 @@ func configure(visuals: RefCounted, state: RefCounted) -> void:
     var next_slot: Array[int] = []
     next_slot.resize(State.VALUES.size())
     next_slot.fill(0)
-    for id in range(State.TOTAL):
+    for id in range(active):
         var kind: int = state.call("kind", id)
         kind_by_id[id] = kind
         slot_by_id[id] = next_slot[kind]
@@ -81,4 +82,4 @@ func show_chip(id: int, shown: bool) -> void:
     set_chip(id, transforms[id], shown)
 
 func is_chip_visible(id: int) -> bool:
-    return visible_by_id[id] == 1
+    return id >= 0 and id < visible_by_id.size() and visible_by_id[id] == 1
