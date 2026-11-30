@@ -352,7 +352,7 @@ func build_executive_module(parent: Node3D) -> Node3D:
     parent.add_child(module)
     var turquoise := _emissive(Color("#63d6c6"), 0.9)
     for side in [-1.0, 1.0]:
-        var z := side * 0.53
+        var z: float = float(side) * 0.53
         _bevel_case(module, Vector3(0.55, -0.02, z), Vector3(0.12, 0.28, 0.13), 0.025, dark)
         _box(module, Vector3(0.616, -0.02, z), Vector3(0.013, 0.21, 0.095), brass)
         for i in range(4):

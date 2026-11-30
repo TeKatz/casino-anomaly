@@ -453,6 +453,16 @@ func _run() -> void:
     if workspace.get_node_or_null("EquipmentDesk/EquipmentStoreModel/ServiceTerminal") == null or workspace.get_node_or_null("Career_sorter/AutomaticSorter/ChipSorterModel/HopperRotor") == null:
         _fail("Rebuilt store terminal and open sorter hopper missing")
         return
+    var executive: Node3D = scene.get("executive_module")
+    var hopper_samples: Array = scene.get("hopper_samples")
+    var pack_samples: Array = scene.get("packaging_samples")
+    if executive == null or executive.visible or hopper_samples.size() != 8 or pack_samples.size() != 4:
+        _fail("Executive retrofit or bounded machine presentation missing")
+        return
+    for sample in hopper_samples + pack_samples:
+        if sample.visible or sample is CollisionObject3D:
+            _fail("Idle presentation samples must be hidden and non-interactive")
+            return
     var plate_nodes := workspace.find_children("MountedPlate*", "Node3D", true, false)
     if plate_nodes.size() < 24 or not workspace.find_children("FramedStationSign*", "Node3D", true, false).is_empty():
         _fail("Mounted plates missing or freestanding signs survived")

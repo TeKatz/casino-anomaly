@@ -176,6 +176,7 @@ var hopper_samples: Array[Node3D] = []
 var packaging_samples: Array[Node3D] = []
 var packaging_status: StandardMaterial3D
 var packaging_remaining := 0.0
+var packaging_ready := false
 
 func _ready() -> void:
     save_enabled = DisplayServer.get_name() != "headless"
@@ -1370,7 +1371,7 @@ func _update_station_fx(delta: float) -> void:
             sample.hide()
         sample.position.y = 0.61 + (sin(pack_phase * PI) * 0.08 if packing and not reduced else 0.0)
         sample.rotation.y = pack_phase * 0.65 if packing and not reduced else 0.0
-    var pack_energy := 1.5 if packing else (0.65 if state.ready_racks() > 0 else 0.18)
+    var pack_energy := 1.5 if packing else (0.65 if packaging_ready else 0.18)
     packaging_status.emission_energy_multiplier = lerpf(packaging_status.emission_energy_multiplier, pack_energy, 1.0 if reduced else 1.0 - exp(-delta * 9.0))
     for k in range(bin_flash.size()):
         bin_flash[k] = maxf(0.0, bin_flash[k] - delta)
@@ -1728,7 +1729,9 @@ func _refresh_hud() -> void:
         card_status.text += "  ·  " + state.card_name(state.card_held)
     if state.side_held_job >= 0:
         card_status.text += "  ·  %s %d/%d" % [Loc.t("sorting.content.side." + State.SIDE_NAMES[state.side_held_job], self), state.side_held.size(), state.side_capacity(state.side_held_job)]
-    pack_label.text = Loc.t("sorting.plate.pack", self) % state.ready_racks()
+    var racks_ready := state.ready_racks()
+    packaging_ready = racks_ready > 0 or state.can_package_deck()
+    pack_label.text = Loc.t("sorting.plate.pack", self) % racks_ready
     if state.can_package_deck():
         pack_label.text += "\n" + Loc.t("sorting.plate.deck", self)
     trophy_label.text = Loc.t("sorting.plate.collection", self) % state.collectibles_total
