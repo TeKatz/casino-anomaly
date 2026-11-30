@@ -58,6 +58,7 @@ func _ready() -> void:
     # Loading a run is a contextual action inside the selected profile.
     $CenterPanel/Content/Stack/ContinueButton.visible = false
     $CenterPanel/Content/Stack/PlayButton.pressed.connect(_on_play)
+    $CenterPanel/Content/Stack/SortingButton.pressed.connect(_on_sorting)
     MenuStyle.attach_sound($CenterPanel/Content/Stack/ContinueButton, "confirmation")
     $CenterPanel/Content/Stack/ContinueButton.pressed.connect(_on_continue)
     $CenterPanel/Content/Stack/SettingsButton.pressed.connect(_open_settings)
@@ -125,6 +126,7 @@ func _localize_ui() -> void:
     (stack.get_node("Title") as Label).text = Loc.t("menu.choose", self)
     var buttons := {
         "new_game": "PlayButton", "continue": "ContinueButton",
+        "sorting": "SortingButton",
         "settings": "SettingsButton", "credits": "CreditsButton",
         "check_updates": "UpdateButton", "install_update": "InstallButton",
         "quit": "QuitButton"
@@ -140,6 +142,10 @@ func _on_play() -> void:
     var slot := int(profile_panel.get("selected_slot"))
     var occupied := bool(profile_panel.call("is_selected_occupied"))
     profile_side_cards.call("sync_selection", slot, occupied, true)
+
+
+func _on_sorting() -> void:
+    _fade_to_scene("res://gameplay/sorting/main.tscn")
 
 
 func _on_continue() -> void:

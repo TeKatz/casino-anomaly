@@ -60,6 +60,11 @@
       "script": "tests/classic_distribution_qa.gd",
       "marker": "Casino Anomaly Classic room distribution QA PASS",
       "seconds": 120
+    },
+    {
+      "script": "tests/sorting_qa.gd",
+      "marker": "Casino Anomaly independent sorting QA PASS",
+      "seconds": 240
     }
   ],
   "intro-audio": [

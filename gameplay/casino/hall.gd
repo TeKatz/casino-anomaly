@@ -61,6 +61,7 @@ func _ready() -> void:
 
 func initialize_streamed_hall() -> void:
     var showcase := has_meta("_menu_showcase")
+    var sorting := has_meta("_sorting_mode")
     wood = OAK.duplicate() as StandardMaterial3D
     wood.uv1_scale = Vector3.ONE
     wood.cull_mode = BaseMaterial3D.CULL_DISABLED
@@ -101,7 +102,8 @@ func initialize_streamed_hall() -> void:
         _make_architecture()
     if carpeting.get_child_count() == 0:
         _make_carpet()
-    _make_slots()
+    if not sorting:
+        _make_slots()
     if bar_area.get_child_count() == 0:
         _make_bar()
     # The authored bar shelves may have been moved or deleted in Godot.
@@ -120,7 +122,7 @@ func initialize_streamed_hall() -> void:
     # Also show it when artists preview/play gameplay/casino/main.tscn directly in Godot.
     # It remains a generated, ownerless node; the authored scene and the
     # carefully tuned baked lighting stay untouched.
-    if not has_node("NeonLevelSign") and not has_meta("_baking_room") and not showcase:
+    if not has_node("NeonLevelSign") and not has_meta("_baking_room") and not showcase and not sorting:
         var neon := NeonLevelSign.new() as Node3D
         neon.name = "NeonLevelSign"
         if Engine.is_editor_hint():
@@ -139,7 +141,7 @@ func initialize_streamed_hall() -> void:
     # scene viewport. Editor previews are transient, internal, and ownerless:
     # no duplicate probe nodes are serialized into gameplay/casino/main.tscn. Gameplay still
     # receives one room-local rig per active/streamed room.
-    if not has_node("VoxelGIRig") and not showcase:
+    if not has_node("VoxelGIRig") and not showcase and not sorting:
         var gi_rig := VoxelRig.new() as Node3D
         gi_rig.name = "VoxelGIRig"
         if Engine.is_editor_hint():
@@ -148,7 +150,7 @@ func initialize_streamed_hall() -> void:
             add_child(gi_rig)
 
     # Runtime-only positional sound, with no extra editor scene objects.
-    if not Engine.is_editor_hint() and not has_meta("_baking_room") and not showcase:
+    if not Engine.is_editor_hint() and not has_meta("_baking_room") and not showcase and not sorting:
         var soundscape := RoomSoundscape.new() as Node3D
         soundscape.name = "RoomSoundscape"
         add_child(soundscape)
@@ -156,7 +158,7 @@ func initialize_streamed_hall() -> void:
     # Keep the designer-authored scene untouched. The game controller and
     # choice doors exist only in a started/continued run, not in editor mode.
     # The offline VoxelGI bake must never generate a live run controller.
-    if not Engine.is_editor_hint() and not has_meta("_baking_room") and not showcase:
+    if not Engine.is_editor_hint() and not has_meta("_baking_room") and not showcase and not sorting:
         var state = get_node_or_null("/root/LoopState")
         if state != null and state.active and state.tutorial_done and not state.finished \
                 and not has_meta("_streaming_standby"):

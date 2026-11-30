@@ -12,7 +12,7 @@ const ButtonSkin = preload("res://ui/luminous_button.gd")
 const POOL_SCENE := "res://gameplay/midnight_pool/main.tscn"
 # Frozen prototype. Re-enable only after the dedicated pool acceptance pass.
 const POOL_PUBLIC_ACCESS := false
-const SCENES := ["res://gameplay/tutorial.tscn", "res://gameplay/casino/main.tscn", "res://gameplay/hotel_wing/main.tscn", POOL_SCENE]
+const SCENES := ["res://gameplay/tutorial.tscn", "res://gameplay/casino/main.tscn", "res://gameplay/hotel_wing/main.tscn", POOL_SCENE, "res://gameplay/sorting/main.tscn"]
 const BACKGROUND_SHADER = preload("res://ui/abstract_menu.gdshader")
 
 var overlay: Control
@@ -224,7 +224,7 @@ func _use_parallel_dependencies(path: String, complete_intro: bool, headless: bo
     # The entrance activation has also hung after a successful threaded
     # request. Serialize dependency workers on both affected routes, not
     # the background request itself. Keep direct casino loads unchanged.
-    return not headless and path != "res://gameplay/tutorial.tscn" and not (path == "res://gameplay/casino/main.tscn" and complete_intro)
+    return not headless and path != "res://gameplay/sorting/main.tscn" and path != "res://gameplay/tutorial.tscn" and not (path == "res://gameplay/casino/main.tscn" and complete_intro)
 
 
 func _begin_loading() -> void:

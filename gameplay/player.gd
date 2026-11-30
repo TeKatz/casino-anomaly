@@ -45,9 +45,10 @@ func _ready() -> void:
     if _options != null:
         _options.options_changed.connect(_on_option_changed)
         _on_option_changed("")
-    var pause_menu := PauseMenu.new()
-    pause_menu.name = "InGameMenu"
-    add_child(pause_menu)
+    if not has_meta("_sorting_player"):
+        var pause_menu := PauseMenu.new()
+        pause_menu.name = "InGameMenu"
+        add_child(pause_menu)
     var comfort := ComfortHUD.new()
     comfort.name = "ComfortHUD"
     add_child(comfort)
@@ -56,7 +57,7 @@ func _ready() -> void:
     # repeated Player instances during room streaming do not restart tone.
     var sound := get_node_or_null("/root/AudioDirector")
     if sound != null:
-        sound.set_world_ambience_enabled(true)
+        sound.set_world_ambience_enabled(not has_meta("_sorting_player"))
     Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
