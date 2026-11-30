@@ -57,6 +57,25 @@ func _run() -> void:
     await physics_frame
     var player := hotel.get_node("Player") as CharacterBody3D
     var room := hotel.get_node("Room") as Node3D
+    var gramophone := room.get_node_or_null("UpperFloor/WestAlcove/ReadingFurnishings/ReadingTable/Gramophone") as Node3D
+    var music := hotel.get_node_or_null("GramophoneMusic") as AudioStreamPlayer3D
+    if gramophone == null or not gramophone.has_node("Model") or not gramophone.has_node("SoundOrigin") or music == null:
+        _fail("Missing hotel gramophone or persistent spatial voice")
+        return
+    var track := music.stream as AudioStreamOggVorbis
+    if track == null or not track.loop or absf(track.get_length() - 210.805) > 0.15 or music.bus != "AMBIENCE" or music.max_distance > 15.0:
+        _fail("Gramophone needs the prepared looping spatial music stream")
+        return
+    if not music.global_position.is_equal_approx((gramophone.get_node("SoundOrigin") as Marker3D).global_position):
+        _fail("Gramophone voice is not anchored to the active room")
+        return
+    if not room.find_children("*", "AudioStreamPlayer3D", true, false).is_empty():
+        # No room-owned gramophone voice may play during preloading.
+        for voice in room.find_children("*", "AudioStreamPlayer3D", true, false):
+            if voice.name == "GramophoneMusic":
+                _fail("Streamed room owns a duplicate gramophone voice")
+                return
+    var music_id := music.get_instance_id()
     var probe := room.get_node("HotelVoxelGI") as VoxelGI
     if probe.visible and probe.data == null:
         _fail("Empty VoxelGI probe is active")
@@ -473,6 +492,11 @@ func _run() -> void:
         _fail("Elevator did not hand off to forced next anomaly")
         return
     var second := hotel.get("room") as Node3D
+    var next_music := hotel.get_node_or_null("GramophoneMusic") as AudioStreamPlayer3D
+    var next_anchor := second.get_node("UpperFloor/WestAlcove/ReadingFurnishings/ReadingTable/Gramophone/SoundOrigin") as Marker3D
+    if next_music == null or next_music.get_instance_id() != music_id or next_music.stream != track or not next_music.global_position.is_equal_approx(next_anchor.global_position):
+        _fail("Gramophone voice was replaced or left behind during hotel handoff")
+        return
     var next_city := second.get_node_or_null("CityExterior") as Node3D
     if next_city == null or not next_city.is_visible_in_tree() or not next_city.has_node("Near/WestResidential/MainMass") or not next_city.has_node("Far/NorthCenter/MainMass") or not next_city.has_node("LateralDistricts/East/Tower10/MainMass"):
         _fail("City exterior did not survive staged room assembly and elevator handoff")

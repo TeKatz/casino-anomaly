@@ -28,3 +28,22 @@ The existing FOOTSTEP volume control and WORLD reverb bus apply. Corridor and
 Flood cues remain separate; Backrooms always use wet carpet walking. Source
 credits are in the game Credits panel, ASSET_CREDITS.md and the asset directory.
 Synthesized fallback steps remain available for checkouts lacking the WAVs.
+
+## Hotel Wing — Gramophone
+
+"Night in Venice" by Kevin MacLeod, CC BY 4.0 (ISRC USUAN1900056).
+The source is the owner-approved 8,860,758-byte MP3, SHA-256
+`c61435f6f86853b5aefcf4479f3a1266f8887da97d8022c8f1137798076129e4`.
+The existing audio importer restores it from the official source at build time
+or uses the identical local file at `source_assets/audio_drop/night_in_venice.mp3`.
+FFmpeg (libvorbis) is needed to prepare the loop, not to run the game.
+
+Windows local preparation using a downloaded original:
+```powershell
+py -3.12 tools/import_audio.py --hotel-only --hotel-source "C:\path\to\Night in Venice.mp3"
+```
+The generated `audio/night_in_venice_gramophone.ogg` is mono 44.1 kHz,
+band-limited, level adjusted and crossfaded (210.805 s). It is imported by Godot
+and exported as an ordinary game resource. No game-runtime network or FFmpeg.
+The persistent Hotel Wing controller owns the only playing 3D voice and
+repositions it at the active room's Gramophone/SoundOrigin on handoff.

@@ -10,6 +10,9 @@ const RoomDisposal = preload("res://gameplay/room_disposal.gd")
 const State = preload("res://gameplay/hotel_wing/hotel_loop_state.gd")
 const ROOM = preload("res://gameplay/hotel_wing/room.tscn")
 const LOBBY := "res://gameplay/tutorial.tscn"
+const GRAMOPHONE_TRACK := "res://audio/night_in_venice_gramophone.ogg"
+const GRAMOPHONE_ANCHOR := "UpperFloor/WestAlcove/ReadingFurnishings/ReadingTable/Gramophone/SoundOrigin"
+const GRAMOPHONE_VOLUME_DB := -9.0
 const STAGE_SECTIONS := ["GroundFloor", "UpperFloor", "Stairwell", "CityExterior",
     "GroundFloor/ArchitecturalDetails", "UpperFloor/ArchitecturalDetails",
     "Stairwell/ArchitecturalDetails",
@@ -40,6 +43,7 @@ var backrooms_active := false
 var choice_taken := false
 var _return_requested := false
 var _stage_requested := false
+var gramophone_player: AudioStreamPlayer3D
 
 func _ready() -> void:
     prompt = DoorPrompt.new()
@@ -48,9 +52,55 @@ func _ready() -> void:
     dev.name = "AnomalyDevMenu"
     player.add_child(dev)
     _configure_room(room, true)
+    _setup_gramophone()
     var settings := get_node_or_null("/root/GameSettings")
     if settings != null:
         settings.options_changed.connect(_on_settings_changed)
+
+func _setup_gramophone() -> void:
+    # One voice belongs to the persistent hotel controller, not to streamed
+    # rooms. Staged and retired rooms cannot start a second record.
+    gramophone_player = AudioStreamPlayer3D.new()
+    gramophone_player.name = "GramophoneMusic"
+    gramophone_player.bus = "AMBIENCE"
+    gramophone_player.volume_db = GRAMOPHONE_VOLUME_DB - 15.0
+    gramophone_player.unit_size = 1.8
+    gramophone_player.max_distance = 13.0
+    gramophone_player.max_db = -3.0
+    gramophone_player.panning_strength = 1.0
+    add_child(gramophone_player)
+    _sync_gramophone(room)
+    if not ResourceLoader.exists(GRAMOPHONE_TRACK, "AudioStreamOggVorbis"):
+        push_warning("Hotel gramophone audio missing; run tools/import_audio.py.")
+        return
+    var track := ResourceLoader.load(GRAMOPHONE_TRACK) as AudioStreamOggVorbis
+    if track == null:
+        push_warning("Hotel gramophone audio is not Ogg Vorbis.")
+        return
+    track.loop = true
+    track.loop_offset = 0.0
+    gramophone_player.stream = track
+    gramophone_player.play()
+
+
+func _sync_gramophone(target: Node3D) -> void:
+    if gramophone_player == null:
+        return
+    var anchor := target.get_node(GRAMOPHONE_ANCHOR) as Marker3D
+    gramophone_player.global_position = anchor.global_position
+    gramophone_player.reset_physics_interpolation()
+
+
+func _update_gramophone_level(delta: float) -> void:
+    # The upper-floor record is muffled on the floor below. Smooth the
+    # change while climbing the stairs; never seek or restart the decoder.
+    if gramophone_player == null:
+        return
+    var local_y := room.to_local(player.global_position).y
+    var open_floor := smoothstep(1.7, 3.2, local_y)
+    var target := GRAMOPHONE_VOLUME_DB - (1.0 - open_floor) * 15.0
+    gramophone_player.volume_db = lerpf(gramophone_player.volume_db, target, 1.0 - exp(-5.0 * delta))
+
 
 func _entry(target: Node3D) -> Node3D:
     return target.get_node("GroundFloor/Elevator")
@@ -93,6 +143,7 @@ func _process(delta: float) -> void:
     if _loader_active() or get_tree().paused:
         return
     var local := room.to_local(player.global_position)
+    _update_gramophone_level(delta)
     if phase == Phase.WALK:
         var entry := _entry(room)
         if local.y < 2.1:
@@ -247,6 +298,7 @@ func _handoff() -> void:
     room.show()
     _sync_gi(room)
     _configure_room(room, false)
+    _sync_gramophone(room)
     # Preserve the chosen visual state across the enclosed cabin swap.
     _entry(room).call("confirm_choice", last_choice)
     player.call("begin_streaming_handoff")
@@ -301,6 +353,9 @@ func _record_hotel_completion() -> void:
         profiles.call("_save_progress")
 
 func _exit_tree() -> void:
+    if is_instance_valid(gramophone_player):
+        gramophone_player.stop()
+        gramophone_player.stream = null
     if assembly != null:
         assembly.call("cancel")
     if is_instance_valid(pending) and pending.get_parent() == null:

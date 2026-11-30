@@ -74,6 +74,7 @@ jobs:
           python3 tools/unpack_sketchfab_assets.py --require-all
           python3 tools/import_croupier_asset.py
           python3 tools/import_tutorial_sketchfab.py
+          if ! command -v ffmpeg >/dev/null 2>&1; then sudo apt-get update -q && sudo apt-get install -y ffmpeg; fi
           python3 tools/import_audio.py
           python3 tools/import_escort_animations.py
           mkdir -p /tmp/godot-bin
@@ -171,8 +172,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Pinned CC-BY-4.0 croupier archive unavailable or invalid' }
           python tools/import_tutorial_sketchfab.py
           if ($LASTEXITCODE -ne 0) { throw 'Optional Sketchfab tutorial props import failed' }
+          if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
+            choco install ffmpeg --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { throw 'FFmpeg installation failed' }
+            $env:Path = [System.Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [System.Environment]::GetEnvironmentVariable('Path', 'User')
+          }
           python tools/import_audio.py
-          if ($LASTEXITCODE -ne 0) { throw 'Pinned Casino Anomaly seamless audio archive unavailable or invalid' }
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned Casino Anomaly audio source unavailable or invalid' }
           python tools/import_escort_animations.py
           if ($LASTEXITCODE -ne 0) { throw 'Quaternius Escort animation asset unavailable' }
 
@@ -307,8 +313,13 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'Pinned CC-BY-4.0 croupier archive unavailable or invalid' }
           python tools/import_tutorial_sketchfab.py
           if ($LASTEXITCODE -ne 0) { throw 'Optional Sketchfab tutorial props import failed' }
+          if (-not (Get-Command ffmpeg -ErrorAction SilentlyContinue)) {
+            choco install ffmpeg --yes --no-progress
+            if ($LASTEXITCODE -ne 0) { throw 'FFmpeg installation failed' }
+            $env:Path = [System.Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [System.Environment]::GetEnvironmentVariable('Path', 'User')
+          }
           python tools/import_audio.py
-          if ($LASTEXITCODE -ne 0) { throw 'Pinned Casino Anomaly seamless audio archive unavailable or invalid' }
+          if ($LASTEXITCODE -ne 0) { throw 'Pinned Casino Anomaly audio source unavailable or invalid' }
           python tools/import_escort_animations.py
           if ($LASTEXITCODE -ne 0) { throw 'Quaternius Escort animation asset unavailable' }
           "PUBLISHED_COMMIT=$env:GITHUB_SHA" >> $env:GITHUB_ENV

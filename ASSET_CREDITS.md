@@ -194,3 +194,13 @@ The original user-supplied 4K Radiance HDR is pinned in
 The panorama is used only by the exterior sky mesh; no runtime downloads.
 For a local checkout, copy the exact original file to `assets/qwantani_night_puresky/qwantani_night_puresky_4k.hdr` before opening Godot,
 or run `py -3.12 tools/ensure_assets.py` (Windows) / `python3 tools/ensure_assets.py`.
+
+## Hotel Wing — gramophone music (CC BY 4.0)
+
+**Night in Venice** — Kevin MacLeod (incompetech.com),
+[original track, ISRC USUAN1900056](https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1900056),
+licensed under [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/).
+Changes: mono conversion, high/low-pass filtering, level adjustment, trimming
+and crossfade for looping, and Ogg Vorbis encoding. No claim of ownership of
+original music. The Vintage Gramophone by Maxim Mavrichev remains CC BY 4.0
+as previously documented.

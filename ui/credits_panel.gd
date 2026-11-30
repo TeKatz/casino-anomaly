@@ -94,6 +94,8 @@ Engine: Godot 4.5  ·  [url=https://godotengine.org/license/]MIT License[/url]
 Menu music: "hmm" — Xythe, [url=https://freesound.org/people/Xythe/sounds/115831/]Freesound #115831[/url], CC0 1.0.
 Room tone: "Room Tone In An Apartment Living Room 2" — leonelmail, [url=https://freesound.org/people/leonelmail/sounds/329533/]Freesound #329533[/url], CC0 1.0. Edited into a seamless loop for the game.
 
+Hotel Wing gramophone: "Night in Venice" — Kevin MacLeod, [url=https://incompetech.com/music/royalty-free/index.html?isrc=USUAN1900056]incompetech.com[/url], [url=https://creativecommons.org/licenses/by/4.0/]CC BY 4.0[/url]. Mono, filtered, level-adjusted, trimmed and crossfaded for the game.
+
 [color=#e6bb81][b]FOOTSTEP RECORDINGS[/b][/color]
 Dan Sfx — [url=https://cdansantana.itch.io/fsp2fs]Free Sound Pack 02 - Footsteps[/url], royalty-free for game use. Converted to mono PCM and mixed for wet carpet.
 bewagne — [url=https://freesound.org/people/bewagne/sounds/187617/]Wet Soggy Squishy Footsteps[/url], [url=https://creativecommons.org/licenses/by/3.0/]CC BY 3.0[/url]. Cropped, filtered, level-adjusted and mixed with carpet.
