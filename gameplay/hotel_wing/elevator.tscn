@@ -1,13 +1,29 @@
-[gd_scene load_steps=97 format=3]
+[gd_scene load_steps=101 format=3]
 
 [ext_resource type="Script" path="res://gameplay/hotel_wing/elevator.gd" id="LiftScript"]
 [ext_resource type="Texture2D" path="res://assets/smoke_speckled_veneer/smoke_speckled_veneer_diff_2k.jpg" id="Veneer"]
 [ext_resource type="Texture2D" path="res://assets/quatrefoil_jacquard_fabric/quatrefoil_jacquard_fabric_diff_2k.jpg" id="Fabric"]
 
+[ext_resource type="Texture2D" path="res://assets/smoke_speckled_veneer/smoke_speckled_veneer_nor_gl_2k.jpg" id="HWD_WoodNormal"]
+
+[ext_resource type="Texture2D" path="res://assets/smoke_speckled_veneer/smoke_speckled_veneer_rough_2k.jpg" id="HWD_WoodRough"]
+
+[ext_resource type="Texture2D" path="res://assets/quatrefoil_jacquard_fabric/quatrefoil_jacquard_fabric_nor_gl_2k.jpg" id="HWD_FabricNormal"]
+
+[ext_resource type="Texture2D" path="res://assets/quatrefoil_jacquard_fabric/quatrefoil_jacquard_fabric_rough_2k.jpg" id="HWD_FabricRough"]
+
 [sub_resource type="StandardMaterial3D" id="CabinWood"]
-albedo_color = Color(0.2, 0.12, 0.075, 1)
+albedo_color = Color(0.75, 0.61, 0.48, 1)
 metallic = 0
-roughness = 0.58
+roughness = 1.0
+albedo_texture = ExtResource("Veneer")
+roughness_texture = ExtResource("HWD_WoodRough")
+normal_enabled = true
+normal_scale = 0.25
+normal_texture = ExtResource("HWD_WoodNormal")
+uv1_triplanar = true
+uv1_scale = Vector3(1.2, 1.2, 1.2)
+texture_filter = 5
 
 [sub_resource type="StandardMaterial3D" id="CabinMetal"]
 albedo_color = Color(0.43, 0.34, 0.23, 1)
@@ -15,14 +31,30 @@ metallic = 0.65
 roughness = 0.58
 
 [sub_resource type="StandardMaterial3D" id="CabinDark"]
-albedo_color = Color(0.09, 0.075, 0.06, 1)
+albedo_color = Color(0.55, 0.44, 0.34, 1)
 metallic = 0
-roughness = 0.58
+roughness = 1.0
+albedo_texture = ExtResource("Veneer")
+roughness_texture = ExtResource("HWD_WoodRough")
+normal_enabled = true
+normal_scale = 0.25
+normal_texture = ExtResource("HWD_WoodNormal")
+uv1_triplanar = true
+uv1_scale = Vector3(1.2, 1.2, 1.2)
+texture_filter = 5
 
 [sub_resource type="StandardMaterial3D" id="CabinFloor"]
-albedo_color = Color(0.28, 0.15, 0.13, 1)
+albedo_color = Color(0.72, 0.56, 0.47, 1)
 metallic = 0
-roughness = 0.58
+roughness = 1.0
+albedo_texture = ExtResource("Fabric")
+roughness_texture = ExtResource("HWD_FabricRough")
+normal_enabled = true
+normal_scale = 0.25
+normal_texture = ExtResource("HWD_FabricNormal")
+uv1_triplanar = true
+uv1_scale = Vector3(1.2, 1.2, 1.2)
+texture_filter = 5
 
 [sub_resource type="StandardMaterial3D" id="CabinGlow"]
 albedo_color = Color(0.8, 0.64, 0.41, 1)
@@ -103,22 +135,30 @@ metallic = 0.72
 roughness = 0.4
 
 [sub_resource type="StandardMaterial3D" id="PolishWalnut"]
-albedo_color = Color(0.44, 0.28, 0.18, 1)
+albedo_color = Color(0.75, 0.61, 0.48, 1)
 metallic = 0
-roughness = 0.56
+roughness = 1.0
 albedo_texture = ExtResource("Veneer")
 uv1_triplanar = true
 uv1_scale = Vector3(1.2, 1.2, 1.2)
 texture_filter = 5
+roughness_texture = ExtResource("HWD_WoodRough")
+normal_enabled = true
+normal_scale = 0.25
+normal_texture = ExtResource("HWD_WoodNormal")
 
 [sub_resource type="StandardMaterial3D" id="PolishDarkWood"]
-albedo_color = Color(0.24, 0.15, 0.095, 1)
+albedo_color = Color(0.55, 0.44, 0.34, 1)
 metallic = 0
-roughness = 0.51
+roughness = 1.0
 albedo_texture = ExtResource("Veneer")
 uv1_triplanar = true
 uv1_scale = Vector3(1.2, 1.2, 1.2)
 texture_filter = 5
+roughness_texture = ExtResource("HWD_WoodRough")
+normal_enabled = true
+normal_scale = 0.25
+normal_texture = ExtResource("HWD_WoodNormal")
 
 [sub_resource type="StandardMaterial3D" id="PolishGlass"]
 albedo_color = Color(0.025, 0.032, 0.029, 1)
@@ -150,13 +190,17 @@ emission = Color(1, 0.78, 0.47, 1)
 emission_energy_multiplier = 0.5
 
 [sub_resource type="StandardMaterial3D" id="PolishFloor"]
-albedo_color = Color(0.32, 0.24, 0.17, 1)
+albedo_color = Color(0.72, 0.56, 0.47, 1)
 metallic = 0
-roughness = 0.8
+roughness = 1.0
 albedo_texture = ExtResource("Fabric")
 uv1_triplanar = true
 uv1_scale = Vector3(1.2, 1.2, 1.2)
 texture_filter = 5
+roughness_texture = ExtResource("HWD_FabricRough")
+normal_enabled = true
+normal_scale = 0.25
+normal_texture = ExtResource("HWD_FabricNormal")
 
 [sub_resource type="BoxMesh" id="PolishMesh_0"]
 size = Vector3(0.668, 0.267, 0.023)

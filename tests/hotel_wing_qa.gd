@@ -291,9 +291,32 @@ func _run() -> void:
         if portals.get_child_count() != 4:
             _fail("Missing corridor spatial portals")
             return
+        var dressing := room.get_node_or_null(floor_name + "/ArchitecturalDetails/HotelDressing")
+        if dressing == null or not dressing.has_node("WestWall/LiftDirectory") or not dressing.has_node("EastWall/FireAlarm/Model"):
+            _fail("Missing hotel-specific wall dressing")
+            return
+        if not dressing.find_children("*", "CollisionObject3D", true, false).is_empty():
+            _fail("Wall-mounted hotel decoration added unnecessary collisions")
+            return
+        var wall_field := room.get_node(floor_name + "/ArchitecturalDetails/WallJoinery/WestStairSideUpperField0") as MeshInstance3D
+        var wall_material := wall_field.material_override as StandardMaterial3D
+        if wall_material == null or wall_material.albedo_texture == null or not wall_material.normal_enabled or wall_material.normal_texture == null or wall_material.roughness_texture == null:
+            _fail("Hotel wall panels must use full PBR maps")
+            return
         for portal in portals.get_children():
             if not portal.has_node("WestPier/CollisionShape3D") or not portal.has_node("EastPier/CollisionShape3D") or not portal.has_node("Transom/CollisionShape3D"):
                 _fail("Incomplete structural portal")
+                return
+            var beam := portal.get_node("Transom/MainBeam") as MeshInstance3D
+            var cap := portal.get_node("WestPier/Capital") as MeshInstance3D
+            var beam_bottom := beam.global_position.y - (beam.mesh as BoxMesh).size.y * 0.5
+            var cap_top := cap.global_position.y + (cap.mesh as BoxMesh).size.y * 0.5
+            var beam_material := beam.material_override as StandardMaterial3D
+            if not is_equal_approx(beam_bottom, cap_top):
+                _fail("Portal transom floats above its capital")
+                return
+            if beam_material == null or beam_material.albedo_texture == null or not beam_material.normal_enabled or beam_material.normal_texture == null or beam_material.roughness_texture == null:
+                _fail("Portal beam missing PBR wood finish")
                 return
     # Each authored room door has its own numbered joinery. The details
     # are visual only: the existing physical architecture remains authoritative.
