@@ -131,6 +131,16 @@ func _run() -> void:
     if hud == null or hud.find_children("WorkOverview", "PanelContainer", true, false).size() != 1 or hud.find_children("CarryInventory", "PanelContainer", true, false).size() != 1 or hud.find_children("EquipmentCatalog", "PanelContainer", true, false).size() != 1:
         _fail("Sorting premium HUD or catalog missing")
         return
+    var inventory_tiles: Array = scene.get("denomination_panels")
+    var visual_library = scene.get("visuals")
+    if inventory_tiles.size() != State.VALUES.size():
+        _fail("Sorting inventory must show every chip denomination")
+        return
+    for k in range(inventory_tiles.size()):
+        var swatches: Array = inventory_tiles[k].find_children("*", "ColorRect", true, false)
+        if swatches.size() != 1 or swatches[0].color != visual_library.colors[k].albedo_color:
+            _fail("Sorting inventory swatch must match the chip material albedo")
+            return
     var catalog: Dictionary = scene.get("shop_buttons")
     if catalog.size() != State.UPGRADES.size():
         _fail("Equipment catalog dropped upgrades")

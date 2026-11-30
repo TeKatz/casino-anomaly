@@ -581,7 +581,7 @@ func _build_hud() -> void:
         tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         var line := UI.row(tile, 5)
         var swatch := ColorRect.new()
-        swatch.color = visuals.colors[k]
+        swatch.color = visuals.colors[k].albedo_color
         swatch.custom_minimum_size = Vector2(9, 20)
         swatch.mouse_filter = Control.MOUSE_FILTER_IGNORE
         line.add_child(swatch)
