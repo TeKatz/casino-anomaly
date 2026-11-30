@@ -90,6 +90,7 @@ var packed_counts: Array[int] = []
 var packed_total := 0
 var pack_shift := 0
 var quality_shift := 0
+var career_quality := 0
 var rejected: Dictionary = {}
 var rejected_total := 0
 var collectibles_total := 0
@@ -244,6 +245,8 @@ func ready_racks() -> int:
     return amount
 
 func package_racks() -> int:
+    if not station_open("pack"):
+        return 0
     var remaining := 100 if upgrades.has("packaging_plus") else (3 if upgrades.has("packaging") else 1)
     var packed := 0
     for k in range(VALUES.size()):
@@ -266,7 +269,7 @@ func rejected_by_kind(k: int) -> int:
     return amount
 
 func can_package_deck() -> bool:
-    return not deck_packed and card_sorted.size() == card_count()
+    return station_open("pack") and station_open("cards") and not deck_packed and card_sorted.size() == card_count()
 
 func package_deck() -> bool:
     if not can_package_deck():
@@ -361,6 +364,7 @@ func service_held(service: String = "") -> int:
         treated[id] = true
         count += 1
         quality_shift += 1
+        career_quality += 1
         if condition_name in ["Counterfeit", "Damaged", "Foreign"]:
             rejected[id] = true
             rejected_total += 1
@@ -394,6 +398,10 @@ func contract_reward(index: int) -> int:
     return CONTRACT_REWARDS[index] + (140 if index == 2 and card_count() > 16 else 0) + (50 if upgrades.has("contract_bonus") else 0) + (100 if upgrades.has("contract_bonus_plus") else 0)
 
 func contract_available(index: int) -> bool:
+    if index == 2:
+        return station_open("cards")
+    if index == 4:
+        return station_open("pack")
     if index == 3:
         return shift >= 3 and not legacy_batch
     if index == 5:
@@ -411,8 +419,40 @@ func _bonus(amount: int) -> void:
     extra_earned += amount
     _credit(amount)
 
+# A station needed by the current shift must always be available, even
+# if a player skipped the optional introduction or migrated an old save.
+func station_open(station: String) -> bool:
+    match station:
+        "pack": return manual_total + machine_total >= 150 or shift >= 2 or packed_total > 0
+        "cards": return packed_total > 0 or manual_total + machine_total >= 300 or shift >= 2 or cards_total > 0
+        "sorter": return upgrades.has("sorter")
+        "quality": return shift >= 3 or career_quality > 0
+        "returns": return shift >= 4 or rejected_total > 0
+        "collection": return shift >= 5 or collectibles_total > 0
+        "dice": return side_unlocked(0)
+        "cash": return side_unlocked(1)
+    return false
+
+func upgrade_introduced(id: String) -> bool:
+    if upgrades.has(id):
+        return true
+    if not UPGRADES.has(id):
+        return false
+    var spec: Dictionary = UPGRADES[id]
+    if shift < int(spec["shift"]):
+        return false
+    match id:
+        "pouch": return true
+        "scoop", "basket": return upgrades.has("pouch") or shift >= 2
+        "large_basket", "cart": return manual_total >= 150 or shift >= 2
+        "cleaner", "inspection", "cleaner_plus", "inspection_plus": return station_open("quality")
+        "packaging", "packaging_plus": return station_open("pack")
+        "card_kit", "card_kit_plus": return station_open("cards")
+    var requirement: String = spec["requires"]
+    return requirement.is_empty() or upgrades.has(requirement)
+
 func can_buy(id: String) -> bool:
-    if not UPGRADES.has(id) or upgrades.has(id):
+    if not UPGRADES.has(id) or upgrades.has(id) or not upgrade_introduced(id):
         return false
     var spec: Dictionary = UPGRADES[id]
     var requirement: String = spec["requires"]
@@ -495,6 +535,7 @@ func enqueue() -> int:
         if needs_service(id):
             treated[id] = true
             quality_shift += 1
+            career_quality += 1
         queued.append(id)
         amount += 1
     held = remaining
@@ -535,6 +576,7 @@ func reset() -> void:
     wave = 1
     legacy_until = 0
     packed_total = 0
+    career_quality = 0
     rejected_total = 0
     collectibles_total = 0
     vip_total = 0
@@ -588,7 +630,7 @@ func _reset_batch(new_shift: bool = true) -> void:
 ## JSON-safe snapshot. Economy is derived from completed work and purchases
 ## on restore, so a partially written or inconsistent save cannot double-pay.
 func snapshot() -> Dictionary:
-    return {"schema": 3, "total": TOTAL, "shift": shift, "wave": wave, "legacy_until": legacy_until, "value25_shift": value25_shift, "packed_counts": packed_counts.duplicate(), "packed_total": packed_total, "pack_shift": pack_shift, "quality_shift": quality_shift, "rejected": rejected.keys(), "rejected_total": rejected_total, "collectibles_total": collectibles_total, "vip_total": vip_total, "deck_packed": deck_packed, "decks_total": decks_total,
+    return {"schema": 3, "total": TOTAL, "shift": shift, "wave": wave, "legacy_until": legacy_until, "value25_shift": value25_shift, "packed_counts": packed_counts.duplicate(), "packed_total": packed_total, "pack_shift": pack_shift, "quality_shift": quality_shift, "career_quality": career_quality, "rejected": rejected.keys(), "rejected_total": rejected_total, "collectibles_total": collectibles_total, "vip_total": vip_total, "deck_packed": deck_packed, "decks_total": decks_total,
         "side_held": side_held.duplicate(), "side_held_job": side_held_job, "side_sorted": [side_sorted[0].keys(), side_sorted[1].keys()], "side_totals": side_totals.duplicate(), "spent": spent, "extra_earned": extra_earned,
         "manual_total": manual_total, "machine_total": machine_total, "cards_total": cards_total, "manual_shift": manual_shift,
         "treated": treated.keys(), "claimed": claimed.keys(), "legacy_batch": legacy_batch,
@@ -742,6 +784,9 @@ func restore(data: Variant) -> bool:
     var next_collectibles: Variant = data.get("collectibles_total", 0)
     var next_vip: Variant = data.get("vip_total", 0)
     var next_quality: Variant = data.get("quality_shift", 0)
+    var next_career_quality: Variant = data.get("career_quality", next_quality)
+    if not _integer(next_career_quality, 0, total_sorted + active_size):
+        return false
     var next_pack_shift: Variant = data.get("pack_shift", 0)
     var next_deck_packed: Variant = data.get("deck_packed", false)
     var next_decks: Variant = data.get("decks_total", 0)
@@ -767,6 +812,7 @@ func restore(data: Variant) -> bool:
     collectibles_total = int(next_collectibles)
     vip_total = int(next_vip)
     quality_shift = int(next_quality)
+    career_quality = int(next_career_quality)
     pack_shift = int(next_pack_shift)
     deck_packed = bool(next_deck_packed)
     decks_total = int(next_decks)
@@ -812,7 +858,7 @@ func card_rank_index(id: int) -> int:
     return (id - 16) % 9
 
 func card_pick(id: int) -> bool:
-    if card_held >= 0 or id >= card_count() or card_kind(id) < 0 or card_sorted.has(id):
+    if not station_open("cards") or card_held >= 0 or id >= card_count() or card_kind(id) < 0 or card_sorted.has(id):
         return false
     card_held = id
     return true

@@ -14,6 +14,7 @@ const UI = preload("res://gameplay/sorting/sorting_ui.gd")
 const MenuStyle = preload("res://ui/menu_style.gd")
 const Dressing = preload("res://gameplay/sorting/workspace_dressing.gd")
 const SideJobs = preload("res://gameplay/sorting/side_jobs.gd")
+const Career = preload("res://gameplay/sorting/career.gd")
 const WOOD = preload("res://assets/materials/bar_top_material.tres")
 const PANEL = preload("res://assets/materials/lower_wall_material.tres")
 const WALL = preload("res://assets/materials/upper_wall_material.tres")
@@ -105,6 +106,24 @@ var reject_body: StaticBody3D
 var trophy_label: Label3D
 var trophy_chips: Array[Node3D] = []
 var side_jobs := SideJobs.new()
+var career_groups: Dictionary = {}
+var career_gates: Dictionary = {}
+var career_visibility: Dictionary = {}
+var career_index := -1
+var quest_title: Label
+var quest_detail: Label
+var quest_distance: Label
+var quest_bar: ProgressBar
+var quest_marker: Label3D
+var quest_clock := 0.0
+var career_shop_title: Label
+var career_shop_detail: Label
+var career_shop_action: Button
+var career_tabs: TabContainer
+var shop_cards: Dictionary = {}
+var shop_category_tabs: Dictionary = {}
+var shop_jobs_tab: Control
+var shop_stats_tab: Control
 var hud_root: Control
 var focus_marker: MeshInstance3D
 var focus_material: StandardMaterial3D
@@ -139,6 +158,11 @@ func _ready() -> void:
     if world != null and world.environment != null:
         world.environment = world.environment.duplicate() as Environment
     add_child(hall)
+    # Sorting repurposes the west wing; the anomaly-mode hall is untouched.
+    var gaming := hall.get_node_or_null("GamingTables")
+    if gaming != null:
+        for child in gaming.get_children():
+            child.free()
     work = Node3D.new()
     work.name = "SortingWorkspace"
     hall.add_child(work)
@@ -153,11 +177,22 @@ func _ready() -> void:
     _build_partition()
     _build_stations()
     _build_equipment()
+    var before := work.get_child_count()
     _build_cards()
+    _group_station("cards", before, Vector3(-12, 0, -3.25))
+    before = work.get_child_count()
     _build_service_counter()
+    _group_station("quality", before, Vector3(-19, 0, -3.25))
+    before = work.get_child_count()
     _build_packaging()
+    _group_station("pack", before, Vector3.ZERO)
+    before = work.get_child_count()
     _build_returns()
+    _group_station("returns", before, Vector3(-19, 0, -3.25))
+    before = work.get_child_count()
     _build_trophy_display()
+    _group_station("collection", before, Vector3.ZERO)
+    _build_career_gates()
     _sync_board(false)
     side_jobs.build(self)
     side_jobs.sync(self)
@@ -166,6 +201,7 @@ func _ready() -> void:
     _sync_cards()
     _build_player()
     _build_hud()
+    _build_quest_marker()
     _refresh_hud()
     if state.is_complete():
         _delivery_feedback()
@@ -211,6 +247,58 @@ func _sign(parent: Node3D, text: String, at: Vector3, yaw: float = 0.0, pixel: f
     label.outline_size = 6
     parent.add_child(label)
     return label
+
+func _group_station(key: String, first: int, offset: Vector3) -> void:
+    var nodes := work.get_children().slice(first)
+    var group := Node3D.new()
+    group.name = "Career_" + key
+    work.add_child(group)
+    for node in nodes:
+        node.reparent(group, true)
+    group.position = offset
+    career_groups[key] = group
+
+func _build_career_gates() -> void:
+    for spec in [["cards", -6.45], ["quality", -16.65], ["side", -24.0]]:
+        var key := str(spec[0])
+        var gate := _body(work, Vector3(float(spec[1]), 3.0, -6.5), Vector3(0.26, 6.0, 13.0))
+        gate.name = "CareerGate_" + key
+        _box(gate, Vector3.ZERO, Vector3(0.26, 6.0, 13.0), WALL)
+        _box(gate, Vector3(0.15, -1.95, 0), Vector3(0.05, 2.0, 12.9), PANEL)
+        _box(gate, Vector3(0.18, 0.8, 0), Vector3(0.05, 0.07, 12.9), gold)
+        _sign(gate, Loc.t("sorting.career.gate." + key, self), Vector3(0.21, 0.1, 0), PI / 2.0, 0.0034)
+        career_gates[key] = gate
+
+func _set_station_visible(key: String, enabled: bool) -> void:
+    if career_visibility.get(key) == enabled:
+        return
+    career_visibility[key] = enabled
+    var group: Node3D = career_groups.get(key)
+    if group == null:
+        return
+    group.visible = enabled
+    var bodies := group.find_children("*", "StaticBody3D", true, false)
+    if group is StaticBody3D:
+        bodies.append(group)
+    for node in bodies:
+        var body := node as StaticBody3D
+        if not body.has_meta("career_layer"):
+            body.set_meta("career_layer", body.collision_layer)
+        body.collision_layer = int(body.get_meta("career_layer")) if enabled else 0
+
+func _sync_career_world() -> void:
+    for key in ["pack", "cards", "sorter", "quality", "returns", "collection"]:
+        _set_station_visible(key, state.station_open(key))
+    for key in career_gates:
+        var gate: StaticBody3D = career_gates[key]
+        var enabled := state.station_open("cards") if key == "cards" else (state.station_open("quality") if key == "quality" else (state.station_open("dice") or state.station_open("cash")))
+        gate.visible = not enabled
+        gate.collision_layer = 0 if enabled else 1
+    # Card proxies have independent held/sorted/active state.
+    _sync_cards()
+    for k in range(bins.size()):
+        bins[k].visible = state.quota(k) > 0
+        bins[k].collision_layer = 2 if bins[k].visible else 0
 
 func _build_partition() -> void:
     var wall_body := _body(work, Vector3(CUT_X, 3.0, -6.5), Vector3(0.35, 6.0, 13.4))
@@ -330,7 +418,7 @@ func _build_stations() -> void:
 func _stack_chip(id: int, k: int, index: int) -> void:
     if state.rejected.has(id):
         var slot := state.rejected.keys().find(id)
-        var reject_position := reject_body.position + Vector3((float(slot % 6) - 2.5) * 0.16, 0.59 + floorf(float(slot) / 24.0) * 0.022, (float(floori(float(slot) / 6.0) % 4) - 1.5) * 0.15)
+        var reject_position := work.to_local(reject_body.global_position) + Vector3((float(slot % 6) - 2.5) * 0.16, 0.59 + floorf(float(slot) / 24.0) * 0.022, (float(floori(float(slot) / 6.0) % 4) - 1.5) * 0.15)
         field.set_chip(id, Transform3D(Basis.IDENTITY, reject_position))
         return
     var per_stack := maxi(10, ceili(float(state.quota(k)) / 20.0))
@@ -388,6 +476,7 @@ func _build_equipment() -> void:
     dressing.build_shop(shop)
     _station_sign(Loc.t("sorting.shop", self), Vector3(4.10, 2.02, 0.75), -PI / 2.0)
 
+    var first := work.get_child_count()
     var machine := _body(work, Vector3(-3.55, 0.66, 0.62), Vector3(1.10, 1.56, 1.40), 3)
     machine.name = "AutomaticSorter"
     machine.set_meta("sorting_machine", true)
@@ -420,6 +509,7 @@ func _build_equipment() -> void:
     _station_sign(Loc.t("sorting.machine", self), Vector3(-4.11, 2.02, 0.62), PI / 2.0)
     _work_light(3.55, 0.75)
     _work_light(-3.55, 0.62)
+    _group_station("sorter", first, Vector3.ZERO)
 
 func _build_service_counter() -> void:
     for service in ["Dirty", "Suspect"]:
@@ -532,7 +622,7 @@ func _build_cards() -> void:
 func _sync_cards() -> void:
     for id in range(cards.size()):
         cards[id].position = card_sources[id]
-        cards[id].visible = id < state.card_count() and id != state.card_held
+        cards[id].visible = state.station_open("cards") and id < state.card_count() and id != state.card_held
         cards[id].collision_layer = 2 if cards[id].visible else 0
     var counts: Array[int] = [0, 0, 0, 0]
     var ordered: Array = state.card_sorted.keys()
@@ -606,6 +696,14 @@ func _build_hud() -> void:
     progress_bar = UI.progress(top, State.TOTAL)
     progress_bar.custom_minimum_size.y = 5
     card_status = UI.label(top, "", 12, UI.MUTED)
+    UI.divider(top)
+    quest_title = UI.label(top, "", 13, UI.GOLD)
+    quest_detail = UI.label(top, "", 12, UI.PALE)
+    quest_detail.custom_minimum_size.x = 220
+    quest_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    quest_bar = UI.progress(top, 1, Color("#77bfa0"))
+    quest_bar.custom_minimum_size.y = 4
+    quest_distance = UI.label(top, "", 11, UI.MUTED)
     queue_line = UI.row(top, 5)
     UI.icon(queue_line, "settings", UI.MUTED, 13)
     economy_label = UI.label(queue_line, "", 12, UI.MUTED)
@@ -733,13 +831,24 @@ func _build_shop(root: Control) -> void:
     UI.divider(stack)
     shop_summary = UI.label(stack, "", 13, UI.MUTED)
     var tabs := TabContainer.new()
+    career_tabs = tabs
     tabs.custom_minimum_size = Vector2(700, 420)
     stack.add_child(tabs)
+    var career_page := UI.column(tabs, 12)
+    career_page.name = Loc.t("sorting.career.tab", self)
+    UI.label(career_page, Loc.t("sorting.career.heading", self), 22, UI.GOLD)
+    career_shop_title = UI.label(career_page, "", 19)
+    career_shop_detail = UI.label(career_page, "", 15, UI.MUTED)
+    career_shop_detail.custom_minimum_size.x = 620
+    career_shop_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    career_shop_action = UI.button(career_page, Loc.t("sorting.career.find_upgrade", self), "install", _show_recommended_upgrade, "green")
+    UI.label(career_page, Loc.t("sorting.career.guide", self), 13, UI.MUTED)
     for category in ["Transport", "Collection", "Automation", "Services", "Workspace", "Cosmetics"]:
         var scroll := ScrollContainer.new()
         scroll.name = Loc.t("sorting.content.category." + category, self)
         scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
         tabs.add_child(scroll)
+        shop_category_tabs[category] = scroll
         var grid := GridContainer.new()
         grid.columns = 2
         grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -751,6 +860,7 @@ func _build_shop(root: Control) -> void:
             if spec["category"] != category:
                 continue
             var card := UI.panel(grid, false, 8)
+            shop_cards[id] = card
             card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
             var content := UI.column(card, 4)
             UI.label(content, Loc.t("sorting.content.name." + str(id), self), 16)
@@ -761,6 +871,7 @@ func _build_shop(root: Control) -> void:
             button.custom_minimum_size.y = 36
             shop_buttons[id] = button
     var jobs := UI.column(tabs, 12)
+    shop_jobs_tab = jobs
     jobs.name = Loc.t("sorting.content.contracts", self)
     UI.label(jobs, Loc.t("sorting.content.contract.subtitle", self), 17, UI.GOLD)
     for index in range(State.CONTRACT_TARGETS.size()):
@@ -768,6 +879,7 @@ func _build_shop(root: Control) -> void:
         contract_buttons.append(button)
     UI.label(jobs, Loc.t("sorting.content.contract.footer", self), 13, UI.MUTED)
     var stats := UI.column(tabs, 12)
+    shop_stats_tab = stats
     stats.name = Loc.t("sorting.content.milestones", self)
     UI.label(stats, Loc.t("sorting.content.stats.title", self), 20, UI.GOLD)
     milestone_label = UI.label(stats, "", 16)
@@ -787,12 +899,14 @@ func _claim_contract(index: int) -> void:
         _refresh_shop()
 
 func _refresh_shop() -> void:
+    _refresh_career_shop()
     shop_summary.text = Loc.t("sorting.content.summary", self) % [state.staff_level(), Loc.t("sorting.content.rank." + state.staff_rank(), self), Loc.t("sorting.content.shift." + state.shift_type(), self), state.shift_total()]
     for index in range(contract_buttons.size()):
         var button := contract_buttons[index]
         var goal: int = state.contract_target(index)
         var done: int = state.contract_progress(index)
         button.text = "%s   %d/%d   ·   %s" % [Loc.t("sorting.content.contract.%d" % index, self), mini(done, goal), goal, Loc.t("sorting.content.claimed", self) if state.claimed.has(index) else ("+%d CR" % state.contract_reward(index) if state.contract_available(index) else Loc.t("sorting.content.locked", self))]
+        button.visible = state.contract_available(index)
         button.disabled = state.claimed.has(index) or done < goal or not state.contract_available(index)
     var total := state.manual_total + state.machine_total
     var lines: Array[String] = [Loc.t("sorting.content.stats.earned", self) % [state.lifetime_earned, state.completed_shifts]]
@@ -838,11 +952,10 @@ func _set_shop(value: bool) -> void:
     player.call("set_interaction_locked", value)
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if value else Input.MOUSE_MODE_CAPTURED
     if value:
+        career_tabs.current_tab = 0
         _refresh_shop()
-        for id in State.UPGRADES:
-            if not (shop_buttons[id] as Button).disabled:
-                (shop_buttons[id] as Button).grab_focus()
-                break
+        if career_shop_action.visible:
+            career_shop_action.grab_focus()
 
 func _buy(id: String) -> void:
     if shop_open and state.buy(id):
@@ -896,6 +1009,10 @@ func _process(delta: float) -> void:
             _flush_save()
     if paused_for_sorting or shop_open or not is_instance_valid(camera):
         return
+    quest_clock += delta
+    if quest_clock >= 0.25:
+        quest_clock = 0.0
+        _update_quest_marker()
     if not state.queued.is_empty():
         machine_rotor.rotate_y(delta * (14.0 if state.upgrades.has("industrial_sorter") else (8.0 if state.upgrades.has("turbo") else 3.5)))
     hint.text = ""
@@ -1066,7 +1183,7 @@ func _animate_pickup(id: int) -> void:
         ghost.queue_free())
 
 func _interact(target: StaticBody3D) -> void:
-    if target == null:
+    if target == null or target.collision_layer == 0:
         return
     if target.has_meta("sorting_card"):
         if state.card_pick(int(target.get_meta("sorting_card"))):
@@ -1224,6 +1341,8 @@ func _show_service_message(value: String) -> void:
     toast_panel.show()
 
 func _refresh_hud() -> void:
+    _sync_career_world()
+    _refresh_quest_hud()
     progress.text = Loc.t("sorting.progress", self) % [state.shift_done(), state.shift_total()]
     progress_bar.max_value = state.shift_total()
     progress_bar.value = state.shift_done()
@@ -1244,6 +1363,7 @@ func _refresh_hud() -> void:
     wallet_label.text = "%d CR" % state.wallet
     economy_label.text = Loc.t("sorting.content.queue", self) % [state.queued.size(), state.sorter_capacity()]
     queue_line.visible = not state.queued.is_empty()
+    card_status.visible = state.station_open("cards") or state.side_held_job >= 0
     card_status.text = Loc.t("sorting.cards_progress", self) % [state.card_sorted.size(), state.card_count()]
     if state.card_held >= 0:
         card_status.text += "  ·  " + state.card_name(state.card_held)
@@ -1268,6 +1388,153 @@ func _refresh_hud() -> void:
         lamp.light_color = Color("#ffd199") if state.upgrades.has("luxury_lighting") else Color("#ffe4c5")
     machine_status_material.albedo_color = machine_light.light_color
     machine_status_material.emission = machine_light.light_color
+
+func _quest_key(quest: Dictionary, suffix: String) -> String:
+    return "sorting.career." + str(quest["id"]) + "." + suffix
+
+func _quest_text(quest: Dictionary) -> String:
+    return Loc.t(_quest_key(quest, "detail"), self)
+
+func _refresh_quest_hud() -> void:
+    var index := Career.current(state)
+    var changed := career_index >= 0 and index > career_index
+    career_index = index
+    if index >= Career.QUESTS.size():
+        quest_title.text = Loc.t("sorting.career.complete", self)
+        quest_detail.text = Loc.t("sorting.career.freeplay", self)
+        quest_bar.hide()
+        quest_distance.hide()
+    else:
+        var quest: Dictionary = Career.QUESTS[index]
+        var goal := int(quest["target"])
+        var done := mini(goal, Career.progress(state, quest))
+        quest_title.text = "%02d/%02d  ·  %s" % [index + 1, Career.QUESTS.size(), Loc.t(_quest_key(quest, "title"), self)]
+        quest_detail.text = _quest_text(quest)
+        quest_bar.max_value = goal
+        quest_bar.value = done
+        quest_bar.show()
+        quest_distance.show()
+    if changed:
+        quest_title.modulate = Color("#a5e8b3")
+    else:
+        quest_title.modulate = UI.GOLD
+    _update_quest_marker()
+
+func _refresh_career_shop() -> void:
+    var index := Career.current(state)
+    var suggested := ""
+    if index < Career.QUESTS.size():
+        var quest: Dictionary = Career.QUESTS[index]
+        suggested = Career.recommended_upgrade(state, quest)
+        career_shop_title.text = "%02d/%02d  ·  %s" % [index + 1, Career.QUESTS.size(), Loc.t(_quest_key(quest, "title"), self)]
+        career_shop_detail.text = "%s\n\n%d / %d" % [_quest_text(quest), mini(int(quest["target"]), Career.progress(state, quest)), int(quest["target"])]
+        if not suggested.is_empty():
+            career_shop_detail.text += "\n" + Loc.t("sorting.career.recommended", self) % Loc.t("sorting.content.name." + suggested, self)
+    else:
+        career_shop_title.text = Loc.t("sorting.career.complete", self)
+        career_shop_detail.text = Loc.t("sorting.career.freeplay", self)
+    career_shop_action.visible = not suggested.is_empty() and state.upgrade_introduced(suggested)
+    var available_categories: Dictionary = {}
+    for id in State.UPGRADES:
+        var card: Control = shop_cards[id]
+        card.visible = state.upgrade_introduced(str(id))
+        if card.visible:
+            available_categories[State.UPGRADES[id]["category"]] = true
+    for category in shop_category_tabs:
+        var tab: Control = shop_category_tabs[category]
+        career_tabs.set_tab_hidden(career_tabs.get_tab_idx_from_control(tab), not available_categories.has(category))
+    career_tabs.set_tab_hidden(career_tabs.get_tab_idx_from_control(shop_jobs_tab), state.manual_total + state.machine_total < 150 and state.shift == 1)
+    career_tabs.set_tab_hidden(career_tabs.get_tab_idx_from_control(shop_stats_tab), state.shift == 1 and state.manual_total < 30)
+
+func _show_recommended_upgrade() -> void:
+    var index := Career.current(state)
+    if index >= Career.QUESTS.size():
+        return
+    var id := Career.recommended_upgrade(state, Career.QUESTS[index])
+    if id.is_empty() or not state.upgrade_introduced(id):
+        return
+    var tab: Control = shop_category_tabs[State.UPGRADES[id]["category"]]
+    career_tabs.current_tab = career_tabs.get_tab_idx_from_control(tab)
+    var button: Button = shop_buttons[id]
+    (tab as ScrollContainer).ensure_control_visible(button)
+    if not button.disabled:
+        button.grab_focus()
+
+func _build_quest_marker() -> void:
+    quest_marker = _sign(work, "", Vector3.ZERO, 0.0, 0.0025)
+    quest_marker.name = "CareerWaypoint"
+    quest_marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+    quest_marker.no_depth_test = true
+    quest_marker.modulate = Color("#e7c77f")
+
+func _nearest_chip(quality_only: bool = false) -> Node3D:
+    var nearest: Node3D
+    var distance := INF
+    for id in range(state.batch_size()):
+        if chips[id].collision_layer == 0 or (quality_only and not state.needs_service(id)):
+            continue
+        var squared := player.global_position.distance_squared_to(chips[id].global_position)
+        if squared < distance:
+            distance = squared
+            nearest = chips[id]
+    return nearest
+
+func _chip_destination(quality_only: bool = false) -> Node3D:
+    for id in state.held:
+        if state.needs_service(id):
+            var condition_name := state.condition(id)
+            if condition_name == "Dirty":
+                return service_body
+            if condition_name in ["Damaged", "Foreign"]:
+                return reject_body
+            return career_groups["quality"].get_node("InspectionStation")
+    if not state.held.is_empty():
+        return bins[state.kind(state.held[0])]
+    var target := _nearest_chip(quality_only)
+    return target if target != null else shop_body
+
+func _quest_destination(route: String) -> Node3D:
+    match route:
+        "shop": return shop_body
+        "shift": return shop_body if state.is_complete() else _chip_destination()
+        "pack": return pack_body
+        "chips": return _chip_destination()
+        "quality": return _chip_destination(true)
+        "machine":
+            return sorter_body if not state.held.is_empty() or not state.queued.is_empty() else _chip_destination()
+        "cards":
+            if state.card_held >= 0:
+                return card_bins[state.card_kind(state.card_held)]
+            for id in range(state.card_count()):
+                if cards[id].collision_layer != 0:
+                    return cards[id]
+        "dice", "cash":
+            var job := 0 if route == "dice" else 1
+            if state.side_held_job == job and not state.side_held.is_empty():
+                return side_jobs.trays[job][state.side_kind(job, state.side_held[0])]
+            for item in side_jobs.items[job]:
+                if item.collision_layer != 0:
+                    return item as Node3D
+    return shop_body
+
+func _update_quest_marker() -> void:
+    if not is_instance_valid(quest_marker) or not is_instance_valid(player) or career_index < 0:
+        return
+    if career_index >= Career.QUESTS.size():
+        quest_marker.hide()
+        return
+    var quest: Dictionary = Career.QUESTS[career_index]
+    var route := Career.route(state, quest)
+    var destination := _quest_destination(route)
+    if not is_instance_valid(destination):
+        quest_marker.hide()
+        return
+    var height := 1.1 if destination is StaticBody3D and (destination.has_meta("sorting_shop") or destination.has_meta("sorting_machine") or destination.has_meta("sorting_packaging") or destination.has_meta("sorting_service")) else 0.28
+    quest_marker.global_position = destination.global_position + Vector3.UP * height
+    var distance := player.global_position.distance_to(destination.global_position)
+    quest_marker.text = "◆  %dm" % roundi(distance)
+    quest_marker.visible = not shop_open and not paused_for_sorting
+    quest_distance.text = "%s · %dm" % [Loc.t("sorting.career.route." + route, self), roundi(distance)]
 
 func _feedback(key: String, count: int = 0) -> void:
     message.text = Loc.t(key, self) % count if key in ["sorting.batch", "sorting.collected", "sorting.queued"] else Loc.t(key, self)

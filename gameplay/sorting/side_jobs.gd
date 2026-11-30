@@ -18,7 +18,7 @@ func build(scene) -> void:
     for job in range(State.SIDE_COUNTS.size()):
         var root := Node3D.new()
         root.name = "DiceWorkshop" if job == 0 else "CashWorkshop"
-        root.position = Vector3(-2.50 if job == 0 else 2.50, 0, -5.75)
+        root.position = Vector3(-27.0 if job == 0 else -30.5, 0, -6.5)
         scene.work.add_child(root)
         stations.append(root)
         var table: StaticBody3D = scene.call("_body", root, Vector3(0, 0.47, 0), Vector3(2.12, 0.94, 1.48), 1)
