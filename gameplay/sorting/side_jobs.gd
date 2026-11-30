@@ -94,8 +94,8 @@ func sync(scene) -> void:
             face.material_override = materials[job][kind]
             if job == 1:
                 (item.get_node("NoteValue") as Label3D).text = KIND_NAMES[job][kind]
-            var in_hand := state.side_held_job == job and state.side_held.has(id)
-            var sorted := state.side_sorted[job].has(id)
+            var in_hand: bool = state.side_held_job == job and state.side_held.has(id)
+            var sorted: bool = state.side_sorted[job].has(id)
             item.position = sources[job][id]
             item.visible = enabled and not in_hand
             item.collision_layer = 2 if enabled and not in_hand and not sorted else 0

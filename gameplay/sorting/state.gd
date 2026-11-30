@@ -608,8 +608,8 @@ func restore(data: Variant) -> bool:
     var saved_upgrades: Variant = data.get("upgrades")
     if not saved_upgrades is Array or saved_upgrades.size() > UPGRADES.size():
         return false
-    var legacy := data.get("schema") == 1
-    var old_schedule := data.get("schema") != 3
+    var legacy: bool = int(data.get("schema", 0)) == 1
+    var old_schedule: bool = int(data.get("schema", 0)) != 3
     var next_shift_number := int(data["shift"])
     var cutoff: Variant = next_shift_number if old_schedule else data.get("legacy_until")
     if not _integer(cutoff, 0, next_shift_number):
@@ -650,7 +650,7 @@ func restore(data: Variant) -> bool:
             limit = maxi(limit, int(pair[1]))
     if lists["held"].size() > limit or (not lists["queued"].is_empty() and not next_upgrades.has("sorter")):
         return false
-    var saved_card_limit := 16 if legacy or int(data["shift"]) < 3 or bool(data.get("legacy_batch", false)) else CARD_IDS.size()
+    var saved_card_limit: int = 16 if legacy or int(data["shift"]) < 3 or bool(data.get("legacy_batch", false)) else CARD_IDS.size()
     var next_card_held: Variant = data.get("card_held", -1)
     var next_card_sorted: Variant = data.get("card_sorted", [])
     if not _integer(next_card_held, -1, saved_card_limit - 1) or not next_card_sorted is Array or next_card_sorted.size() > saved_card_limit:

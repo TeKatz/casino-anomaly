@@ -330,8 +330,8 @@ func _build_stations() -> void:
 func _stack_chip(id: int, k: int, index: int) -> void:
     if state.rejected.has(id):
         var slot := state.rejected.keys().find(id)
-        var position := reject_body.position + Vector3((float(slot % 6) - 2.5) * 0.16, 0.59 + floorf(float(slot) / 24.0) * 0.022, (float(floori(float(slot) / 6.0) % 4) - 1.5) * 0.15)
-        field.set_chip(id, Transform3D(Basis.IDENTITY, position))
+        var reject_position := reject_body.position + Vector3((float(slot % 6) - 2.5) * 0.16, 0.59 + floorf(float(slot) / 24.0) * 0.022, (float(floori(float(slot) / 6.0) % 4) - 1.5) * 0.15)
+        field.set_chip(id, Transform3D(Basis.IDENTITY, reject_position))
         return
     var per_stack := maxi(10, ceili(float(state.quota(k)) / 20.0))
     var stack_id := floori(float(index) / per_stack)
@@ -536,14 +536,15 @@ func _sync_cards() -> void:
         cards[id].collision_layer = 2 if cards[id].visible else 0
     var counts: Array[int] = [0, 0, 0, 0]
     var ordered: Array = state.card_sorted.keys()
-    ordered.sort_custom(func(a: int, b: int) -> bool: return state.card_rank_index(a) < state.card_rank_index(b))
+    ordered.sort_custom(func(a: int, b: int) -> bool:
+        return state.card_rank_index(a) < state.card_rank_index(b))
     for id in ordered:
         var k: int = state.card_kind(id)
         cards[id].position = card_bins[k].position + Vector3(0, 0.008 + float(counts[k]) * 0.005, 0)
         cards[id].collision_layer = 0
         counts[k] += 1
     for k in range(card_labels.size()):
-        var target_count := state.card_count() / 4
+        var target_count := floori(float(state.card_count()) / 4.0)
         card_labels[k].text = "%s  %d/%d" % [State.CARD_SUITS[k], counts[k], target_count]
         card_labels[k].modulate = Color("#8be4a5") if counts[k] == target_count else Color("#f5e3b9")
 
