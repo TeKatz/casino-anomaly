@@ -32,7 +32,8 @@ def safe_source(url: str) -> None:
     parsed = urlsplit(url)
     if parsed.scheme != "https" or parsed.hostname != "dl.polyhaven.org" or parsed.port not in (None, 443):
         raise ValueError("Unapproved Poly Haven asset source: " + url)
-    if not parsed.path.startswith("/file/ph-assets/Textures/"):
+    if not (parsed.path.startswith("/file/ph-assets/Textures/") or
+            parsed.path == "/file/ph-assets/HDRIs/hdr/4k/qwantani_night_puresky_4k.hdr"):
         raise ValueError("Unexpected Poly Haven asset path")
 
 
@@ -77,6 +78,12 @@ def ensure() -> None:
             if filename.endswith(".png") and not data.startswith(bytes((137, 80, 78, 71, 13, 10, 26, 10))):
                 temp.unlink(missing_ok=True)
                 raise ValueError("Not a PNG image: " + filename)
+            if filename.endswith(".hdr") and not (
+                data.startswith(b"#?RADIANCE\n") and b"FORMAT=32-bit_rle_rgbe" in data[:1024]
+                and b"-Y 2048 +X 4096" in data[:1024]
+            ):
+                temp.unlink(missing_ok=True)
+                raise ValueError("Not the expected 4K Radiance HDR image: " + filename)
             digest = hashlib.sha256(data).hexdigest()
             if metadata.get("sha256") and digest.lower() != metadata["sha256"].lower():
                 temp.unlink(missing_ok=True)

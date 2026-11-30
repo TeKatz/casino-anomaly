@@ -184,3 +184,13 @@ See audio/README.md for the resource layout. Original synthetic fallback sounds 
 - [Stone Wall 03](https://polyhaven.com/a/stone_wall_03) — Poly Haven / eye-candy.xyz, original 4K JPG diffuse/normal GL/ARM; stone architectural surfaces. Roughness is the green ARM channel. No glTF geometry is distributed.
 
 All nine map hashes and sizes are pinned from the user-supplied source archives in their asset manifests.
+
+## Hotel Wing — night sky panorama (CC0)
+
+[Qwantani Night (Pure Sky)](https://polyhaven.com/a/qwantani_night_puresky),
+Greg Zaal (photography) and Jarod Guest (processing), Poly Haven, CC0.
+The original user-supplied 4K Radiance HDR is pinned in
+`assets/qwantani_night_puresky/source.json` and restored by `tools/ensure_assets.py`.
+The panorama is used only by the exterior sky mesh; no runtime downloads.
+For a local checkout, copy the exact original file to `assets/qwantani_night_puresky/qwantani_night_puresky_4k.hdr` before opening Godot,
+or run `py -3.12 tools/ensure_assets.py` (Windows) / `python3 tools/ensure_assets.py`.

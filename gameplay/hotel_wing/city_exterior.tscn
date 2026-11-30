@@ -1,7 +1,8 @@
-[gd_scene load_steps=171 format=3]
+[gd_scene load_steps=172 format=3]
 
 [ext_resource type="Shader" path="res://gameplay/hotel_wing/city_facade.gdshader" id="Facade"]
 [ext_resource type="Shader" path="res://gameplay/hotel_wing/city_sky.gdshader" id="Sky"]
+[ext_resource type="Texture2D" path="res://assets/qwantani_night_puresky/qwantani_night_puresky_4k.hdr" id="NightHDR"]
 
 [sub_resource type="ShaderMaterial" id="NearStone"]
 shader = ExtResource("Facade")
@@ -67,6 +68,10 @@ shader_parameter/solid_surface = true
 
 [sub_resource type="ShaderMaterial" id="SkyMaterial"]
 shader = ExtResource("Sky")
+shader_parameter/night_panorama = ExtResource("NightHDR")
+shader_parameter/sky_exposure = 0.018
+shader_parameter/sky_rotation_degrees = 0.0
+shader_parameter/horizon_blend_height = 0.22
 
 [sub_resource type="SphereMesh" id="SkyMesh"]
 radius = 205.0

@@ -1,0 +1,12 @@
+{
+  "asset": "qwantani_night_puresky",
+  "sourcePage": "https://polyhaven.com/a/qwantani_night_puresky",
+  "license": "CC0-1.0",
+  "maps": {
+    "qwantani_night_puresky_4k.hdr": {
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/4k/qwantani_night_puresky_4k.hdr",
+      "sha256": "7f064792a1b9108f4aacd004e8ee86364e98faf2e0a0ee5dfb33a9593da28db3",
+      "bytes": 21221482
+    }
+  }
+}

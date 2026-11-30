@@ -90,6 +90,18 @@ func _run() -> void:
     if city.find_children("*", "CollisionObject3D", true, false).size() != 0 or city.find_children("*", "Light3D", true, false).size() != 0:
         _fail("Exterior skyline must be render-only without dynamic lights")
         return
+    var night_sky := city.get_node_or_null("NightSky") as MeshInstance3D
+    var sky_material := night_sky.material_override as ShaderMaterial if night_sky != null else null
+    if sky_material == null or sky_material.shader == null:
+        _fail("Missing exterior HDR sky material")
+        return
+    var panorama := sky_material.get_shader_parameter("night_panorama") as Texture2D
+    if panorama == null or panorama.get_width() != 4096 or panorama.get_height() != 2048:
+        _fail("Missing or incorrectly imported 4K night panorama")
+        return
+    if night_sky.gi_mode != GeometryInstance3D.GI_MODE_DISABLED or night_sky.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+        _fail("Exterior sky must not affect interior GI or shadows")
+        return
     for tier: String in ["Near", "Middle", "Far"]:
         if city.get_node(tier).get_child_count() < 5:
             _fail("Missing depth layer in city exterior: " + tier)
