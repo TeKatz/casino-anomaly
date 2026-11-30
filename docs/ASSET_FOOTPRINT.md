@@ -22,7 +22,8 @@ material merging risks leaking mutations between anomaly instances.
 
 The preset continues to export all game resources with explicit exclusions
 for source archives, documentation, tests, offline tools and unused
-authoring geometry. The audit reads the real unencrypted standalone Godot
+authoring geometry. Scene-attached editor scripts remain exported: the Casino
+hall references editor/model_placement_preview.gd. The audit reads the real unencrypted standalone Godot
 4.5 PCK directory (v2/v3). It validates required scene/resource entries
 and remap destinations, including dynamically loaded anomaly definitions,
 footstep/flood audio, active NPCs, Hotel music, HDRI and GI. It also checks

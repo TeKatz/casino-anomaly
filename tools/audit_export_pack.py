@@ -15,7 +15,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 # Explicit exclusions, not an unsafe static-only reachability allowlist.
-EXCLUDED_PREFIXES = ["tests/","docs/","source_assets/","tools/","editor/","models/backrooms/oxygen/sources/","models/backrooms/oxygen/vol1/","models/backrooms/oxygen/vol2/","models/silent_audience/female/","models/silent_audience/guard/","models/silent_audience/old_man/"]
+EXCLUDED_PREFIXES = ["tests/","docs/","source_assets/","tools/","models/backrooms/oxygen/sources/","models/backrooms/oxygen/vol1/","models/backrooms/oxygen/vol2/","models/silent_audience/female/","models/silent_audience/guard/","models/silent_audience/old_man/"]
 EXCLUDED_FILES = ["branding/casino_anomaly_cinematic_1920x1080.png"]
 REQUIRED = (
     "project.binary", "version.json", "ui/menu.tscn",

@@ -109,7 +109,8 @@ Duplicate-player disposal is deferred until the portal-preparation step; no seco
 
 See [ASSET_FOOTPRINT.md](ASSET_FOOTPRINT.md). The Windows export keeps all
 runtime resources, including dynamically selected anomalies, frozen dev-only
-Midnight Pool and baked GI, with explicit development/source-only exclusions.
+Midnight Pool and baked GI, with explicit development/source-only exclusions. Scene-attached editor scripts
+remain included.
 The build checks the actual standalone PCK directory and writes a JSON size
 report. No texture resolution, compression preset, authored geometry,
 lighting resolution or active material has been changed. Import-cache keys
