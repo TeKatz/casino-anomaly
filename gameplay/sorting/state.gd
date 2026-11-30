@@ -50,8 +50,8 @@ const UPGRADES := {
     "cleaner_plus": {"cost":2400,"requires":"cleaner","shift":5,"category":"Services","name":"Cleaning Plus","desc":"Clean entire hand; +2 CR per cleaned chip"},
     "inspection": {"cost":900,"requires":"","shift":3,"category":"Services","name":"Inspection Kit","desc":"Inspect up to 20 chips; +2 CR per inspected chip"},
     "inspection_plus": {"cost":2800,"requires":"inspection","shift":6,"category":"Services","name":"Inspection Plus","desc":"Inspect entire hand; +3 CR per inspected chip"},
-    "packaging": {"cost":1500,"requires":"","shift":4,"category":"Services","name":"Packaging Rack","desc":"Earn 20 CR per 100 sorted chips of a value"},
-    "packaging_plus": {"cost":4000,"requires":"packaging","shift":7,"category":"Services","name":"Packaging Line","desc":"+30 CR per packed rack"},
+    "packaging": {"cost":1500,"requires":"","shift":4,"category":"Services","name":"Packaging Rack","desc":"Pack 3 racks per use; +20 CR per rack"},
+    "packaging_plus": {"cost":4000,"requires":"packaging","shift":7,"category":"Services","name":"Packaging Line","desc":"Pack all ready racks; +30 CR per rack"},
     "card_kit": {"cost":400,"requires":"","shift":2,"category":"Services","name":"Card Kit","desc":"+2 CR per sorted card"},
     "card_kit_plus": {"cost":1800,"requires":"card_kit","shift":5,"category":"Services","name":"Card Workshop","desc":"+3 CR per sorted card"},
     "contract_bonus": {"cost":2200,"requires":"","shift":5,"category":"Services","name":"Contract License","desc":"+50 CR per claimed contract"},
@@ -78,6 +78,8 @@ var shift := 1
 var wave := 1
 var legacy_until := 0
 var value25_shift := 0
+var packed_counts: Array[int] = []
+var packed_total := 0
 var completed_shifts := 0
 var spent := 0
 var extra_earned := 0
@@ -210,6 +212,26 @@ func _build_quotas() -> void:
 func card_count() -> int:
     return 16 if shift < 3 or legacy_batch else CARD_IDS.size()
 
+func ready_racks() -> int:
+    var amount := 0
+    for k in range(VALUES.size()):
+        amount += maxi(0, floori(float(counts[k]) / 100.0) - packed_counts[k])
+    return amount
+
+func package_racks() -> int:
+    var remaining := 100 if upgrades.has("packaging_plus") else (3 if upgrades.has("packaging") else 1)
+    var packed := 0
+    for k in range(VALUES.size()):
+        var available := maxi(0, floori(float(counts[k]) / 100.0) - packed_counts[k])
+        var amount := mini(available, remaining)
+        packed_counts[k] += amount
+        packed += amount
+        remaining -= amount
+    if packed > 0:
+        packed_total += packed
+        _bonus(packed * (10 + (20 if upgrades.has("packaging") else 0) + (30 if upgrades.has("packaging_plus") else 0)))
+    return packed
+
 func condition(id: int) -> String:
     if shift < 3 or legacy_batch or kind(id) < 0:
         return ""
@@ -318,8 +340,6 @@ func _mark_sorted(id: int, by_machine: bool = false) -> void:
         "Dirty": _bonus((2 if upgrades.has("cleaner") else 0) + (2 if upgrades.has("cleaner_plus") else 0))
         "Suspect": _bonus((2 if upgrades.has("inspection") else 0) + (3 if upgrades.has("inspection_plus") else 0))
         "VIP": _bonus(5)
-    if upgrades.has("packaging") and counts[kind(id)] % 100 == 0:
-        _bonus(20 + (30 if upgrades.has("packaging_plus") else 0))
     if is_shift_complete():
         completed_shifts += 1
         _credit(SHIFT_BONUS)
@@ -388,6 +408,7 @@ func reset() -> void:
     shift = 1
     wave = 1
     legacy_until = 0
+    packed_total = 0
     completed_shifts = 0
     spent = 0
     extra_earned = 0
@@ -405,6 +426,8 @@ func _reset_batch(new_shift: bool = true) -> void:
         claimed.clear()
         card_held = -1
         card_sorted.clear()
+    packed_counts.resize(VALUES.size())
+    packed_counts.fill(0)
     treated.clear()
     held.clear()
     queued.clear()
@@ -427,7 +450,7 @@ func _reset_batch(new_shift: bool = true) -> void:
 ## JSON-safe snapshot. Economy is derived from completed work and purchases
 ## on restore, so a partially written or inconsistent save cannot double-pay.
 func snapshot() -> Dictionary:
-    return {"schema": 3, "total": TOTAL, "shift": shift, "wave": wave, "legacy_until": legacy_until, "value25_shift": value25_shift, "spent": spent, "extra_earned": extra_earned,
+    return {"schema": 3, "total": TOTAL, "shift": shift, "wave": wave, "legacy_until": legacy_until, "value25_shift": value25_shift, "packed_counts": packed_counts.duplicate(), "packed_total": packed_total, "spent": spent, "extra_earned": extra_earned,
         "manual_total": manual_total, "machine_total": machine_total, "cards_total": cards_total, "manual_shift": manual_shift,
         "treated": treated.keys(), "claimed": claimed.keys(), "legacy_batch": legacy_batch,
         "upgrades": upgrades.keys(), "held": held.duplicate(),
@@ -529,6 +552,13 @@ func restore(data: Variant) -> bool:
         return false
     if not old_schedule and not _integer(data.get("value25_shift"), 0, shift_work):
         return false
+    var next_packed: Variant = data.get("packed_counts", [])
+    var next_packed_total: Variant = data.get("packed_total", 0)
+    if not next_packed is Array or (not next_packed.is_empty() and next_packed.size() != VALUES.size()) or not _integer(next_packed_total, 0, floori(float(total_sorted) / 100.0)):
+        return false
+    for amount in next_packed:
+        if not _integer(amount, 0, 12):
+            return false
     # Validation is complete. Only now replace the live state.
     shift = next_shift_number
     wave = int(next_wave)
@@ -542,6 +572,11 @@ func restore(data: Variant) -> bool:
         sorted[id] = true
         counts[kind(id)] += 1
     value25_shift = counts[3] if old_schedule else int(data["value25_shift"])
+    packed_total = int(next_packed_total)
+    for k in range(VALUES.size()):
+        var already := floori(float(counts[k]) / 100.0)
+        # Prior versions paid packaging automatically; never pay those racks twice.
+        packed_counts[k] = mini(already, int(next_packed[k])) if not next_packed.is_empty() else (already if next_upgrades.has("packaging") else 0)
     card_held = int(next_card_held)
     card_sorted = clean_cards
     spent = int(next_spent)

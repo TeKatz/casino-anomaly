@@ -98,6 +98,8 @@ var special_labels: Dictionary = {}
 var commercial_module: Node3D
 var industrial_module: Node3D
 var milestone_label: Label
+var pack_body: StaticBody3D
+var pack_label: Label3D
 var hud_root: Control
 var focus_marker: MeshInstance3D
 var focus_material: StandardMaterial3D
@@ -149,6 +151,7 @@ func _ready() -> void:
     _build_equipment()
     _build_cards()
     _build_service_counter()
+    _build_packaging()
     dressing.decorate_workspace(work)
     _build_focus_marker()
     _sync_cards()
@@ -417,6 +420,19 @@ func _build_service_counter() -> void:
         label.modulate = Color("#b2e0d9")
         if service == "Dirty":
             service_body = counter
+
+func _build_packaging() -> void:
+    pack_body = _body(work, Vector3(0, 0.50, -1.08), Vector3(1.38, 1.0, 0.72), 3)
+    pack_body.name = "ChipPackagingStation"
+    pack_body.set_meta("sorting_packaging", true)
+    _box(pack_body, Vector3.ZERO, Vector3(1.38, 1.0, 0.72), PANEL)
+    _box(pack_body, Vector3(0, 0.51, 0), Vector3(1.44, 0.065, 0.76), WOOD)
+    for i in range(4):
+        var x := (float(i) - 1.5) * 0.28
+        _box(pack_body, Vector3(x, 0.57, 0), Vector3(0.23, 0.045, 0.46), gold)
+        for side in [-1.0, 1.0]:
+            _box(pack_body, Vector3(x + side * 0.105, 0.61, 0), Vector3(0.022, 0.055, 0.46), PANEL)
+    pack_label = _sign(pack_body, "", Vector3(0, 0.84, 0.41), 0.0, 0.0021)
 
 func _build_cards() -> void:
     var source := _bench(Vector3(-3.55, 0.47, -2.95), 2.75)
@@ -736,6 +752,7 @@ func _refresh_shop() -> void:
         button.disabled = state.claimed.has(index) or done < goal
     var total := state.manual_total + state.machine_total
     var lines: Array[String] = ["Earned: %d CR   |   Shifts completed: %d" % [state.lifetime_earned, state.completed_shifts]]
+    lines.append("Racks packed: %d" % state.packed_total)
     for milestone in [1000, 5000, 10000, 25000, 100000, 1000000]:
         lines.append("%s   %d / %d chips" % ["COMPLETE" if total >= milestone else "IN PROGRESS", mini(total, milestone), milestone])
     milestone_label.text = "\n".join(lines)
@@ -856,6 +873,9 @@ func _process(delta: float) -> void:
             var suit := int(focused.get_meta("sorting_card_bin"))
             hint.text = Loc.t("sorting.card_deposit", self) % State.CARD_SUITS[suit]
             actionable = state.card_kind(state.card_held) == suit
+        elif focused.has_meta("sorting_packaging"):
+            hint.text = "Pack full 100-chip racks · %d ready" % state.ready_racks()
+            actionable = state.ready_racks() > 0
         elif focused.has_meta("sorting_service"):
             hint.text = "Clean dirty chips" if str(focused.get_meta("sorting_service")) == "Dirty" else "Inspect suspect chips"
             actionable = not state.held.is_empty()
@@ -1005,6 +1025,15 @@ func _interact(target: StaticBody3D) -> void:
             _feedback("sorting.cards_done" if state.card_sorted.size() == state.card_count() else "sorting.card_sorted")
         else:
             _feedback("sorting.card_wrong")
+    elif target.has_meta("sorting_packaging"):
+        var amount := state.package_racks()
+        if amount > 0:
+            _mark_dirty()
+            sfx.play_event("deposit")
+            _refresh_hud()
+            _show_service_message("%d racks packed" % amount)
+        else:
+            _show_service_message("Sort 100 chips of one denomination to pack a rack")
     elif target.has_meta("sorting_service"):
         if state.service_held(str(target.get_meta("sorting_service"))) > 0:
             _mark_dirty()
@@ -1126,6 +1155,7 @@ func _refresh_hud() -> void:
     card_status.text = Loc.t("sorting.cards_progress", self) % [state.card_sorted.size(), state.card_count()]
     if state.card_held >= 0:
         card_status.text += "  ·  " + state.card_name(state.card_held)
+    pack_label.text = "PACKING  ·  %d READY" % state.ready_racks()
     if state.upgrades.has("sorter"):
         machine_label.text = "%d / %d" % [state.queued.size(), state.sorter_capacity()]
         machine_light.light_color = Color("#83e7a4") if state.queued.is_empty() else Color("#ffcf76")

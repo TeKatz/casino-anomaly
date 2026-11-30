@@ -123,6 +123,18 @@ func _run() -> void:
     if not advanced.card_pick(51) or advanced.card_deposit(3) != 51:
         _fail("Full deck suit mapping failed")
         return
+    var packing := State.new()
+    for i in range(State.TOTAL):
+        if packing.kind(i) == 0:
+            packing.pick(i)
+            packing.deposit(0)
+    if packing.ready_racks() != 2 or packing.package_racks() != 1 or packing.package_racks() != 1 or packing.package_racks() != 0:
+        _fail("Rack packing must pay exactly once per complete rack")
+        return
+    var packed_restore := State.new()
+    if not packed_restore.restore(JSON.parse_string(JSON.stringify(packing.snapshot()))) or packed_restore.ready_racks() != 0 or packed_restore.packed_total != 2:
+        _fail("Rack packing save must preserve claimed racks")
+        return
     var large_job := State.new()
     large_job.shift = 3
     large_job.call("_reset_batch")
