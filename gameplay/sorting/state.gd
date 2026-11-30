@@ -59,11 +59,19 @@ const UPGRADES := {
     "work_lighting": {"cost":500,"requires":"","shift":2,"category":"Workspace","name":"Work Lighting","desc":"Brighter task lights"},
     "luxury_lighting": {"cost":1800,"requires":"work_lighting","shift":5,"category":"Workspace","name":"Luxury Lighting","desc":"Warm gold task lights"},
     "tray_trim": {"cost":700,"requires":"","shift":2,"category":"Workspace","name":"Tray Trim","desc":"Gold status lighting on trays"},
-    "premium_trim": {"cost":2300,"requires":"tray_trim","shift":6,"category":"Workspace","name":"Premium Trim","desc":"Turquoise status lighting on trays"}
+    "premium_trim": {"cost":2300,"requires":"tray_trim","shift":6,"category":"Workspace","name":"Premium Trim","desc":"Turquoise status lighting on trays"},
+    "dice_station": {"cost":1500,"requires":"","shift":4,"category":"Workspace","name":"Dice Workshop","desc":"Open a physical dice sorting station"},
+    "dice_batch": {"cost":2800,"requires":"dice_station","shift":6,"category":"Services","name":"Dice Handling Kit","desc":"Carry up to 5 dice at once"},
+    "cash_station": {"cost":4000,"requires":"","shift":7,"category":"Workspace","name":"Cash Processing","desc":"Open a physical banknote sorting station"},
+    "cash_batch": {"cost":7500,"requires":"cash_station","shift":10,"category":"Services","name":"Banknote Carrier","desc":"Carry up to 8 notes at once"}
 }
 const RANKS := ["Trainee", "Casino Attendant", "Sorting Specialist", "Floor Supervisor", "Operations Manager", "Casino Director"]
 const CONTRACT_TARGETS := [200, 150, 16]
 const CONTRACT_REWARDS := [120, 100, 160]
+const SIDE_COUNTS := [24, 30]
+const SIDE_NAMES := ["Dice", "Banknotes"]
+const SIDE_LICENSES := ["dice_station", "cash_station"]
+const SIDE_UPGRADES := ["dice_batch", "cash_batch"]
 
 var kinds: Array[int] = []
 var held: Array[int] = []
@@ -80,6 +88,10 @@ var legacy_until := 0
 var value25_shift := 0
 var packed_counts: Array[int] = []
 var packed_total := 0
+var side_sorted: Array[Dictionary] = [{}, {}]
+var side_held: Array[int] = []
+var side_held_job := -1
+var side_totals: Array[int] = [0, 0]
 var completed_shifts := 0
 var spent := 0
 var extra_earned := 0
@@ -231,6 +243,51 @@ func package_racks() -> int:
         packed_total += packed
         _bonus(packed * (10 + (20 if upgrades.has("packaging") else 0) + (30 if upgrades.has("packaging_plus") else 0)))
     return packed
+
+func side_unlocked(job: int) -> bool:
+    return job >= 0 and job < SIDE_LICENSES.size() and upgrades.has(SIDE_LICENSES[job])
+
+func side_kind(job: int, id: int) -> int:
+    if job < 0 or job >= SIDE_COUNTS.size() or id < 0 or id >= SIDE_COUNTS[job]:
+        return -1
+    return (id * 7 + shift * 5 + job) % 3
+
+func side_capacity(job: int) -> int:
+    if not side_unlocked(job):
+        return 0
+    return (5 if job == 0 else 8) if upgrades.has(SIDE_UPGRADES[job]) else 1
+
+func side_pick(job: int, id: int) -> bool:
+    if not side_unlocked(job) or side_kind(job, id) < 0 or side_sorted[job].has(id) or side_held.has(id) or (side_held_job >= 0 and side_held_job != job) or side_held.size() >= side_capacity(job):
+        return false
+    side_held_job = job
+    side_held.append(id)
+    return true
+
+func side_deposit(job: int, kind_index: int) -> int:
+    if job != side_held_job or not side_unlocked(job) or kind_index < 0 or kind_index > 2:
+        return 0
+    var remaining: Array[int] = []
+    var amount := 0
+    for id in side_held:
+        if side_kind(job, id) == kind_index:
+            side_sorted[job][id] = true
+            side_totals[job] += 1
+            _bonus(3 if job == 0 else 4)
+            amount += 1
+        else:
+            remaining.append(id)
+    side_held = remaining
+    if side_held.is_empty():
+        side_held_job = -1
+    return amount
+
+func side_return() -> bool:
+    if side_held.is_empty():
+        return false
+    side_held.clear()
+    side_held_job = -1
+    return true
 
 func condition(id: int) -> String:
     if shift < 3 or legacy_batch or kind(id) < 0:
@@ -409,6 +466,7 @@ func reset() -> void:
     wave = 1
     legacy_until = 0
     packed_total = 0
+    side_totals.assign([0, 0])
     completed_shifts = 0
     spent = 0
     extra_earned = 0
@@ -426,6 +484,9 @@ func _reset_batch(new_shift: bool = true) -> void:
         claimed.clear()
         card_held = -1
         card_sorted.clear()
+        side_sorted = [{}, {}]
+        side_held.clear()
+        side_held_job = -1
     packed_counts.resize(VALUES.size())
     packed_counts.fill(0)
     treated.clear()
@@ -450,7 +511,8 @@ func _reset_batch(new_shift: bool = true) -> void:
 ## JSON-safe snapshot. Economy is derived from completed work and purchases
 ## on restore, so a partially written or inconsistent save cannot double-pay.
 func snapshot() -> Dictionary:
-    return {"schema": 3, "total": TOTAL, "shift": shift, "wave": wave, "legacy_until": legacy_until, "value25_shift": value25_shift, "packed_counts": packed_counts.duplicate(), "packed_total": packed_total, "spent": spent, "extra_earned": extra_earned,
+    return {"schema": 3, "total": TOTAL, "shift": shift, "wave": wave, "legacy_until": legacy_until, "value25_shift": value25_shift, "packed_counts": packed_counts.duplicate(), "packed_total": packed_total,
+        "side_held": side_held.duplicate(), "side_held_job": side_held_job, "side_sorted": [side_sorted[0].keys(), side_sorted[1].keys()], "side_totals": side_totals.duplicate(), "spent": spent, "extra_earned": extra_earned,
         "manual_total": manual_total, "machine_total": machine_total, "cards_total": cards_total, "manual_shift": manual_shift,
         "treated": treated.keys(), "claimed": claimed.keys(), "legacy_batch": legacy_batch,
         "upgrades": upgrades.keys(), "held": held.duplicate(),
@@ -559,6 +621,35 @@ func restore(data: Variant) -> bool:
     for amount in next_packed:
         if not _integer(amount, 0, 12):
             return false
+    var next_side_sorted: Variant = data.get("side_sorted", [[], []])
+    var next_side_totals: Variant = data.get("side_totals", [0, 0])
+    var next_side_held: Variant = data.get("side_held", [])
+    var next_side_job: Variant = data.get("side_held_job", -1)
+    if not next_side_sorted is Array or next_side_sorted.size() != SIDE_COUNTS.size() or not next_side_totals is Array or next_side_totals.size() != SIDE_COUNTS.size() or not next_side_held is Array or not _integer(next_side_job, -1, 1):
+        return false
+    var clean_side: Array[Dictionary] = [{}, {}]
+    for job in range(SIDE_COUNTS.size()):
+        var raw: Variant = next_side_sorted[job]
+        if not raw is Array or raw.size() > SIDE_COUNTS[job] or not _integer(next_side_totals[job], raw.size(), next_shift_number * SIDE_COUNTS[job]):
+            return false
+        if not raw.is_empty() and not next_upgrades.has(SIDE_LICENSES[job]):
+            return false
+        for id in raw:
+            if not _integer(id, 0, SIDE_COUNTS[job] - 1) or clean_side[job].has(int(id)):
+                return false
+            clean_side[job][int(id)] = true
+    if next_side_held.is_empty() != (int(next_side_job) == -1):
+        return false
+    var clean_side_held: Array[int] = []
+    if int(next_side_job) >= 0:
+        var job := int(next_side_job)
+        var carry_limit := (5 if job == 0 else 8) if next_upgrades.has(SIDE_UPGRADES[job]) else 1
+        if not next_upgrades.has(SIDE_LICENSES[job]) or next_side_held.size() > carry_limit:
+            return false
+        for id in next_side_held:
+            if not _integer(id, 0, SIDE_COUNTS[job] - 1) or clean_side[job].has(int(id)) or clean_side_held.has(int(id)):
+                return false
+            clean_side_held.append(int(id))
     # Validation is complete. Only now replace the live state.
     shift = next_shift_number
     wave = int(next_wave)
@@ -577,6 +668,10 @@ func restore(data: Variant) -> bool:
         var already := floori(float(counts[k]) / 100.0)
         # Prior versions paid packaging automatically; never pay those racks twice.
         packed_counts[k] = mini(already, int(next_packed[k])) if not next_packed.is_empty() else (already if next_upgrades.has("packaging") else 0)
+    side_sorted = clean_side
+    side_held = clean_side_held
+    side_held_job = int(next_side_job)
+    side_totals.assign(next_side_totals)
     card_held = int(next_card_held)
     card_sorted = clean_cards
     spent = int(next_spent)

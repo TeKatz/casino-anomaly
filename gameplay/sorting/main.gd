@@ -13,6 +13,7 @@ const Loc = preload("res://gameplay/localization.gd")
 const UI = preload("res://gameplay/sorting/sorting_ui.gd")
 const MenuStyle = preload("res://ui/menu_style.gd")
 const Dressing = preload("res://gameplay/sorting/workspace_dressing.gd")
+const SideJobs = preload("res://gameplay/sorting/side_jobs.gd")
 const WOOD = preload("res://assets/materials/bar_top_material.tres")
 const PANEL = preload("res://assets/materials/lower_wall_material.tres")
 const WALL = preload("res://assets/materials/upper_wall_material.tres")
@@ -100,6 +101,7 @@ var industrial_module: Node3D
 var milestone_label: Label
 var pack_body: StaticBody3D
 var pack_label: Label3D
+var side_jobs := SideJobs.new()
 var hud_root: Control
 var focus_marker: MeshInstance3D
 var focus_material: StandardMaterial3D
@@ -152,6 +154,8 @@ func _ready() -> void:
     _build_cards()
     _build_service_counter()
     _build_packaging()
+    side_jobs.build(self)
+    side_jobs.sync(self)
     dressing.decorate_workspace(work)
     _build_focus_marker()
     _sync_cards()
@@ -752,7 +756,7 @@ func _refresh_shop() -> void:
         button.disabled = state.claimed.has(index) or done < goal
     var total := state.manual_total + state.machine_total
     var lines: Array[String] = ["Earned: %d CR   |   Shifts completed: %d" % [state.lifetime_earned, state.completed_shifts]]
-    lines.append("Racks packed: %d" % state.packed_total)
+    lines.append("Racks packed: %d   |   Dice: %d   |   Notes: %d" % [state.packed_total, state.side_totals[0], state.side_totals[1]])
     for milestone in [1000, 5000, 10000, 25000, 100000, 1000000]:
         lines.append("%s   %d / %d chips" % ["COMPLETE" if total >= milestone else "IN PROGRESS", mini(total, milestone), milestone])
     milestone_label.text = "\n".join(lines)
@@ -802,6 +806,7 @@ func _buy(id: String) -> void:
     if shop_open and state.buy(id):
         _mark_dirty()
         sfx.play_event("buy")
+        side_jobs.sync(self)
         _refresh_hud()
         _refresh_shop()
 
@@ -873,6 +878,16 @@ func _process(delta: float) -> void:
             var suit := int(focused.get_meta("sorting_card_bin"))
             hint.text = Loc.t("sorting.card_deposit", self) % State.CARD_SUITS[suit]
             actionable = state.card_kind(state.card_held) == suit
+        elif focused.has_meta("sorting_side_item"):
+            var job := int(focused.get_meta("sorting_side_job"))
+            var id := int(focused.get_meta("sorting_side_item"))
+            hint.text = "Collect %s · %s" % [State.SIDE_NAMES[job], SideJobs.KIND_NAMES[job][state.side_kind(job, id)]]
+            actionable = state.side_held.size() < state.side_capacity(job) and (state.side_held_job < 0 or state.side_held_job == job)
+        elif focused.has_meta("sorting_side_bin"):
+            var job := int(focused.get_meta("sorting_side_job"))
+            var kind := int(focused.get_meta("sorting_side_bin"))
+            hint.text = "Sort %s · %s" % [State.SIDE_NAMES[job], SideJobs.KIND_NAMES[job][kind]]
+            actionable = state.side_held_job == job and not state.side_held.is_empty()
         elif focused.has_meta("sorting_packaging"):
             hint.text = "Pack full 100-chip racks · %d ready" % state.ready_racks()
             actionable = state.ready_racks() > 0
@@ -1025,6 +1040,24 @@ func _interact(target: StaticBody3D) -> void:
             _feedback("sorting.cards_done" if state.card_sorted.size() == state.card_count() else "sorting.card_sorted")
         else:
             _feedback("sorting.card_wrong")
+    elif target.has_meta("sorting_side_item"):
+        if state.side_pick(int(target.get_meta("sorting_side_job")), int(target.get_meta("sorting_side_item"))):
+            side_jobs.sync(self)
+            _mark_dirty()
+            sfx.play_event("pick")
+            _refresh_hud()
+        else:
+            _show_service_message("Side-job hand full or another item type held")
+    elif target.has_meta("sorting_side_bin"):
+        var amount := state.side_deposit(int(target.get_meta("sorting_side_job")), int(target.get_meta("sorting_side_bin")))
+        if amount > 0:
+            side_jobs.sync(self)
+            _mark_dirty()
+            sfx.play_event("deposit")
+            _refresh_hud()
+            _show_service_message("%d items sorted" % amount)
+        else:
+            _show_service_message("No matching items held")
     elif target.has_meta("sorting_packaging"):
         var amount := state.package_racks()
         if amount > 0:
@@ -1112,7 +1145,10 @@ func _return_chip() -> void:
     var returned_card := state.card_return()
     if returned_card >= 0:
         _sync_cards()
-    if not ids.is_empty() or returned_card >= 0:
+    var returned_side := state.side_return()
+    if returned_side:
+        side_jobs.sync(self)
+    if not ids.is_empty() or returned_card >= 0 or returned_side:
         _mark_dirty()
         sfx.play_event("return")
         _refresh_hud()
@@ -1155,6 +1191,8 @@ func _refresh_hud() -> void:
     card_status.text = Loc.t("sorting.cards_progress", self) % [state.card_sorted.size(), state.card_count()]
     if state.card_held >= 0:
         card_status.text += "  ·  " + state.card_name(state.card_held)
+    if state.side_held_job >= 0:
+        card_status.text += "  ·  %s %d/%d" % [State.SIDE_NAMES[state.side_held_job], state.side_held.size(), state.side_capacity(state.side_held_job)]
     pack_label.text = "PACKING  ·  %d READY" % state.ready_racks()
     if state.upgrades.has("sorter"):
         machine_label.text = "%d / %d" % [state.queued.size(), state.sorter_capacity()]
@@ -1197,6 +1235,7 @@ func _reset_board() -> void:
     active_pickup_fx.clear()
     _sync_board()
     _sync_cards()
+    side_jobs.sync(self)
     player.position = Vector3(0, 0.06, 11)
     player.rotation = Vector3.ZERO
     camera.rotation = Vector3.ZERO

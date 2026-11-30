@@ -135,6 +135,12 @@ func _run() -> void:
     if not packed_restore.restore(JSON.parse_string(JSON.stringify(packing.snapshot()))) or packed_restore.ready_racks() != 0 or packed_restore.packed_total != 2:
         _fail("Rack packing save must preserve claimed racks")
         return
+    var side_test := State.new()
+    side_test.upgrades["dice_station"] = true
+    side_test.upgrades["cash_station"] = true
+    if not side_test.side_pick(0, 0) or side_test.side_pick(1, 0) or side_test.side_deposit(0, (side_test.side_kind(0, 0) + 1) % 3) != 0 or side_test.side_deposit(0, side_test.side_kind(0, 0)) != 1 or side_test.side_pick(0, 0):
+        _fail("Side job inventory isolation or duplicate reward failed")
+        return
     var large_job := State.new()
     large_job.shift = 3
     large_job.call("_reset_batch")
