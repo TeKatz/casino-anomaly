@@ -32,7 +32,6 @@ var bins: Array[StaticBody3D] = []
 var stacks: Array[Node3D] = []
 var bin_labels: Array[Label3D] = []
 var visuals := ChipVisual.new()
-var held_preview: Node3D
 var progress_bar: ProgressBar
 var crosshair: Label
 var focused: StaticBody3D
@@ -68,21 +67,23 @@ var save_dirty := false
 var save_clock := 0.0
 var save_status: Label
 var reset_dialog: ConfirmationDialog
-var preview_signature := ""
 var pickup_fx_count := 0
 var active_pickup_fx: Array[Node3D] = []
-var tool_preview: Node3D
 var cards: Array[StaticBody3D] = []
 var card_bins: Array[StaticBody3D] = []
 var card_sources: Array[Vector3] = []
 var card_labels: Array[Label3D] = []
 var card_status: Label
-var card_progress: ProgressBar
 var capacity_bar: ProgressBar
 var wallet_label: Label
 var shift_label: Label
 var denomination_counts: Array[Label] = []
 var denomination_panels: Array[PanelContainer] = []
+var inventory_grid: GridContainer
+var queue_line: HBoxContainer
+var save_line: HBoxContainer
+var inventory_panel: PanelContainer
+var work_overview: PanelContainer
 var prompt_panel: PanelContainer
 var prompt_key: Label
 var toast_panel: PanelContainer
@@ -348,41 +349,25 @@ func _build_equipment() -> void:
     shop.name = "EquipmentDesk"
     shop.set_meta("sorting_shop", true)
     shop_body = shop
-    _box(shop, Vector3.ZERO, Vector3(1.05, 1.16, 1.24), PANEL)
-    _box(shop, Vector3(0, 0.58, 0), Vector3(1.12, 0.08, 1.30), WOOD)
-    _box(shop, Vector3(-0.02, 0.78, 0), Vector3(0.52, 0.36, 0.84), gold)
-    _box(shop, Vector3(-0.29, 0.78, 0), Vector3(0.025, 0.31, 0.77), felt)
-    dressing.shop_details(shop)
-    _station_sign(Loc.t("sorting.shop", self), Vector3(4.10, 1.93, 0.75), -PI / 2.0)
-    var machine := _body(work, Vector3(-3.55, 0.66, 0.62), Vector3(1.10, 1.32, 1.40), 3)
+    dressing.build_shop(shop)
+    _station_sign(Loc.t("sorting.shop", self), Vector3(4.10, 2.02, 0.75), -PI / 2.0)
+
+    var machine := _body(work, Vector3(-3.55, 0.66, 0.62), Vector3(1.10, 1.56, 1.40), 3)
     machine.name = "AutomaticSorter"
     machine.set_meta("sorting_machine", true)
     sorter_body = machine
-    var metal := _material(Color("#30343b"), 0.35, 0.62)
-    var dark := _material(Color("#14191c"), 0.7)
-    _box(machine, Vector3(0, -0.035, 0), Vector3(1.07, 1.25, 1.37), metal)
-    _box(machine, Vector3(0, -0.54, 0), Vector3(1.12, 0.12, 1.40), gold)
-    _box(machine, Vector3(0.56, 0.05, 0), Vector3(0.035, 0.72, 1.13), gold)
-    _box(machine, Vector3(0.59, 0.05, 0), Vector3(0.035, 0.64, 1.05), dark)
-    _box(machine, Vector3(0, 0.62, 0), Vector3(0.96, 0.09, 1.22), gold)
-    _box(machine, Vector3(0, 0.68, 0), Vector3(0.80, 0.06, 1.06), dark)
-    for side in [-1.0, 1.0]:
-        _box(machine, Vector3(side * 0.43, 0.76, 0), Vector3(0.09, 0.19, 1.13), metal)
-        _box(machine, Vector3(0, 0.76, side * 0.55), Vector3(0.86, 0.19, 0.09), metal)
-    machine_rotor = Node3D.new()
-    machine_rotor.position = Vector3(0, 0.73, 0)
-    machine.add_child(machine_rotor)
-    for i in range(4):
-        var angle := float(i) * TAU / 4.0
-        var blade := _box(machine_rotor, Vector3(cos(angle) * 0.16, 0, sin(angle) * 0.16), Vector3(0.28, 0.045, 0.05), gold)
-        blade.rotation.y = -angle
-    machine_label = _sign(machine, "", Vector3(0.62, 0.08, 0), PI / 2.0, 0.0024)
+    var collider := machine.get_child(0) as CollisionShape3D
+    collider.position.y = 0.10
+    var parts: Dictionary = dressing.build_sorter(machine)
+    machine_rotor = parts["rotor"] as Node3D
+    machine_status_material = parts["status"] as StandardMaterial3D
+    machine_label = _sign(machine, "", Vector3(0.625, 0.20, 0), PI / 2.0, 0.00125)
+    machine_label.font_size = 40
     machine_light = OmniLight3D.new()
-    machine_light.position = Vector3(0.64, 0.50, 0)
-    machine_light.omni_range = 1.5
+    machine_light.position = Vector3(0.65, 0.41, 0)
+    machine_light.omni_range = 1.25
     machine.add_child(machine_light)
-    machine_status_material = dressing.machine_details(machine)
-    _station_sign(Loc.t("sorting.machine", self), Vector3(-4.11, 1.93, 0.62), PI / 2.0)
+    _station_sign(Loc.t("sorting.machine", self), Vector3(-4.11, 2.02, 0.62), PI / 2.0)
     _work_light(3.55, 0.75)
     _work_light(-3.55, 0.62)
 
@@ -455,43 +440,7 @@ func _sync_cards() -> void:
         card_labels[k].text = "%s  %d/4" % [State.CARD_SUITS[k], counts[k]]
         card_labels[k].modulate = Color("#8be4a5") if counts[k] == 4 else Color("#f5e3b9")
 
-func _refresh_held_preview() -> void:
-    if not is_instance_valid(held_preview):
-        return
-    var signature := str(state.held) + str(state.upgrades.keys())
-    if signature == preview_signature:
-        return
-    preview_signature = signature
-    for child in held_preview.get_children():
-        held_preview.remove_child(child)
-        child.queue_free()
-    for i in range(mini(state.held.size(), 5)):
-        var visual := visuals.build(held_preview, Vector3(float(i) * 0.035, float(i) * 0.024, -float(i) * 0.005), state.kind(state.held[i]))
-        visual.rotation.y = float(i) * 0.24
-    _refresh_tool_preview()
 
-func _refresh_tool_preview() -> void:
-    if not is_instance_valid(tool_preview):
-        return
-    for child in tool_preview.get_children():
-        tool_preview.remove_child(child)
-        child.queue_free()
-    var metal := _material(Color("#68717a"), 0.38, 0.6)
-    var rubber := _material(Color("#302b28"), 0.8)
-    if state.upgrades.has("vacuum"):
-        _box(tool_preview, Vector3(0, 0, 0), Vector3(0.15, 0.12, 0.26), metal)
-        _box(tool_preview, Vector3(0, 0, -0.20), Vector3(0.08, 0.07, 0.20), rubber)
-        _box(tool_preview, Vector3(0, 0, -0.34), Vector3(0.22, 0.055, 0.11), metal)
-    elif state.upgrades.has("scoop"):
-        var width := 0.22 if state.upgrades.has("wide_scoop") else 0.15
-        _box(tool_preview, Vector3(0, 0, -0.13), Vector3(width, 0.025, 0.18), metal)
-        for side in [-1.0, 1.0]:
-            _box(tool_preview, Vector3(side * width * 0.48, 0.03, -0.13), Vector3(0.018, 0.07, 0.18), metal)
-        _box(tool_preview, Vector3(0, 0.025, 0.04), Vector3(0.055, 0.055, 0.18), rubber)
-    elif state.upgrades.has("pouch"):
-        var width := 0.24 if state.upgrades.has("basket") else 0.17
-        _box(tool_preview, Vector3(0, -0.025, 0), Vector3(width, 0.10, 0.16), rubber)
-        _box(tool_preview, Vector3(0, 0.025, 0), Vector3(width * 0.85, 0.012, 0.13), gold)
 
 func _build_player() -> void:
     player = CharacterBody3D.new()
@@ -513,17 +462,7 @@ func _build_player() -> void:
     player.add_child(camera)
     hall.add_child(player)
     camera.make_current()
-    held_preview = Node3D.new()
-    held_preview.name = "HeldChipPreview"
-    held_preview.position = Vector3(0.28, -0.23, -0.62)
-    held_preview.rotation.x = PI / 3.0
-    held_preview.scale = Vector3.ONE * 0.82
-    camera.add_child(held_preview)
-    tool_preview = Node3D.new()
-    tool_preview.name = "EquipmentPreview"
-    tool_preview.position = Vector3(-0.26, -0.27, -0.62)
-    tool_preview.rotation.x = -0.12
-    camera.add_child(tool_preview)
+
 
 func _build_hud() -> void:
     var layer := CanvasLayer.new()
@@ -540,58 +479,74 @@ func _build_hud() -> void:
     root.add_child(hud_root)
     hud_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
-    var panel := UI.panel(hud_root, false, 15)
+    # Compact HUD: only useful session information is persistent.
+    var panel := UI.hud_panel(hud_root, 8)
     panel.name = "WorkOverview"
-    panel.position = Vector2(22, 22)
-    panel.custom_minimum_size.x = 280
-    var top := UI.column(panel, 8)
-    UI.icon_label(top, "stats", Loc.t("sorting.title", self), 18, UI.GOLD)
-    UI.divider(top)
-    shift_label = UI.icon_label(top, "history", "", 15)
-    progress = UI.label(top, "", 23)
+    work_overview = panel
+    panel.position = Vector2(14, 14)
+    panel.custom_minimum_size.x = 202
+    var top := UI.column(panel, 4)
+    var headline := UI.row(top, 8)
+    shift_label = UI.label(headline, "", 13, UI.MUTED)
+    var spacer := Control.new()
+    spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    headline.add_child(spacer)
+    UI.icon(headline, "credits", UI.GOLD, 14)
+    wallet_label = UI.label(headline, "", 13, UI.GOLD)
+    progress = UI.label(top, "", 16)
     progress_bar = UI.progress(top, State.TOTAL)
-    card_status = UI.icon_label(top, "archive", "", 15)
-    card_progress = UI.progress(top, State.CARD_IDS.size(), Color("#83a9bf"))
-    UI.divider(top)
-    wallet_label = UI.icon_label(top, "credits", "", 20, UI.GOLD)
-    economy_label = UI.icon_label(top, "settings", "", 14, UI.MUTED)
-    var save_line := UI.row(top)
-    save_icon = UI.icon(save_line, "save", Color("#75c899"), 18)
-    save_status = UI.label(save_line, Loc.t("sorting.save_enabled", self), 13, UI.MUTED)
+    progress_bar.custom_minimum_size.y = 5
+    card_status = UI.label(top, "", 12, UI.MUTED)
+    queue_line = UI.row(top, 5)
+    UI.icon(queue_line, "settings", UI.MUTED, 13)
+    economy_label = UI.label(queue_line, "", 12, UI.MUTED)
+    queue_line.hide()
+    save_line = UI.row(top, 5)
+    save_icon = UI.icon(save_line, "save", Color("#75c899"), 12)
+    save_status = UI.label(save_line, "", 11, UI.MUTED)
+    save_line.hide()
 
-    var inventory := UI.panel(hud_root, false, 13)
-    inventory.name = "CarryInventory"
-    inventory.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-    inventory.offset_left = 22
-    inventory.offset_top = -184
-    inventory.offset_right = 336
-    inventory.offset_bottom = -22
-    var inv := UI.column(inventory, 7)
-    hand = UI.icon_label(inv, "gameplay", "", 17, UI.GOLD)
+    inventory_panel = UI.hud_panel(hud_root, 7)
+    inventory_panel.name = "CarryInventory"
+    inventory_panel.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
+    inventory_panel.grow_vertical = Control.GROW_DIRECTION_BEGIN
+    inventory_panel.custom_minimum_size.x = 202
+    inventory_panel.offset_left = 14
+    inventory_panel.offset_right = 216
+    inventory_panel.offset_top = -53
+    inventory_panel.offset_bottom = -14
+    var inv := UI.column(inventory_panel, 4)
+    hand = UI.label(inv, "", 14, UI.GOLD)
     capacity_bar = UI.progress(inv, State.CAPACITY, Color("#77bfa0"))
-    var grid := GridContainer.new()
-    grid.columns = 3
-    grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    grid.add_theme_constant_override("h_separation", 5)
-    grid.add_theme_constant_override("v_separation", 5)
-    inv.add_child(grid)
+    capacity_bar.custom_minimum_size.y = 5
+    inventory_grid = GridContainer.new()
+    inventory_grid.columns = 3
+    inventory_grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    inventory_grid.add_theme_constant_override("h_separation", 4)
+    inventory_grid.add_theme_constant_override("v_separation", 3)
+    inv.add_child(inventory_grid)
     for k in range(State.VALUES.size()):
-        var tile := UI.panel(grid, false, 5)
+        var tile := UI.hud_panel(inventory_grid, 3)
         denomination_panels.append(tile)
-        tile.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-        var line := UI.row(tile, 5)
+        var line := UI.row(tile, 4)
         var swatch := ColorRect.new()
         swatch.color = visuals.colors[k].albedo_color
-        swatch.custom_minimum_size = Vector2(9, 20)
+        swatch.custom_minimum_size = Vector2(6, 12)
         swatch.mouse_filter = Control.MOUSE_FILTER_IGNORE
         line.add_child(swatch)
-        denomination_counts.append(UI.label(line, "", 14))
+        denomination_counts.append(UI.label(line, "", 11))
+        tile.hide()
+    inventory_grid.hide()
+    work_overview.minimum_size_changed.connect(_schedule_hud_layout)
+    inventory_panel.minimum_size_changed.connect(_schedule_hud_layout)
+    hud_root.resized.connect(_schedule_hud_layout)
 
     var center := CenterContainer.new()
     center.mouse_filter = Control.MOUSE_FILTER_IGNORE
     hud_root.add_child(center)
     center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-    crosshair = UI.label(center, "•", 23, Color.WHITE)
+    crosshair = UI.label(center, "•", 17, Color.WHITE)
     crosshair.add_theme_color_override("font_outline_color", Color("#111216"))
     crosshair.add_theme_constant_override("outline_size", 4)
 
@@ -599,23 +554,22 @@ func _build_hud() -> void:
     bottom.mouse_filter = Control.MOUSE_FILTER_IGNORE
     hud_root.add_child(bottom)
     bottom.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE)
-    bottom.offset_top = -126
-    bottom.offset_bottom = -22
+    bottom.offset_top = -96
+    bottom.offset_bottom = -12
     var prompts := UI.column(bottom, 5)
-    toast_panel = UI.panel(prompts, false, 8)
+    toast_panel = UI.hud_panel(prompts, 5)
     var toast := UI.row(toast_panel, 9)
-    toast_icon = UI.icon(toast, "info", UI.GOLD, 20)
-    message = UI.label(toast, "", 16)
+    toast_icon = UI.icon(toast, "info", UI.GOLD, 14)
+    message = UI.label(toast, "", 13)
     message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     toast_panel.hide()
-    prompt_panel = UI.panel(prompts, false, 8)
+    prompt_panel = UI.hud_panel(prompts, 5)
     var prompt := UI.row(prompt_panel, 10)
-    var key_panel := UI.panel(prompt, false, 5)
-    prompt_key = UI.label(key_panel, Controls.hint(self), 16, UI.GOLD)
-    hint = UI.label(prompt, "", 18)
+    var key_panel := UI.hud_panel(prompt, 3)
+    prompt_key = UI.label(key_panel, Controls.hint(self), 12, UI.GOLD)
+    hint = UI.label(prompt, "", 14)
     prompt_panel.hide()
-    var help := UI.label(prompts, Loc.t("sorting.help", self) % Controls.hint(self), 13, UI.MUTED)
-    help.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+    # Full key guide lives in pause menu instead of covering the play view.
 
     pause_overlay = UI.overlay(root, Color("#101116", 0.86))
     var pause_fit := UI.fitted(pause_overlay)
@@ -626,6 +580,7 @@ func _build_hud() -> void:
     UI.icon_label(menu, "gameplay", Loc.t("sorting.title", self), 17, UI.GOLD)
     UI.label(menu, Loc.t("sorting.pause", self), 30)
     UI.label(menu, Loc.t("sorting.pause_subtitle", self), 15, UI.MUTED)
+    UI.label(menu, Loc.t("sorting.help", self) % Controls.hint(self), 12, UI.MUTED)
     UI.divider(menu)
     _pause_button(menu, "sorting.resume", _set_paused.bind(false))
     _pause_button(menu, "sorting.restart_session", _confirm_reset)
@@ -638,6 +593,18 @@ func _build_hud() -> void:
     reset_dialog.confirmed.connect(_restart)
     root.add_child(reset_dialog)
     MenuStyle.apply_confirmation(reset_dialog, true)
+
+func _schedule_hud_layout() -> void:
+    call_deferred("_layout_compact_hud")
+
+func _layout_compact_hud() -> void:
+    if not is_instance_valid(work_overview) or not is_instance_valid(inventory_panel):
+        return
+    work_overview.reset_size()
+    var needed := inventory_panel.get_combined_minimum_size()
+    inventory_panel.offset_top = -14.0 - needed.y
+    inventory_panel.offset_bottom = -14.0
+    inventory_panel.offset_right = 14.0 + needed.x
 
 func _confirm_reset() -> void:
     reset_dialog.popup_centered()
@@ -716,9 +683,6 @@ func _set_shop(value: bool) -> void:
     hud_root.visible = not value
     focus_marker.hide()
     player.call("set_interaction_locked", value)
-    held_preview.visible = not value
-    if is_instance_valid(tool_preview):
-        tool_preview.visible = not value
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if value else Input.MOUSE_MODE_CAPTURED
     if value:
         _refresh_shop()
@@ -1010,20 +974,21 @@ func _return_chip() -> void:
 func _refresh_hud() -> void:
     progress.text = Loc.t("sorting.progress", self) % [state.sorted.size(), State.TOTAL]
     progress_bar.value = state.sorted.size()
-    card_progress.value = state.card_sorted.size()
     capacity_bar.max_value = state.capacity()
     capacity_bar.value = state.held.size()
     for k in range(State.VALUES.size()):
         var count := state.matching(k)
         denomination_counts[k].text = "%s × %d" % [State.VALUES[k], count]
-        denomination_panels[k].modulate = Color.WHITE if count > 0 else Color(0.65, 0.65, 0.65)
+        denomination_panels[k].visible = count > 0
+    inventory_grid.visible = not state.held.is_empty()
     hand.text = Loc.t("sorting.capacity", self) % [state.held.size(), state.capacity()]
     for k in range(bins.size()):
         bin_labels[k].text = "%s  |  %d / %d" % [State.VALUES[k], state.counts[k], State.PER_KIND]
         bin_labels[k].modulate = Color("#8be4a5") if state.counts[k] == State.PER_KIND else Color("#f5e3b9")
     shift_label.text = Loc.t("sorting.shift_label", self) % state.shift
-    wallet_label.text = Loc.t("sorting.wallet", self) % state.wallet
+    wallet_label.text = "%d CR" % state.wallet
     economy_label.text = Loc.t("sorting.queue_label", self) % state.queued.size()
+    queue_line.visible = not state.queued.is_empty()
     card_status.text = Loc.t("sorting.cards_progress", self) % [state.card_sorted.size(), State.CARD_IDS.size()]
     if state.card_held >= 0:
         card_status.text += "  ·  " + state.card_name(state.card_held)
@@ -1037,7 +1002,6 @@ func _refresh_hud() -> void:
         machine_light.light_energy = 0.45
     machine_status_material.albedo_color = machine_light.light_color
     machine_status_material.emission = machine_light.light_color
-    _refresh_held_preview()
 
 func _feedback(key: String, count: int = 0) -> void:
     message.text = Loc.t(key, self) % count if key in ["sorting.batch", "sorting.collected", "sorting.queued"] else Loc.t(key, self)
@@ -1050,10 +1014,6 @@ func _feedback(key: String, count: int = 0) -> void:
 func _set_paused(value: bool) -> void:
     paused_for_sorting = value
     pending_interact = false
-    if is_instance_valid(held_preview):
-        held_preview.visible = not value
-    if is_instance_valid(tool_preview):
-        tool_preview.visible = not value
     player.call("set_interaction_locked", value)
     pause_overlay.visible = value
     hud_root.visible = not value
@@ -1080,6 +1040,7 @@ func _reset_board() -> void:
 func _mark_dirty() -> void:
     if save_enabled:
         if not save_dirty and is_instance_valid(save_status):
+            save_line.show()
             save_status.text = Loc.t("sorting.save_pending", self)
             save_icon.modulate = Color("#f2ae70")
         save_dirty = true
@@ -1091,9 +1052,11 @@ func _flush_save() -> void:
     if SaveStore.save_state(state):
         save_dirty = false
         if is_instance_valid(save_status):
+            save_line.hide()
             save_status.text = Loc.t("sorting.saved", self)
             save_icon.modulate = Color("#75c899")
     elif is_instance_valid(save_status):
+        save_line.show()
         save_status.text = Loc.t("sorting.save_failed", self)
         save_icon.modulate = Color("#df8490")
 

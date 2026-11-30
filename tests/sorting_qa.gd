@@ -141,6 +141,12 @@ func _run() -> void:
         if swatches.size() != 1 or swatches[0].color != visual_library.colors[denomination].albedo_color:
             _fail("Sorting inventory swatch must match the chip material albedo")
             return
+    if scene.get("camera").get_node_or_null("EquipmentPreview") != null or scene.get("camera").get_node_or_null("HeldChipPreview") != null:
+        _fail("Sorting must keep camera view clear of bulky tool previews")
+        return
+    if scene.get("inventory_grid").visible or scene.get("queue_line").visible or scene.get("save_line").visible:
+        _fail("Empty inventory and inactive status rows must be hidden")
+        return
     var catalog: Dictionary = scene.get("shop_buttons")
     if catalog.size() != State.UPGRADES.size():
         _fail("Equipment catalog dropped upgrades")
@@ -157,6 +163,23 @@ func _run() -> void:
     var workspace := hall.get_node("SortingWorkspace")
     if workspace.get_node_or_null("ServiceDressing") == null or workspace.get_node_or_null("InteractionHalo") == null or workspace.find_children("ArtDecoCabinet", "Node3D", true, false).size() != 7:
         _fail("Sorting workspace art-deco dressing missing")
+        return
+    var cabinets: Array[Node] = workspace.find_children("ArtDecoCabinet", "Node3D", true, false)
+    for cabinet in cabinets:
+        var shaft_count := 0
+        for piece in cabinet.get_children():
+            if piece.has_meta("corner_shaft"):
+                shaft_count += 1
+                var cylinder: CylinderMesh = piece.mesh
+                var top_y: float = piece.position.y + cylinder.height * 0.5
+                if top_y >= 0.27 or cylinder.top_radius >= 0.069:
+                    _fail("Corner shaft intersects exposed cabinet top or collar")
+                    return
+        if shaft_count != 4:
+            _fail("Every cabinet must have four corrected corner shafts")
+            return
+    if workspace.get_node_or_null("EquipmentDesk/EquipmentStoreModel/ServiceTerminal") == null or workspace.get_node_or_null("AutomaticSorter/ChipSorterModel/HopperRotor") == null:
+        _fail("Rebuilt store terminal and open sorter hopper missing")
         return
     var chips: Array = scene.get("chips")
     var bins: Array = scene.get("bins")

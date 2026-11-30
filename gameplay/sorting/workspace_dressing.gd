@@ -111,9 +111,17 @@ func bench(parent: Node3D, length: float) -> void:
         _box(frame, Vector3(side * 0.595, 0.385, 0), Vector3(0.038, 0.025, length - 0.06), brass)
         for end in [-1.0, 1.0]:
             var z: float = float(end) * (length * 0.5 - 0.14)
-            _cylinder(frame, Vector3(side * 0.51, -0.065, z), 0.072, 0.69, VENEER)
-            _cylinder(frame, Vector3(side * 0.51, -0.365, z), 0.084, 0.075, brass)
-            _cylinder(frame, Vector3(side * 0.51, 0.23, z), 0.084, 0.055, brass)
+            # The old shaft's upper cap coincided with the cabinet top at y=0.28.
+            # Shorten the shaft and seat both ends INSIDE wider collars, without
+            # any shared exposed horizontal faces. Column ends never meet drawer panels.
+            var corner_x: float = float(side) * 0.551
+            var shaft := _cylinder(frame, Vector3(corner_x, -0.025, z), 0.055, 0.55, VENEER)
+            shaft.set_meta("corner_shaft", true)
+            var foot := _cylinder(frame, Vector3(corner_x, -0.318, z), 0.069, 0.058, brass)
+            foot.set_meta("corner_foot", true)
+            var cap := _cylinder(frame, Vector3(corner_x, 0.262, z), 0.069, 0.052, brass)
+            cap.set_meta("corner_cap", true)
+            _cylinder(frame, Vector3(corner_x, 0.319, z), 0.060, 0.072, VENEER)
         for i in range(3):
             var z := (float(i) - 1.0) * length / 3.0
             var width := length / 3.0 - 0.23
@@ -180,35 +188,165 @@ func card_tray_details(parent: Node3D, suit: int) -> void:
     for z in [-0.18, 0.18]:
         _box(parent, Vector3(-0.45, 0.02, z), Vector3(0.02, 0.07, 0.025), brass)
 
-func shop_details(parent: Node3D) -> void:
-    for side in [-1.0, 1.0]:
-        _box(parent, Vector3(side * 0.535, -0.38, 0), Vector3(0.025, 0.055, 1.18), brass)
-        for z in [-0.49, 0.49]:
-            _box(parent, Vector3(side * 0.538, -0.10, z), Vector3(0.028, 0.56, 0.055), brass)
-    _box(parent, Vector3(-0.31, 0.79, 0), Vector3(0.018, 0.23, 0.69), glass)
-    _label(parent, "SERVICE", Vector3(-0.323, 0.79, 0), -PI / 2.0, 0.002)
-    _box(parent, Vector3(0.30, 0.64, -0.42), Vector3(0.23, 0.032, 0.29), DARK_WOOD)
-    _box(parent, Vector3(0.30, 0.660, -0.42), Vector3(0.20, 0.006, 0.24), ivory)
-    _bar(parent, Vector3(0.22, 0.67, -0.50), Vector3(0.37, 0.67, -0.35), 0.008, dark)
-    _cylinder(parent, Vector3(0.33, 0.69, 0.45), 0.08, 0.12, ivory, 0.065)
+# Eight-sided cabinet profile: bevelled vertical corners with independent
+# normals and UVs. This avoids stacking coplanar decorative box faces.
+func _facet(surface: SurfaceTool, points: Array[Vector3], normal: Vector3, uv: Array[Vector2]) -> void:
+    for index in [0, 1, 2, 0, 2, 3]:
+        surface.set_normal(normal)
+        surface.set_uv(uv[index])
+        surface.add_vertex(points[index])
 
-func machine_details(parent: Node3D) -> StandardMaterial3D:
-    # Existing rotor remains visible inside the intake; no cover over it.
+func _bevel_case(parent: Node3D, at: Vector3, size: Vector3, bevel: float, material: Material) -> MeshInstance3D:
+    var hx := size.x * 0.5
+    var hz := size.z * 0.5
+    var hy := size.y * 0.5
+    var c := minf(bevel, minf(hx, hz) * 0.8)
+    var ring: Array[Vector2] = [
+        Vector2(-hx + c, -hz), Vector2(hx - c, -hz),
+        Vector2(hx, -hz + c), Vector2(hx, hz - c),
+        Vector2(hx - c, hz), Vector2(-hx + c, hz),
+        Vector2(-hx, hz - c), Vector2(-hx, -hz + c)]
+    var surface := SurfaceTool.new()
+    surface.begin(Mesh.PRIMITIVE_TRIANGLES)
+    for i in range(ring.size()):
+        var a := ring[i]
+        var b := ring[(i + 1) % ring.size()]
+        var outward := Vector3(b.y - a.y, 0, a.x - b.x).normalized()
+        var p0 := Vector3(a.x, -hy, a.y)
+        var p1 := Vector3(b.x, -hy, b.y)
+        var p2 := Vector3(b.x, hy, b.y)
+        var p3 := Vector3(a.x, hy, a.y)
+        _facet(surface, [p0, p1, p2, p3], outward,
+            [Vector2(0, 1), Vector2(1, 1), Vector2(1, 0), Vector2(0, 0)])
+        for top in [true, false]:
+            var y: float = hy if top else -hy
+            var cap: Array[Vector3] = [Vector3(0, y, 0), Vector3(a.x, y, a.y), Vector3(b.x, y, b.y)]
+            if not top:
+                cap.reverse()
+            for p in cap:
+                surface.set_normal(Vector3.UP if top else Vector3.DOWN)
+                surface.set_uv(Vector2(p.x / size.x + 0.5, p.z / size.z + 0.5))
+                surface.add_vertex(p)
+    surface.generate_tangents()
+    var mesh := surface.commit()
+    return _mesh(parent, mesh, at, material)
+
+func _cabinet_plate(parent: Node3D, x: float, y: float, z: float, width: float, height: float, facing: float) -> void:
+    _box(parent, Vector3(x, y, z), Vector3(0.026, height, width), brass)
+    _box(parent, Vector3(x + facing * 0.020, y, z), Vector3(0.018, height - 0.05, width - 0.05), VENEER)
+    _bar(parent, Vector3(x + facing * 0.053, y + height * 0.22, z - 0.10),
+        Vector3(x + facing * 0.053, y + height * 0.22, z + 0.10), 0.014, brass)
+    for edge in [-1.0, 1.0]:
+        _box(parent, Vector3(x + facing * 0.035, y + height * 0.22, z + edge * 0.10),
+            Vector3(0.040, 0.036, 0.034), brass)
+
+func build_shop(parent: Node3D) -> void:
+    var model := Node3D.new()
+    model.name = "EquipmentStoreModel"
+    parent.add_child(model)
+    # A standalone service counter with a stepped plinth, inset cabinet doors,
+    # rounded counter edge and a stocked back display. Faces the central aisle.
+    _bevel_case(model, Vector3(0, -0.545, 0), Vector3(1.05, 0.10, 1.24), 0.08, rubber)
+    _bevel_case(model, Vector3(0, -0.472, 0), Vector3(1.03, 0.044, 1.22), 0.07, brass)
+    _bevel_case(model, Vector3(0, -0.075, 0), Vector3(0.96, 0.75, 1.15), 0.07, DARK_WOOD)
+    _bevel_case(model, Vector3(0, 0.322, 0), Vector3(1.03, 0.06, 1.24), 0.08, VENEER)
+    _bevel_case(model, Vector3(0, 0.363, 0), Vector3(1.09, 0.025, 1.28), 0.075, brass)
+    _bevel_case(model, Vector3(0, 0.411, 0), Vector3(1.12, 0.072, 1.30), 0.075, wood)
+    for z in [-0.29, 0.29]:
+        _cabinet_plate(model, -0.482, -0.09, float(z), 0.49, 0.52, -1.0)
+    for z in [-0.51, 0.51]:
+        _box(model, Vector3(-0.49, -0.05, z), Vector3(0.020, 0.58, 0.038), brass)
+    # Countertop point-of-sale: screen inset in a bevelled case, angled toward
+    # the customer with a slim pedestal and brass foot.
+    _bevel_case(model, Vector3(-0.16, 0.470, 0.29), Vector3(0.33, 0.045, 0.38), 0.045, dark)
+    _cylinder(model, Vector3(-0.16, 0.545, 0.29), 0.037, 0.12, steel)
+    var terminal := Node3D.new()
+    terminal.name = "ServiceTerminal"
+    terminal.position = Vector3(-0.19, 0.72, 0.29)
+    terminal.rotation.z = -0.25
+    model.add_child(terminal)
+    _bevel_case(terminal, Vector3.ZERO, Vector3(0.11, 0.30, 0.48), 0.045, dark)
+    _box(terminal, Vector3(-0.061, 0, 0), Vector3(0.015, 0.25, 0.42), brass)
+    _box(terminal, Vector3(-0.075, 0, 0), Vector3(0.012, 0.215, 0.38), glass)
+    _label(terminal, "EQUIPMENT", Vector3(-0.085, 0.025, 0), -PI / 2.0, 0.0015)
+    var online := _emissive(Color("#75c899"), 0.9)
+    _box(terminal, Vector3(-0.086, -0.074, 0), Vector3(0.009, 0.012, 0.25), online)
+    # Stock display on the wall-side half, entirely off the walking aisle.
+    _bevel_case(model, Vector3(0.34, 0.86, -0.17), Vector3(0.29, 0.82, 0.82), 0.035, DARK_WOOD)
+    _box(model, Vector3(0.184, 0.86, -0.17), Vector3(0.025, 0.72, 0.73), felt)
+    for y in [0.52, 0.90, 1.23]:
+        _box(model, Vector3(0.26, y, -0.17), Vector3(0.44, 0.044, 0.84), wood)
+        _box(model, Vector3(0.033, y, -0.17), Vector3(0.016, 0.023, 0.83), brass)
+    # Display stock: a tray, folded cloth and two small metal scoops.
+    _bevel_case(model, Vector3(0.21, 0.59, -0.37), Vector3(0.29, 0.10, 0.28), 0.025, dark)
+    _box(model, Vector3(0.21, 0.65, -0.37), Vector3(0.25, 0.018, 0.24), felt)
+    _bevel_case(model, Vector3(0.20, 0.58, 0.03), Vector3(0.25, 0.085, 0.22), 0.025, ivory)
+    for z in [-0.37, 0.03]:
+        _bevel_case(model, Vector3(0.21, 0.963, z), Vector3(0.23, 0.08, 0.22), 0.04, steel)
+        _bar(model, Vector3(0.12, 0.985, z), Vector3(0.025, 1.08, z), 0.022, rubber)
+    # Receipt pad beside terminal.
+    _box(model, Vector3(-0.20, 0.459, -0.31), Vector3(0.25, 0.016, 0.30), dark)
+    _box(model, Vector3(-0.20, 0.471, -0.31), Vector3(0.22, 0.006, 0.27), ivory)
+    for i in range(5):
+        _box(model, Vector3(-0.20, 0.476, -0.40 + float(i) * 0.034), Vector3(0.16, 0.002, 0.006), dark)
+
+func build_sorter(parent: Node3D) -> Dictionary:
+    var model := Node3D.new()
+    model.name = "ChipSorterModel"
+    parent.add_child(model)
+    var enamel := _material(Color("#29423c"), 0.37, 0.40)
+    var dial := _material(Color("#14191b"), 0.30, 0.25)
+    var light_green := _emissive(Color("#75c899"), 0.9)
+    # Floor-standing machine: a stepped art-deco plinth, bevelled enamel
+    # housing, a real open feed hopper and an exposed rotating paddle.
+    _bevel_case(model, Vector3(0, -0.59, 0), Vector3(1.11, 0.10, 1.38), 0.09, rubber)
+    _bevel_case(model, Vector3(0, -0.52, 0), Vector3(1.08, 0.035, 1.34), 0.08, brass)
+    _bevel_case(model, Vector3(0, -0.065, 0), Vector3(1.00, 0.88, 1.25), 0.11, enamel)
+    _bevel_case(model, Vector3(0, 0.39, 0), Vector3(1.05, 0.055, 1.31), 0.10, brass)
+    _bevel_case(model, Vector3(0, 0.435, 0), Vector3(0.96, 0.04, 1.21), 0.08, steel)
+    # Four angled hopper walls terminate below the lip; center stays open.
     for side in [-1.0, 1.0]:
-        _box(parent, Vector3(side * 0.545, -0.28, 0), Vector3(0.034, 0.25, 1.19), DARK_WOOD)
-        for j in range(7):
-            _box(parent, Vector3(side * 0.569, -0.22 - float(j % 3) * 0.045, (float(j) - 3.0) * 0.15), Vector3(0.012, 0.027, 0.10), steel)
-    for z in [-0.59, 0.59]:
-        _box(parent, Vector3(0.58, -0.015, z), Vector3(0.035, 0.75, 0.035), brass)
-    _box(parent, Vector3(0.613, 0.07, 0), Vector3(0.015, 0.36, 0.80), glass)
-    _box(parent, Vector3(0.58, -0.32, 0), Vector3(0.10, 0.10, 0.73), rubber)
-    _box(parent, Vector3(0.64, -0.37, 0), Vector3(0.19, 0.035, 0.80), brass)
-    _label(parent, "CS–1200  /  AUTOMATIC", Vector3(0.626, 0.36, 0), PI / 2.0, 0.0015)
-    var led := _emissive(Color("#d98272"), 1.4)
-    for i in range(3):
-        var node := _cylinder(parent, Vector3(0.639, 0.28, (float(i) - 1.0) * 0.15), 0.026, 0.021, led)
-        node.rotation.z = PI / 2.0
-    return led
+        var x_wall := _box(model, Vector3(side * 0.407, 0.615, 0), Vector3(0.045, 0.34, 1.05), steel)
+        x_wall.rotation.z = -side * 0.30
+        var z_wall := _box(model, Vector3(0, 0.615, side * 0.50), Vector3(0.77, 0.34, 0.045), steel)
+        z_wall.rotation.x = side * 0.30
+        _box(model, Vector3(side * 0.46, 0.78, 0), Vector3(0.07, 0.04, 1.12), brass)
+        _box(model, Vector3(0, 0.78, side * 0.54), Vector3(0.84, 0.04, 0.07), brass)
+    _cylinder(model, Vector3(0, 0.465, 0), 0.34, 0.035, dial)
+    var rotor := Node3D.new()
+    rotor.name = "HopperRotor"
+    rotor.position = Vector3(0, 0.51, 0)
+    model.add_child(rotor)
+    _cylinder(rotor, Vector3.ZERO, 0.10, 0.075, brass)
+    for i in range(4):
+        var angle := float(i) * TAU / 4.0
+        var paddle := _bevel_case(rotor, Vector3(cos(angle) * 0.19, 0, sin(angle) * 0.19),
+            Vector3(0.27, 0.045, 0.085), 0.027, steel)
+        paddle.rotation.y = -angle
+    # Aisle-facing status console and service controls.
+    _bevel_case(model, Vector3(0.52, 0.20, 0), Vector3(0.14, 0.30, 0.88), 0.045, brass)
+    _box(model, Vector3(0.598, 0.20, 0), Vector3(0.018, 0.25, 0.82), dial)
+    _box(model, Vector3(0.612, 0.20, 0), Vector3(0.012, 0.18, 0.55), glass)
+    var status := _emissive(Color("#d98272"), 1.4)
+    for z in [-0.35, 0.35]:
+        var indicator := _cylinder(model, Vector3(0.620, 0.20, z), 0.030, 0.025, status)
+        indicator.rotation.z = PI / 2.0
+    _label(model, "CS–1200", Vector3(0.513, 0.045, 0), PI / 2.0, 0.00145)
+    # The output compartment is intentionally a visual representation;
+    # actual sorted chips continue to appear in their existing sorting trays.
+    _box(model, Vector3(0.512, -0.20, 0), Vector3(0.027, 0.23, 0.87), brass)
+    _box(model, Vector3(0.532, -0.20, 0), Vector3(0.019, 0.18, 0.81), dial)
+    _bevel_case(model, Vector3(0.57, -0.33, 0), Vector3(0.18, 0.055, 0.93), 0.025, steel)
+    for i in range(7):
+        _box(model, Vector3(0.57, -0.283, (float(i) - 3.0) * 0.123), Vector3(0.17, 0.045, 0.018), brass)
+    for side in [-1.0, 1.0]:
+        _box(model, Vector3(0, -0.13, side * 0.635), Vector3(0.69, 0.37, 0.016), dial)
+        for i in range(7):
+            _box(model, Vector3(0, -0.27 + float(i) * 0.047, side * 0.651), Vector3(0.61, 0.022, 0.016), steel)
+        _box(model, Vector3(0.0, 0.12, side * 0.64), Vector3(0.62, 0.024, 0.018), brass)
+    _box(model, Vector3(0.512, -0.432, 0), Vector3(0.023, 0.055, 0.30), dark)
+    _box(model, Vector3(0.531, -0.432, 0), Vector3(0.012, 0.025, 0.20), light_green)
+    return {"rotor": rotor, "status": status}
 
 func decorate_workspace(parent: Node3D) -> void:
     # Wall-side dressing only. Keep the floor, interaction lanes and every

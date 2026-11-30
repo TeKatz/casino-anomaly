@@ -22,6 +22,19 @@ static func panel(parent: Control, strong: bool = false, inset: int = 14) -> Pan
     parent.add_child(node)
     return node
 
+## Quiet, translucent HUD surface. Keep heavy nine-slice skins in menus.
+static func hud_panel(parent: Control, inset: int = 8) -> PanelContainer:
+    var node := PanelContainer.new()
+    var style := MenuSkin.flat_surface(Color("#17181d", 0.79), Color("#9d8050", 0.55), 5, 1)
+    style.content_margin_left = inset
+    style.content_margin_right = inset
+    style.content_margin_top = inset
+    style.content_margin_bottom = inset
+    node.add_theme_stylebox_override("panel", style)
+    node.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    parent.add_child(node)
+    return node
+
 static func column(parent: Control, separation: int = 8) -> VBoxContainer:
     var node := VBoxContainer.new()
     node.mouse_filter = Control.MOUSE_FILTER_IGNORE
