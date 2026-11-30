@@ -134,6 +134,20 @@ var last_wallet := -1
 var last_shift := -1
 var last_wave := -1
 var motion_ready := false
+var shop_nav: Dictionary = {}
+var shop_pages: Dictionary = {}
+var shop_notice: Label
+var shop_notice_until := 0
+var career_total_bar: ProgressBar
+var career_total_label: Label
+var career_steps: Array[Label] = []
+var career_step_bars: Array[ProgressBar] = []
+var contract_rows: Array[PanelContainer] = []
+var contract_labels: Array[Label] = []
+var contract_bars: Array[ProgressBar] = []
+var stat_values: Array[Label] = []
+var milestone_bars: Array[ProgressBar] = []
+var last_shop_page := -1
 var hud_root: Control
 var focus_marker: MeshInstance3D
 var focus_material: StandardMaterial3D
@@ -858,36 +872,57 @@ func _build_shop(root: Control) -> void:
     var heading := UI.column(header, 3)
     heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     UI.icon_label(heading, "settings", Loc.t("sorting.shop", self), 27, UI.GOLD)
-    UI.label(heading, Loc.t("sorting.shop_subtitle", self), 15, UI.MUTED)
+    shop_summary = UI.label(heading, "", 13, UI.MUTED)
     var credits_panel := UI.panel(header, false, 10)
     shop_wallet = UI.icon_label(credits_panel, "credits", "", 19, UI.GOLD)
     UI.divider(stack)
-    shop_summary = UI.label(stack, "", 13, UI.MUTED)
+    var body := UI.row(stack, 12)
+    var nav_panel := UI.panel(body, false, 8)
+    nav_panel.name = "CareerNavigation"
+    var nav := UI.column(nav_panel, 5)
+    nav.custom_minimum_size.x = 184
+    UI.label(nav, Loc.t("sorting.ui.navigation", self), 12, UI.MUTED)
     var tabs := TabContainer.new()
     career_tabs = tabs
-    tabs.custom_minimum_size = Vector2(700, 420)
-    stack.add_child(tabs)
-    var career_page := UI.column(tabs, 12)
-    career_page.name = Loc.t("sorting.career.tab", self)
-    UI.label(career_page, Loc.t("sorting.career.heading", self), 22, UI.GOLD)
-    career_shop_title = UI.label(career_page, "", 19)
-    career_shop_detail = UI.label(career_page, "", 15, UI.MUTED)
-    career_shop_detail.custom_minimum_size.x = 620
+    tabs.name = "CareerPages"
+    tabs.tabs_visible = false
+    tabs.custom_minimum_size = Vector2(615, 430)
+    tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    tabs.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+    body.add_child(tabs)
+    var career_page := _shop_page("career", Loc.t("sorting.career.tab", self), "gameplay", nav)
+    var hero := UI.panel(career_page, false, 12)
+    var hero_stack := UI.column(hero, 7)
+    UI.label(hero_stack, Loc.t("sorting.ui.active_assignment", self), 12, UI.GOLD)
+    career_shop_title = UI.label(hero_stack, "", 22)
+    career_shop_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    career_shop_detail = UI.label(hero_stack, "", 14, UI.PALE)
+    career_shop_detail.custom_minimum_size.x = 500
     career_shop_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    career_shop_action = UI.button(career_page, Loc.t("sorting.career.find_upgrade", self), "install", _show_recommended_upgrade, "green")
-    UI.label(career_page, Loc.t("sorting.career.guide", self), 13, UI.MUTED)
+    career_shop_action = UI.button(hero_stack, Loc.t("sorting.career.find_upgrade", self), "install", _show_recommended_upgrade, "green")
+    UI.divider(career_page)
+    career_total_label = UI.label(career_page, "", 14, UI.GOLD)
+    career_total_bar = UI.progress(career_page, Career.QUESTS.size(), Color("#77bfa0"))
+    for index in range(Career.QUESTS.size()):
+        var quest: Dictionary = Career.QUESTS[index]
+        var step := UI.hud_panel(career_page, 7)
+        var column := UI.column(step, 4)
+        var title := UI.label(column, "", 14)
+        title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+        career_steps.append(title)
+        career_step_bars.append(UI.progress(column, int(quest["target"]), Color("#77bfa0")))
+    UI.label(career_page, Loc.t("sorting.career.guide", self), 12, UI.MUTED).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     for category in ["Transport", "Collection", "Automation", "Services", "Workspace", "Cosmetics"]:
-        var scroll := ScrollContainer.new()
-        scroll.name = Loc.t("sorting.content.category." + category, self)
-        scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-        tabs.add_child(scroll)
-        shop_category_tabs[category] = scroll
+        var page := _shop_page(category, Loc.t("sorting.content.category." + category, self), "settings", nav)
+        shop_category_tabs[category] = shop_pages[category]
+        UI.label(page, Loc.t("sorting.content.category." + category, self), 22, UI.GOLD)
+        UI.label(page, Loc.t("sorting.ui.catalog_hint", self), 12, UI.MUTED).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
         var grid := GridContainer.new()
         grid.columns = 2
         grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         grid.add_theme_constant_override("h_separation", 10)
         grid.add_theme_constant_override("v_separation", 8)
-        scroll.add_child(grid)
+        page.add_child(grid)
         for id in State.UPGRADES:
             var spec: Dictionary = State.UPGRADES[id]
             if spec["category"] != category:
@@ -895,27 +930,60 @@ func _build_shop(root: Control) -> void:
             var card := UI.panel(grid, false, 8)
             shop_cards[id] = card
             card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-            var content := UI.column(card, 4)
-            UI.label(content, Loc.t("sorting.content.name." + str(id), self), 16)
+            var content := UI.column(card, 6)
+            content.custom_minimum_size.x = 248
+            UI.label(content, Loc.t("sorting.content.name." + str(id), self), 16).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
             var description := UI.label(content, Loc.t("sorting.content.desc." + str(id), self), 13, UI.MUTED)
             description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+            description.size_flags_vertical = Control.SIZE_EXPAND_FILL
+            UI.divider(content)
             shop_status[id] = UI.label(content, "", 12, UI.MUTED)
+            shop_status[id].autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
             var button := UI.button(content, "", "install", _buy.bind(str(id)), "green")
             button.custom_minimum_size.y = 36
             shop_buttons[id] = button
-    var jobs := UI.column(tabs, 12)
-    shop_jobs_tab = jobs
-    jobs.name = Loc.t("sorting.content.contracts", self)
-    UI.label(jobs, Loc.t("sorting.content.contract.subtitle", self), 17, UI.GOLD)
+    var jobs := _shop_page("contracts", Loc.t("sorting.content.contracts", self), "credits", nav)
+    shop_jobs_tab = shop_pages["contracts"]
+    UI.label(jobs, Loc.t("sorting.content.contract.subtitle", self), 18, UI.GOLD).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     for index in range(State.CONTRACT_TARGETS.size()):
-        var button := UI.button(jobs, "", "credits", _claim_contract.bind(index), "green")
+        var card := UI.panel(jobs, false, 10)
+        contract_rows.append(card)
+        var column := UI.column(card, 6)
+        var line := UI.row(column, 8)
+        var title := UI.label(line, Loc.t("sorting.content.contract.%d" % index, self), 15)
+        title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+        title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+        contract_labels.append(UI.label(line, "", 13, UI.GOLD))
+        contract_bars.append(UI.progress(column, State.CONTRACT_TARGETS[index], Color("#77bfa0")))
+        var button := UI.button(column, "", "credits", _claim_contract.bind(index), "green")
+        button.custom_minimum_size.y = 36
         contract_buttons.append(button)
-    UI.label(jobs, Loc.t("sorting.content.contract.footer", self), 13, UI.MUTED)
-    var stats := UI.column(tabs, 12)
-    shop_stats_tab = stats
-    stats.name = Loc.t("sorting.content.milestones", self)
-    UI.label(stats, Loc.t("sorting.content.stats.title", self), 20, UI.GOLD)
-    milestone_label = UI.label(stats, "", 16)
+    UI.label(jobs, Loc.t("sorting.content.contract.footer", self), 13, UI.MUTED).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    var stats := _shop_page("stats", Loc.t("sorting.content.milestones", self), "info", nav)
+    shop_stats_tab = shop_pages["stats"]
+    UI.label(stats, Loc.t("sorting.content.stats.title", self), 22, UI.GOLD)
+    for index in range(4):
+        var card := UI.panel(stats, false, 9)
+        var column := UI.column(card, 4)
+        UI.label(column, Loc.t("sorting.ui.stat.%d" % index, self), 12, UI.GOLD)
+        var value := UI.label(column, "", 14)
+        value.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+        stat_values.append(value)
+    UI.divider(stats)
+    for target in [1000, 5000, 10000, 25000, 100000, 1000000]:
+        var column := UI.column(stats, 3)
+        UI.label(column, Loc.t("sorting.ui.chip_goal", self) % target, 13, UI.MUTED)
+        milestone_bars.append(UI.progress(column, target, Color("#77bfa0")))
+    milestone_label = UI.label(stats, "", 12, UI.MUTED)
+    tabs.tab_changed.connect(_on_shop_page_changed)
+    var notice_slot := Control.new()
+    notice_slot.custom_minimum_size.y = 22
+    stack.add_child(notice_slot)
+    shop_notice = UI.label(notice_slot, "", 13, Color("#a5e8b3"))
+    shop_notice.name = "ShopFeedback"
+    shop_notice.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    shop_notice.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+    shop_notice.hide()
     UI.divider(stack)
     var footer := UI.row(stack, 12)
     next_button = UI.button(footer, Loc.t("sorting.next", self), "new", _next_shift, "green", true)
@@ -924,12 +992,56 @@ func _build_shop(root: Control) -> void:
     back.custom_minimum_size.x = 180
     shop_overlay.hide()
 
+func _shop_page(key: String, title: String, symbol: String, nav: Control) -> VBoxContainer:
+    var scroll := ScrollContainer.new()
+    scroll.name = "Page_" + key
+    scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+    career_tabs.add_child(scroll)
+    shop_pages[key] = scroll
+    var button := UI.button(nav, title, symbol, _select_shop_page.bind(key))
+    button.custom_minimum_size.y = 37
+    button.add_theme_font_size_override("font_size", 14)
+    button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+    shop_nav[key] = button
+    var page := UI.column(scroll, 8)
+    page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    return page
+
+func _select_shop_page(key: String) -> void:
+    if not shop_open or not shop_pages.has(key):
+        return
+    var page: Control = shop_pages[key]
+    var index := career_tabs.get_tab_idx_from_control(page)
+    if not career_tabs.is_tab_hidden(index):
+        career_tabs.current_tab = index
+
+func _on_shop_page_changed(index: int) -> void:
+    if index < 0:
+        return
+    var page := career_tabs.get_tab_control(index)
+    for key in shop_nav:
+        var button: Button = shop_nav[key]
+        var selected: bool = shop_pages[key] == page
+        if bool(button.get_meta("_sorting_selected", false)) != selected:
+            button.set_meta("_sorting_selected", selected)
+            button.call("set_accent", "gold", selected)
+    if shop_open and is_instance_valid(page) and last_shop_page != index:
+        Motion.reveal(page, 0.20)
+    last_shop_page = index
+
+func _show_shop_notice(value: String) -> void:
+    shop_notice.text = value
+    shop_notice_until = Time.get_ticks_msec() + 3200
+    Motion.reveal(shop_notice, 0.18)
+
 func _claim_contract(index: int) -> void:
     if shop_open and state.claim_contract(index):
         _mark_dirty()
         sfx.play_event("buy")
         _refresh_hud()
         _refresh_shop()
+        _show_shop_notice(Loc.t("sorting.ui.contract_claimed", self))
+        Motion.pulse(contract_rows[index], Color(1.20, 1.35, 1.16))
 
 func _refresh_shop() -> void:
     _refresh_career_shop()
@@ -938,18 +1050,22 @@ func _refresh_shop() -> void:
         var button := contract_buttons[index]
         var goal: int = state.contract_target(index)
         var done: int = state.contract_progress(index)
-        button.text = "%s   %d/%d   ·   %s" % [Loc.t("sorting.content.contract.%d" % index, self), mini(done, goal), goal, Loc.t("sorting.content.claimed", self) if state.claimed.has(index) else ("+%d CR" % state.contract_reward(index) if state.contract_available(index) else Loc.t("sorting.content.locked", self))]
-        button.visible = state.contract_available(index)
+        contract_labels[index].text = "%d/%d" % [mini(done, goal), goal]
+        Motion.range_to(contract_bars[index], goal, mini(done, goal))
+        button.text = Loc.t("sorting.content.claimed", self) if state.claimed.has(index) else ("+%d CR" % state.contract_reward(index))
+        contract_rows[index].visible = state.contract_available(index)
         button.disabled = state.claimed.has(index) or done < goal or not state.contract_available(index)
     var total := state.manual_total + state.machine_total
     var lines: Array[String] = [Loc.t("sorting.content.stats.earned", self) % [state.lifetime_earned, state.completed_shifts]]
     lines.append(Loc.t("sorting.content.stats.work", self) % [state.manual_total, state.machine_total, state.cards_total])
     lines.append(Loc.t("sorting.content.stats.extra", self) % [state.packed_total, state.decks_total, state.side_totals[0], state.side_totals[1]])
     lines.append(Loc.t("sorting.content.stats.quality", self) % [state.rejected_total, state.vip_total, state.collectibles_total])
-    for milestone in [1000, 5000, 10000, 25000, 100000, 1000000]:
-        lines.append("%s   %d / %d chips" % [Loc.t("sorting.content.stats.complete" if total >= milestone else "sorting.content.stats.progress", self), mini(total, milestone), milestone])
-    milestone_label.text = "\n".join(lines)
-    shop_wallet.text = Loc.t("sorting.wallet", self) % state.wallet
+    for index in range(stat_values.size()):
+        stat_values[index].text = lines[index]
+    for bar in milestone_bars:
+        Motion.range_to(bar, bar.max_value, mini(total, int(bar.max_value)))
+    milestone_label.text = Loc.t("sorting.ui.chip_total", self) % total
+    Motion.counter(shop_wallet, state.wallet, false, Loc.t("sorting.wallet", self))
     for id in State.UPGRADES:
         var button: Button = shop_buttons[id]
         var status: Label = shop_status[id]
@@ -992,8 +1108,10 @@ func _set_shop(value: bool) -> void:
     player.call("set_interaction_locked", value)
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if value else Input.MOUSE_MODE_CAPTURED
     if value:
+        last_shop_page = -1
         career_tabs.current_tab = 0
         _refresh_shop()
+        _on_shop_page_changed(career_tabs.current_tab)
         if career_shop_action.visible:
             career_shop_action.grab_focus()
 
@@ -1004,6 +1122,9 @@ func _buy(id: String) -> void:
         side_jobs.sync(self)
         _refresh_hud()
         _refresh_shop()
+        _show_shop_notice(Loc.t("sorting.ui.purchase_success", self) % Loc.t("sorting.content.name." + id, self))
+        Motion.pulse(shop_cards[id], Color(1.15, 1.30, 1.14))
+        Motion.pulse(shop_wallet, Color(1.20, 1.08, 0.80))
 
 func _pause_button(parent: Control, key: String, action: Callable) -> void:
     var icon_name := "resume"
@@ -1049,6 +1170,8 @@ func _process(delta: float) -> void:
             _flush_save()
     if is_instance_valid(quest_notice) and Time.get_ticks_msec() >= quest_notice_until:
         Motion.fade(quest_notice, false, 0.24)
+    if is_instance_valid(shop_notice) and Time.get_ticks_msec() >= shop_notice_until:
+        Motion.fade(shop_notice, false, 0.20)
     if paused_for_sorting or shop_open or not is_instance_valid(camera):
         return
     quest_clock += delta
@@ -1479,6 +1602,18 @@ func _refresh_career_shop() -> void:
         career_shop_title.text = Loc.t("sorting.career.complete", self)
         career_shop_detail.text = Loc.t("sorting.career.freeplay", self)
     career_shop_action.visible = not suggested.is_empty() and state.upgrade_introduced(suggested)
+    career_total_label.text = Loc.t("sorting.ui.career_total", self) % [index, Career.QUESTS.size()]
+    Motion.range_to(career_total_bar, Career.QUESTS.size(), index)
+    for step_index in range(career_steps.size()):
+        var step: Dictionary = Career.QUESTS[step_index]
+        var title := career_steps[step_index]
+        var bar := career_step_bars[step_index]
+        var done := mini(int(step["target"]), Career.progress(state, step))
+        var status := "done" if step_index < index else ("current" if step_index == index else "upcoming")
+        title.text = "%02d · %s  —  %s" % [step_index + 1, Loc.t(_quest_key(step, "title"), self), Loc.t("sorting.ui.step." + status, self)]
+        title.modulate = Color("#a5e8b3") if status == "done" else (UI.GOLD if status == "current" else UI.MUTED)
+        bar.visible = step_index == index
+        Motion.range_to(bar, int(step["target"]), done)
     var available_categories: Dictionary = {}
     for id in State.UPGRADES:
         var card: Control = shop_cards[id]
@@ -1487,21 +1622,26 @@ func _refresh_career_shop() -> void:
             available_categories[State.UPGRADES[id]["category"]] = true
     for category in shop_category_tabs:
         var tab: Control = shop_category_tabs[category]
-        career_tabs.set_tab_hidden(career_tabs.get_tab_idx_from_control(tab), not available_categories.has(category))
+        var available := available_categories.has(category)
+        career_tabs.set_tab_hidden(career_tabs.get_tab_idx_from_control(tab), not available)
+        shop_nav[category].visible = available
     career_tabs.set_tab_hidden(career_tabs.get_tab_idx_from_control(shop_jobs_tab), state.manual_total + state.machine_total < 150 and state.shift == 1)
     career_tabs.set_tab_hidden(career_tabs.get_tab_idx_from_control(shop_stats_tab), state.shift == 1 and state.manual_total < 30)
+    shop_nav["contracts"].visible = not career_tabs.is_tab_hidden(career_tabs.get_tab_idx_from_control(shop_jobs_tab))
+    shop_nav["stats"].visible = not career_tabs.is_tab_hidden(career_tabs.get_tab_idx_from_control(shop_stats_tab))
 
 func _show_recommended_upgrade() -> void:
     var index := Career.current(state)
     if index >= Career.QUESTS.size():
         return
     var id := Career.recommended_upgrade(state, Career.QUESTS[index])
-    if id.is_empty() or not state.upgrade_introduced(id):
+    if not shop_open or id.is_empty() or not state.upgrade_introduced(id):
         return
     var tab: Control = shop_category_tabs[State.UPGRADES[id]["category"]]
     career_tabs.current_tab = career_tabs.get_tab_idx_from_control(tab)
     var button: Button = shop_buttons[id]
-    (tab as ScrollContainer).ensure_control_visible(button)
+    (tab as ScrollContainer).call_deferred("ensure_control_visible", button)
+    Motion.pulse(shop_cards[id], Color(1.28, 1.18, 0.90), 0.60)
     if not button.disabled:
         button.grab_focus()
 
@@ -1622,17 +1762,25 @@ func _announce_career(previous: int, next: int) -> void:
         quest_notice_detail.text += "\n" + Loc.t("sorting.career.complete", self)
     quest_notice_until = Time.get_ticks_msec() + 4400
     Motion.reveal(quest_notice, 0.26)
+    if shop_open:
+        _show_shop_notice(quest_notice_detail.text.replace("\n", "  ·  "))
 
 func _on_sorting_motion_option(key: String) -> void:
     if key != "reduced_menu_motion" or not bool(Controls.pref(self, key, false)):
         return
-    for node in [hud_root, shop_overlay, pause_overlay, prompt_panel, toast_panel, quest_notice, inventory_grid, queue_line, save_line, card_status, quest_block]:
+    for node in [hud_root, shop_overlay, pause_overlay, prompt_panel, toast_panel, quest_notice, inventory_grid, queue_line, save_line, card_status, quest_block, shop_notice]:
         Motion.fade(node, bool(node.get_meta("_sorting_fade_target", node.visible)), 0.0, true)
     for tile in denomination_panels:
         Motion.fade(tile, bool(tile.get_meta("_sorting_fade_target", tile.visible)), 0.0, true)
     for node in [quest_title, wallet_label, shop_wallet]:
         Motion.cancel(node, "pulse")
         node.self_modulate = Color.WHITE
+    for page in shop_pages.values():
+        Motion.cancel(page, "fade")
+        page.modulate.a = 1.0
+    for card in shop_cards.values() + contract_rows:
+        Motion.cancel(card, "pulse")
+        card.self_modulate = Color.WHITE
     Motion.range_to(progress_bar, state.shift_total(), state.shift_done(), true)
     Motion.range_to(capacity_bar, state.capacity(), state.held.size(), true)
     Motion.counter(wallet_label, state.wallet, true)
