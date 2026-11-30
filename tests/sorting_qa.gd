@@ -2,6 +2,7 @@ extends SceneTree
 
 const State = preload("res://gameplay/sorting/state.gd")
 const Career = preload("res://gameplay/sorting/career.gd")
+const ChipLayout = preload("res://gameplay/sorting/chip_layout.gd")
 const Motion = preload("res://gameplay/sorting/ui_motion.gd")
 const SaveStore = preload("res://gameplay/sorting/save_store.gd")
 
@@ -13,6 +14,30 @@ func _fail(reason: String) -> void:
     quit(1)
 
 func _run() -> void:
+    var layout := ChipLayout.poses(1, 1, [3.1, 6.6, 10.1])
+    if layout.size() != State.TOTAL or layout != ChipLayout.poses(1, 1, [3.1, 6.6, 10.1]) or layout == ChipLayout.poses(2, 1, [3.1, 6.6, 10.1]):
+        _fail("Chip layout must be complete, stable on reload and vary by shift")
+        return
+    var spatial: Dictionary = {}
+    for id in range(layout.size()):
+        var pos: Vector3 = layout[id].origin
+        if id >= 360 and (absf(pos.x) > 2.20 or pos.z < 1.62 or pos.z > 11.55 or absf(absf(pos.x) - 1.57) < 0.079):
+            _fail("Floor chips overlap carpet edge or leave the work area")
+            return
+        if id < 360 and (absf(pos.x + 3.55) > 0.445 or absf(pos.z - float([3.1, 6.6, 10.1][floori(float(id) / 120.0)])) > 1.42):
+            _fail("Table chip outside felt surface")
+            return
+        var cell := Vector3i(floori(pos.x / 0.14), floori(pos.y / 0.14), floori(pos.z / 0.14))
+        for x in range(-1, 2):
+            for z in range(-1, 2):
+                var key := cell + Vector3i(x, 0, z)
+                for other in spatial.get(key, []):
+                    if pos.distance_to(other) < 0.134:
+                        _fail("Chip bodies overlap")
+                        return
+        if not spatial.has(cell):
+            spatial[cell] = []
+        spatial[cell].append(pos)
     # Drive real tween channels deterministically even in a headless run.
     var fx := Control.new()
     root.add_child(fx)
@@ -383,6 +408,15 @@ func _run() -> void:
     if workspace.get_node_or_null("EquipmentDesk/EquipmentStoreModel/ServiceTerminal") == null or workspace.get_node_or_null("Career_sorter/AutomaticSorter/ChipSorterModel/HopperRotor") == null:
         _fail("Rebuilt store terminal and open sorter hopper missing")
         return
+    var plate_nodes := workspace.find_children("MountedPlate*", "Node3D", true, false)
+    if plate_nodes.size() < 24 or not workspace.find_children("FramedStationSign*", "Node3D", true, false).is_empty():
+        _fail("Mounted plates missing or freestanding signs survived")
+        return
+    for node in plate_nodes:
+        var plate_label := node.get_node_or_null("SurfaceInk") as Label3D
+        if not node.has_meta("station_plate") or plate_label == null or node.get_node_or_null("EnamelFace") == null or plate_label.billboard != BaseMaterial3D.BILLBOARD_DISABLED or plate_label.no_depth_test or absf(plate_label.position.z - 0.0175) > 0.001:
+            _fail("Station text is not mounted flush on its physical face")
+            return
     var chips: Array = scene.get("chips")
     var bins: Array = scene.get("bins")
     var field = scene.get("field")
@@ -399,6 +433,11 @@ func _run() -> void:
     if scene.get("quest_marker") == null or scene.get("career_index") != 0:
         _fail("Career waypoint or first objective missing")
         return
+    var tray_labels: Array = scene.get("bin_labels")
+    for k in range(bins.size()):
+        if tray_labels[k].get_parent().get_parent() != bins[k] or bins[k].find_children("*", "Label3D", true, false).size() != 1:
+            _fail("Tray needs exactly one integrated denomination display")
+            return
     var first_kind: int = scene.get("state").kind(0)
     scene.call("_interact", chips[0])
     scene.call("_interact", bins[(first_kind + 1) % State.VALUES.size()])

@@ -59,6 +59,7 @@ func build(parent: Node3D, value: String, at: Vector3, yaw: float, size: Vector2
     label.modulate = Color("#f3e5c4")
     label.shaded = true
     label.double_sided = false
+    label.no_depth_test = false
     label.text = value
     root.add_child(label)
     var entry := {"root":root, "owner":parent, "label":label, "size":size, "glow":glow, "accent":accent, "display":display, "last":value, "visible":false, "energy":0.25, "pulse":0.0, "color":accent}
@@ -95,7 +96,7 @@ func update(delta: float, target: Node3D, focus: Node3D, reduced: bool = false) 
         entry["pulse"] = pulse
         var accent: Color = entry["accent"]
         var goal := Color("#eac986") if relevant else accent
-        var energy := (0.95 if relevant else 0.22) + (0.0 if reduced else pulse * 1.15)
+        var energy := (0.95 if relevant else 0.22) + (0.0 if reduced else smoothstep(0.0, 1.0, pulse) * 1.15)
         entry["energy"] = lerpf(float(entry["energy"]), energy, blend)
         var current: Color = entry["color"]
         entry["color"] = current.lerp(goal, blend)

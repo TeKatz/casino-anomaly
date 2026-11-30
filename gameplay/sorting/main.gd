@@ -353,7 +353,7 @@ func _plate(parent: Node3D, value: String, at: Vector3, yaw: float, size: Vector
 
 func _bench_plate(bench: Node3D, value: String, facing: float) -> void:
     # Front upper cabinet fascia, attached under the counter overhang.
-    _plate(bench, value, Vector3(facing * 0.625, 0.27, 0), facing * PI / 2.0, Vector2(0.94, 0.16))
+    _plate(bench, value, Vector3(facing * 0.585, 0.27, 0), facing * PI / 2.0, Vector2(0.94, 0.16))
 
 func _work_light(x: float, z: float) -> void:
     var lamp := OmniLight3D.new()
@@ -1097,7 +1097,9 @@ func _set_shop(value: bool) -> void:
         return
     shop_open = value
     if is_instance_valid(quest_marker):
-        quest_marker.visible = not value and not paused_for_sorting and career_index < Career.QUESTS.size()
+        quest_marker.visible = false
+        if not value:
+            _update_quest_marker()
     pending_interact = false
     if not value:
         _release_menu_focus(shop_overlay)
@@ -1762,7 +1764,9 @@ func _set_paused(value: bool) -> void:
     Motion.modal(pause_overlay, value)
     Motion.fade(hud_root, not value, 0.18)
     if is_instance_valid(quest_marker):
-        quest_marker.visible = not value and not shop_open and career_index < Career.QUESTS.size()
+        quest_marker.hide()
+        if not value:
+            _update_quest_marker()
     focus_marker.hide()
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if value else Input.MOUSE_MODE_CAPTURED
 
