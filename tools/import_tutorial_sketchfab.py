@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Optional original glTF import; no scraping or unauthenticated downloads."""
+import argparse
 import json
 import shutil
 import zipfile
@@ -80,17 +81,52 @@ def install(zip_path, slug):
           "| archive entries:", len(members),
           "| model bytes:", zip_path.stat().st_size)
 
+def verify_installed(slug):
+    """Use tracked game-ready glTFs without rewriting texture bytes/UIDs."""
+    if not slug.replace("_", "").isalnum():
+        raise ValueError("Unsafe tutorial asset id")
+    dest = OUT / slug
+    scene = dest / "scene.gltf"
+    if not scene.is_file():
+        raise FileNotFoundError(f"{slug}: tracked scene.gltf missing")
+    doc = json.loads(scene.read_text(encoding="utf-8-sig"))
+    if doc.get("asset", {}).get("version") != "2.0":
+        raise ValueError(f"{slug}: not glTF 2.0")
+    for item in [*doc.get("buffers", []), *doc.get("images", [])]:
+        uri = item.get("uri", "")
+        if not uri or uri.startswith("data:"):
+            continue
+        rel = PurePosixPath(uri)
+        target = dest.joinpath(*rel.parts)
+        if rel.is_absolute() or ".." in rel.parts or "\\" in uri or ":" in uri:
+            raise ValueError(f"{slug}: unsafe glTF dependency {uri}")
+        if not target.is_file() or not target.resolve().is_relative_to(dest.resolve()) or target.stat().st_size == 0:
+            raise ValueError(f"{slug}: missing glTF dependency {uri}")
+        if "byteLength" in item and target.stat().st_size < int(item["byteLength"]):
+            raise ValueError(f"{slug}: truncated glTF buffer {uri}")
+    if not (dest / "license.txt").is_file():
+        raise ValueError(f"{slug}: original attribution missing")
+    if slug == "books_with_magnifier" and not (DROP / "books_with_magnifier.license.txt").is_file():
+        raise ValueError("Books license must be verified and recorded")
+    print("Verified tracked tutorial model:", slug)
+
+
 def main():
-    imported=0
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--reimport", action="store_true",
+                        help="Explicitly replace tracked props from restored original ZIPs")
+    args = parser.parse_args()
     for row in catalog["models"]:
-        slug=row["id"]
-        source=DROP/(slug+".zip")
-        if source.exists():
-            if slug=="books_with_magnifier" and not (DROP/"books_with_magnifier.license.txt").is_file():
-                raise ValueError("Books license must be verified and recorded in books_with_magnifier.license.txt")
-            install(source,slug)
-            imported+=1
-    print(f"Sketchfab tutorial set: {imported}/4 imported. Missing models keep existing props.")
+        slug = row["id"]
+        source = DROP / (slug + ".zip")
+        if args.reimport or not (OUT / slug / "scene.gltf").is_file():
+            if not source.is_file():
+                raise FileNotFoundError(f"{slug}: source ZIP missing; see {DROP / 'README.md'}")
+            if slug == "books_with_magnifier" and not (DROP / "books_with_magnifier.license.txt").is_file():
+                raise ValueError("Books license must be verified and recorded")
+            install(source, slug)
+        verify_installed(slug)
+    print(f"Sketchfab tutorial set: {len(catalog['models'])} verified; no repeated extraction.")
 
 if __name__=="__main__":
     main()

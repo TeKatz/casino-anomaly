@@ -15,7 +15,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-SCHEMA = "godot-import-v1"
+SCHEMA = "godot-import-v2"
 SKIP_DIRS = {".git", ".godot", ".github", "__pycache__", "artifacts", "build",
              "qa-logs", ".idea", ".vscode", ".venv", "node_modules"}
 NON_INPUT_SUFFIXES = {".md", ".txt", ".pyc", ".cs", ".csproj"}
@@ -27,6 +27,15 @@ IMPORTED = ".godot/imported"
 def inventory(root):
     """Include new/ignored source assets after the verified source importers run."""
     for directory, dirs, names in os.walk(root, followlinks=False):
+        # Documentation and raw source archives are not Godot import inputs.
+        # Only skip these explicitly ignored root folders; their marker
+        # itself participates in the key so removing it invalidates the cache.
+        if Path(directory) == root:
+            for name in ("docs", "source_assets"):
+                marker = root / name / ".gdignore"
+                if name in dirs and marker.is_file():
+                    dirs.remove(name)
+                    yield marker.relative_to(root), marker
         dirs[:] = sorted(d for d in dirs if d not in SKIP_DIRS)
         for name in sorted(names):
             p = Path(directory) / name

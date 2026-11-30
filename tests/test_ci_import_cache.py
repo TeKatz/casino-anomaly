@@ -55,6 +55,19 @@ class ImportCacheTests(unittest.TestCase):
         self.put("addons/future_importer/plugin.gd", "extends EditorPlugin")
         self.assertNotEqual(first, self.key())
 
+    def test_ignored_source_archives_and_docs_do_not_invalidate_imports(self):
+        self.put("assets/a.png", "asset")
+        marker = self.put("source_assets/.gdignore", "")
+        self.put("docs/.gdignore", "")
+        raw = self.put("source_assets/original.zip", "original")
+        doc = self.put("docs/screenshot.png", "first")
+        before = self.key()
+        raw.write_text("changed archive")
+        doc.write_text("changed screenshot")
+        self.assertEqual(before, self.key())
+        marker.unlink()
+        self.assertNotEqual(before, self.key())
+
     def test_sidecars_preserve_authored_settings_and_clean_restored_only(self):
         self.put("assets/a.png", "asset")
         self.put("assets/b.png", "asset")

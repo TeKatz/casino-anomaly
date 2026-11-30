@@ -103,3 +103,14 @@ population and disposal. Budgets are soft CPU limits, not GPU frame guarantees:
 individual subtree operations and PackedScene.instantiate() are indivisible.
 
 Duplicate-player disposal is deferred until the portal-preparation step; no second player enters the SceneTree. Instantiation itself is still atomic and must be measured independently.
+
+
+## Lossless project and release footprint optimization
+
+See [ASSET_FOOTPRINT.md](ASSET_FOOTPRINT.md). The Windows export keeps all
+runtime resources, including dynamically selected anomalies, frozen dev-only
+Midnight Pool and baked GI, with explicit development/source-only exclusions.
+The build checks the actual standalone PCK directory and writes a JSON size
+report. No texture resolution, compression preset, authored geometry,
+lighting resolution or active material has been changed. Import-cache keys
+skip only explicitly Godot-ignored documentation and raw-source folders.

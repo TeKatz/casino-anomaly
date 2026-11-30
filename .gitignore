@@ -20,3 +20,7 @@ models/sketchfab/
 
 # Do not commit the redundant source ZIP; game-ready WAVs are tracked directly.
 /source_assets/audio_drop/Casino_Anomaly_Footsteps.zip
+
+# Historical tutorial ZIPs are recoverable from the pre-optimization commit.
+# Runtime-ready glTFs and their original full-resolution textures are tracked.
+/source_assets/tutorial_assets_drop/*.zip
