@@ -16,6 +16,8 @@ const Dressing = preload("res://gameplay/sorting/workspace_dressing.gd")
 const SideJobs = preload("res://gameplay/sorting/side_jobs.gd")
 const Career = preload("res://gameplay/sorting/career.gd")
 const Motion = preload("res://gameplay/sorting/ui_motion.gd")
+const Plates = preload("res://gameplay/sorting/station_plates.gd")
+const ChipLayout = preload("res://gameplay/sorting/chip_layout.gd")
 const WOOD = preload("res://assets/materials/bar_top_material.tres")
 const PANEL = preload("res://assets/materials/lower_wall_material.tres")
 const WALL = preload("res://assets/materials/upper_wall_material.tres")
@@ -63,7 +65,9 @@ var sorter_body: StaticBody3D
 var field := ChipField.new()
 var sfx := SortingSfx.new()
 var source_poses: Array[Transform3D] = []
-var source_shape := BoxShape3D.new()
+var source_shape := CylinderShape3D.new()
+var plates := Plates.new()
+var quest_plate_target: Node3D
 var source_groups: Dictionary = {}
 var save_enabled := false
 var save_dirty := false
@@ -193,10 +197,12 @@ func _ready() -> void:
     gold = _material(Color("#c5a16b"), 0.4, 0.65)
     felt = dressing.felt_material()
     dressing.configure(gold, felt, WOOD, PANEL)
+    plates.configure(gold)
     field.name = "ChipField"
     work.add_child(field)
     field.configure(visuals, state)
-    source_shape.size = Vector3(0.145, 0.042, 0.145)
+    source_shape.radius = 0.070
+    source_shape.height = 0.042
     add_child(sfx)
     _build_partition()
     _build_stations()
@@ -227,6 +233,7 @@ func _ready() -> void:
     _build_hud()
     _build_quest_marker()
     _refresh_hud()
+    plates.update(0.0, quest_plate_target, null, true)
     motion_ready = true
     var settings := get_node_or_null("/root/GameSettings")
     if settings != null:
@@ -294,7 +301,7 @@ func _build_career_gates() -> void:
         _box(gate, Vector3.ZERO, Vector3(0.26, 6.0, 13.0), WALL)
         _box(gate, Vector3(0.15, -1.95, 0), Vector3(0.05, 2.0, 12.9), PANEL)
         _box(gate, Vector3(0.18, 0.8, 0), Vector3(0.05, 0.07, 12.9), gold)
-        _sign(gate, Loc.t("sorting.career.gate." + key, self), Vector3(0.21, 0.1, 0), PI / 2.0, 0.0034)
+        _plate(gate, Loc.t("sorting.career.gate." + key, self), Vector3(0.195, 0.1, 0), PI / 2.0, Vector2(2.6, 0.34))
         career_gates[key] = gate
 
 func _set_station_visible(key: String, enabled: bool) -> void:
@@ -334,20 +341,19 @@ func _build_partition() -> void:
     _box(wall_body, Vector3.ZERO, Vector3(0.35, 6.0, 13.4), WALL)
     _box(wall_body, Vector3(0.19, -1.95, 0), Vector3(0.12, 2.0, 13.0), PANEL)
     _box(wall_body, Vector3(0.26, 2.78, 0), Vector3(0.14, 0.19, 13.0), gold)
-    _sign(wall_body, Loc.t("sorting.closed", self), Vector3(0.28, 0.3, 0), PI / 2.0, 0.005)
+    _plate(wall_body, Loc.t("sorting.closed", self), Vector3(0.25, 0.3, 0), PI / 2.0, Vector2(2.6, 0.36))
 
 func _bench(at: Vector3, length: float = BENCH_LENGTH) -> Node3D:
     var bench := _body(work, at, Vector3(1.25, 0.94, length))
     dressing.bench(bench, length)
     return bench
 
-func _station_sign(text: String, at: Vector3, yaw: float) -> void:
-    var board := Node3D.new()
-    board.position = at
-    board.rotation.y = yaw
-    work.add_child(board)
-    dressing.sign_frame(board)
-    _sign(board, text, Vector3(0, 0, 0.054), 0.0, 0.0019)
+func _plate(parent: Node3D, value: String, at: Vector3, yaw: float, size: Vector2, accent: Color = Color("#c5a16b"), display: bool = false) -> Label3D:
+    return plates.build(parent, value, at, yaw, size, accent, display)
+
+func _bench_plate(bench: Node3D, value: String, facing: float) -> void:
+    # Front upper cabinet fascia, attached under the counter overhang.
+    _plate(bench, value, Vector3(facing * 0.625, 0.27, 0), facing * PI / 2.0, Vector2(0.94, 0.16))
 
 func _work_light(x: float, z: float) -> void:
     var lamp := OmniLight3D.new()
@@ -379,29 +385,19 @@ func _spawn_chip(at: Vector3, yaw: float, surface: String) -> void:
     source_groups[surface].append(id)
 
 func _build_stations() -> void:
-    var rng := RandomNumberGenerator.new()
-    rng.seed = State.BATCH_SEED + 1
-    # 360 table chips: 120 per intake; no floor crates.
+    var layout := ChipLayout.poses(state.shift, state.wave, SOURCE_Z)
     for station in range(SOURCE_Z.size()):
         var z_center: float = SOURCE_Z[station]
         var source := _bench(Vector3(-3.55, 0.47, z_center))
         source.name = "SourceTable_%02d" % (station + 1)
-        _station_sign("%s %02d" % [Loc.t("sorting.source", self), station + 1], Vector3(-4.18, 1.48, z_center), PI / 2.0)
+        _bench_plate(source, "%s %02d" % [Loc.t("sorting.source", self), station + 1], 1.0)
         _work_light(-3.55, z_center)
         for local_id in range(120):
-            var x := -3.55 + (float(local_id % 8) - 3.5) * 0.155 + rng.randf_range(-0.009, 0.009)
-            var z := z_center + (floorf(float(local_id) / 8.0) - 7.0) * 0.18 + rng.randf_range(-0.009, 0.009)
-            _spawn_chip(Vector3(x, 0.970, z), rng.randf_range(-PI, PI), "table_%d" % station)
-    # 840 floor chips across the clear entry aisle. Jittered cells keep
-    # the proxies individually selectable; carpet and wood have different heights.
-    for row in range(35):
-        for col in range(24):
-            var x := (float(col) - 11.5) * 0.18 + (0.023 if row % 2 == 0 else -0.023) + rng.randf_range(-0.014, 0.014)
-            # Uneven bands of dense spills, with clear breathing space between them.
-            var band_gap := float(floori(float(row) / 7.0)) * 0.24
-            var z := 1.65 + float(row) * 0.26 + band_gap + rng.randf_range(-0.047, 0.047)
-            var y := 0.047 if absf(x) <= 1.57 else 0.019
-            _spawn_chip(Vector3(x, y, z), rng.randf_range(-PI, PI), "floor")
+            var pose: Transform3D = layout[station * 120 + local_id]
+            _spawn_chip(pose.origin, pose.basis.get_euler().y, "table_%d" % station)
+    for id in range(360, layout.size()):
+        var pose: Transform3D = layout[id]
+        _spawn_chip(pose.origin, pose.basis.get_euler().y, "floor")
     assert(chips.size() == State.TOTAL)
 
 
@@ -414,7 +410,7 @@ func _build_stations() -> void:
         var z_center: float = TARGET_Z[station]
         var target := _bench(Vector3(3.55, 0.47, z_center), 4.35)
         target.name = "SortingTable_%02d" % (station + 1)
-        _station_sign("%s %02d" % [Loc.t("sorting.trays", self), station + 1], Vector3(4.18, 1.48, z_center), -PI / 2.0)
+        _bench_plate(target, "%s %02d" % [Loc.t("sorting.trays", self), station + 1], -1.0)
         _work_light(3.55, z_center)
         for offset in range(4):
             var k := station * 3 + offset if offset < 3 else 6 + station
@@ -441,7 +437,8 @@ func _build_stations() -> void:
             var status_mat := dressing.tray_details(bin, visuals.colors[k], State.VALUES[k])
             bin_status_materials[k] = status_mat
             bin_flash[k] = 0.0
-            bin_labels[k] = _sign(bin, "", Vector3(-0.48, 0.22, 0), -PI / 2.0, 0.0025)
+            var accent: Color = visuals.colors[k].albedo_color
+            bin_labels[k] = _plate(bin, State.VALUES[k], Vector3(-0.481, 0.012, 0), -PI / 2.0, Vector2(0.84, 0.15), accent.lightened(0.25), true)
 
 func _stack_chip(id: int, k: int, index: int) -> void:
     if state.rejected.has(id):
@@ -460,6 +457,9 @@ func _stack_chip(id: int, k: int, index: int) -> void:
 func _sync_board(reconfigure: bool = true) -> void:
     if reconfigure:
         field.configure(visuals, state)
+        source_poses = ChipLayout.poses(state.shift, state.wave, SOURCE_Z)
+        for id in range(chips.size()):
+            chips[id].position = source_poses[id].origin
     for id in range(chips.size()):
         var active := id < state.batch_size()
         var available := active and not state.sorted.has(id) and not state.held.has(id) and not state.queued.has(id)
@@ -502,7 +502,7 @@ func _build_equipment() -> void:
     shop.set_meta("sorting_shop", true)
     shop_body = shop
     dressing.build_shop(shop)
-    _station_sign(Loc.t("sorting.shop", self), Vector3(4.10, 2.02, 0.75), -PI / 2.0)
+    _plate(shop, Loc.t("sorting.shop", self), Vector3(-0.53, 0.25, 0), -PI / 2.0, Vector2(1.04, 0.17))
 
     var first := work.get_child_count()
     var machine := _body(work, Vector3(-3.55, 0.66, 0.62), Vector3(1.10, 1.56, 1.40), 3)
@@ -528,13 +528,11 @@ func _build_equipment() -> void:
         _box(industrial_module, Vector3(0, 0.08, side * 0.665), Vector3(0.65, 0.43, 0.07), motor_mat)
         for i in range(5):
             _box(industrial_module, Vector3(0, -0.07 + float(i) * 0.07, side * 0.71), Vector3(0.55, 0.027, 0.025), gold)
-    machine_label = _sign(machine, "", Vector3(0.625, 0.20, 0), PI / 2.0, 0.00125)
-    machine_label.font_size = 40
+    machine_label = _plate(machine, Loc.t("sorting.machine", self), Vector3(0.625, 0.20, 0), PI / 2.0, Vector2(0.55, 0.18), Color("#75c899"), true)
     machine_light = OmniLight3D.new()
     machine_light.position = Vector3(0.65, 0.41, 0)
     machine_light.omni_range = 1.25
     machine.add_child(machine_light)
-    _station_sign(Loc.t("sorting.machine", self), Vector3(-4.11, 2.02, 0.62), PI / 2.0)
     _work_light(3.55, 0.75)
     _work_light(-3.55, 0.62)
     _group_station("sorter", first, Vector3.ZERO)
@@ -549,8 +547,7 @@ func _build_service_counter() -> void:
         _box(counter, Vector3(0, 0.53, 0), Vector3(1.04, 0.07, 0.82), WOOD)
         _box(counter, Vector3(0, 0.65, 0), Vector3(0.68, 0.18, 0.56), gold)
         _box(counter, Vector3(0, 0.75, 0), Vector3(0.60, 0.025, 0.48), felt)
-        var label := _sign(counter, "CHIP CLEANING" if service == "Dirty" else "CHIP INSPECTION", Vector3(0, 0.88, 0.46), 0.0, 0.0020)
-        label.modulate = Color("#b2e0d9")
+        _plate(counter, Loc.t("sorting.plate.clean" if service == "Dirty" else "sorting.plate.inspect", self), Vector3(0, 0.36, 0.394), 0.0, Vector2(0.88, 0.19), Color("#75c899"))
         if service == "Dirty":
             service_body = counter
 
@@ -565,7 +562,7 @@ func _build_packaging() -> void:
         _box(pack_body, Vector3(x, 0.57, 0), Vector3(0.23, 0.045, 0.46), gold)
         for side in [-1.0, 1.0]:
             _box(pack_body, Vector3(x + side * 0.105, 0.61, 0), Vector3(0.022, 0.055, 0.46), PANEL)
-    pack_label = _sign(pack_body, "", Vector3(0, 0.84, 0.41), 0.0, 0.0021)
+    pack_label = _plate(pack_body, "", Vector3(0, 0.33, 0.364), 0.0, Vector2(1.22, 0.23), Color("#c5a16b"), true)
 
 func _build_returns() -> void:
     reject_body = _body(work, Vector3(0, 0.52, -4.53), Vector3(1.38, 1.04, 0.78), 3)
@@ -577,7 +574,7 @@ func _build_returns() -> void:
     for side in [-1.0, 1.0]:
         _box(reject_body, Vector3(side * 0.60, 0.66, 0), Vector3(0.035, 0.18, 0.69), gold)
         _box(reject_body, Vector3(0, 0.66, side * 0.34), Vector3(1.16, 0.18, 0.035), gold)
-    _sign(reject_body, "DAMAGED / FOREIGN RETURNS", Vector3(0, 0.86, 0.46), 0.0, 0.0017)
+    _plate(reject_body, Loc.t("sorting.plate.returns", self), Vector3(0, 0.34, 0.394), 0.0, Vector2(1.22, 0.20), Color("#d98272"))
 
 func _build_trophy_display() -> void:
     var display := Node3D.new()
@@ -587,7 +584,7 @@ func _build_trophy_display() -> void:
     _box(display, Vector3.ZERO, Vector3(0.32, 0.08, 1.12), WOOD)
     _box(display, Vector3(0.14, 0.25, 0), Vector3(0.05, 0.49, 1.12), PANEL)
     _box(display, Vector3(0, 0.50, 0), Vector3(0.32, 0.06, 1.12), gold)
-    trophy_label = _sign(display, "", Vector3(-0.19, 0.44, 0), -PI / 2.0, 0.0015)
+    trophy_label = _plate(display, "", Vector3(-0.164, 0.51, 0), -PI / 2.0, Vector2(1.08, 0.12), Color("#c5a16b"), true)
     for i in range(5):
         var trophy: Node3D = visuals.build(display, Vector3(-0.02, 0.19, (float(i) - 2.0) * 0.19), 6, false)
         trophy.rotation.z = PI / 2.0
@@ -598,8 +595,8 @@ func _build_cards() -> void:
     source.name = "CardIntake"
     var target := _bench(Vector3(3.55, 0.47, -2.95), 2.4)
     target.name = "CardSorting"
-    _station_sign(Loc.t("sorting.card_source", self), Vector3(-4.18, 1.48, -2.95), PI / 2.0)
-    _station_sign(Loc.t("sorting.card_trays", self), Vector3(4.18, 1.48, -2.95), -PI / 2.0)
+    _bench_plate(source, Loc.t("sorting.card_source", self), 1.0)
+    _bench_plate(target, Loc.t("sorting.card_trays", self), -1.0)
     _work_light(-3.55, -2.95)
     _work_light(3.55, -2.95)
     var order: Array[int] = []
@@ -645,7 +642,7 @@ func _build_cards() -> void:
             _box(tray, Vector3(0, 0.015, side * 0.22), Vector3(0.76, 0.06, 0.035), gold)
         dressing.card_tray_details(tray, k)
         card_bins.append(tray)
-        card_labels.append(_sign(tray, "", Vector3(0.31, 0.19, 0), -PI / 2.0, 0.0022))
+        card_labels.append(_plate(tray, State.CARD_SUITS[k], Vector3(-0.451, 0.012, 0), -PI / 2.0, Vector2(0.42, 0.10), Color("#bd777a") if k < 2 else Color("#8da2b5"), true))
 
 func _sync_cards() -> void:
     for id in range(cards.size()):
@@ -1275,12 +1272,17 @@ func _update_focus(actionable: bool) -> void:
     focus_marker.show()
 
 func _update_station_fx(delta: float) -> void:
+    var reduced := bool(Controls.pref(self, "reduced_menu_motion", false))
+    plates.update(delta, quest_plate_target, focused, reduced)
     for k in range(bin_flash.size()):
         bin_flash[k] = maxf(0.0, bin_flash[k] - delta)
         var base_color := Color("#66c9ca") if state.upgrades.has("premium_trim") else (Color("#edc46f") if state.upgrades.has("tray_trim") else Color("#bc9a64"))
         var color := Color("#75c899") if state.quota(k) > 0 and state.counts[k] == state.quota(k) else base_color
-        bin_status_materials[k].emission = color.lerp(Color("#fff2c7"), bin_flash[k] / 0.45)
-        bin_status_materials[k].emission_energy_multiplier = 0.7 + bin_flash[k] * 2.8
+        var strength := smoothstep(0.0, 1.0, bin_flash[k] / 0.45) if not reduced else 0.0
+        var target_color := color.lerp(Color("#fff2c7"), strength)
+        var blend := 1.0 if reduced else 1.0 - exp(-delta * 12.0)
+        bin_status_materials[k].emission = bin_status_materials[k].emission.lerp(target_color, blend)
+        bin_status_materials[k].emission_energy_multiplier = lerpf(bin_status_materials[k].emission_energy_multiplier, 0.45 + strength * 1.4, blend)
 
 func _target() -> StaticBody3D:
     var from := camera.global_position
@@ -1549,16 +1551,18 @@ func _refresh_hud() -> void:
         card_status.text += "  ·  " + state.card_name(state.card_held)
     if state.side_held_job >= 0:
         card_status.text += "  ·  %s %d/%d" % [Loc.t("sorting.content.side." + State.SIDE_NAMES[state.side_held_job], self), state.side_held.size(), state.side_capacity(state.side_held_job)]
-    pack_label.text = "PACKING  ·  %d READY%s" % [state.ready_racks(), " + DECK" if state.can_package_deck() else ""]
-    trophy_label.text = "COLLECTION · %d" % state.collectibles_total
+    pack_label.text = Loc.t("sorting.plate.pack", self) % state.ready_racks()
+    if state.can_package_deck():
+        pack_label.text += "\n" + Loc.t("sorting.plate.deck", self)
+    trophy_label.text = Loc.t("sorting.plate.collection", self) % state.collectibles_total
     for i in range(trophy_chips.size()):
         trophy_chips[i].visible = i < state.collectibles_total
     if state.upgrades.has("sorter"):
-        machine_label.text = "%d / %d" % [state.queued.size(), state.sorter_capacity()]
+        machine_label.text = "%s\n%d / %d" % [Loc.t("sorting.machine", self), state.queued.size(), state.sorter_capacity()]
         machine_light.light_color = Color("#83e7a4") if state.queued.is_empty() else Color("#ffcf76")
         machine_light.light_energy = 0.65
     else:
-        machine_label.text = Loc.t("sorting.locked", self)
+        machine_label.text = Loc.t("sorting.machine", self)
         machine_light.light_color = Color("#d98272")
         machine_light.light_energy = 0.45
     commercial_module.visible = state.upgrades.has("turbo")
@@ -1568,6 +1572,8 @@ func _refresh_hud() -> void:
         lamp.light_color = Color("#ffd199") if state.upgrades.has("luxury_lighting") else Color("#ffe4c5")
     machine_status_material.albedo_color = machine_light.light_color
     machine_status_material.emission = machine_light.light_color
+    # Refit changed strings immediately; light animation runs in _process.
+    plates.update(0.0, quest_plate_target, focused)
 
 func _quest_key(quest: Dictionary, suffix: String) -> String:
     return "sorting.career." + str(quest["id"]) + "." + suffix
@@ -1718,19 +1724,22 @@ func _update_quest_marker() -> void:
     if not is_instance_valid(quest_marker) or not is_instance_valid(player) or career_index < 0:
         return
     if career_index >= Career.QUESTS.size():
+        quest_plate_target = null
         quest_marker.hide()
         return
     var quest: Dictionary = Career.QUESTS[career_index]
     var route := Career.route(state, quest)
     var destination := _quest_destination(route)
     if not is_instance_valid(destination):
+        quest_plate_target = null
         quest_marker.hide()
         return
+    quest_plate_target = destination
     var height := 1.1 if destination is StaticBody3D and (destination.has_meta("sorting_shop") or destination.has_meta("sorting_machine") or destination.has_meta("sorting_packaging") or destination.has_meta("sorting_service")) else 0.28
     quest_marker.global_position = destination.global_position + Vector3.UP * height
     var distance := player.global_position.distance_to(destination.global_position)
-    quest_marker.text = "◆  %dm" % roundi(distance)
-    quest_marker.visible = not shop_open and not paused_for_sorting
+    quest_marker.text = "◆"
+    quest_marker.visible = not shop_open and not paused_for_sorting and (distance > 4.0 or destination.has_meta("sorting_chip") or destination.has_meta("sorting_card") or destination.has_meta("sorting_side_item"))
     quest_distance.text = "%d/%d · %s · %dm" % [mini(int(quest["target"]), Career.progress(state, quest)), int(quest["target"]), Loc.t("sorting.career.route." + route, self), roundi(distance)]
 
 func _feedback(key: String, count: int = 0) -> void:

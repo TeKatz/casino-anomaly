@@ -1,6 +1,7 @@
 extends RefCounted
 ## Physical optional workstations. All rewards, inventory and save rules live in State.
 const State = preload("res://gameplay/sorting/state.gd")
+const Loc = preload("res://gameplay/localization.gd")
 const WOOD = preload("res://assets/materials/bar_top_material.tres")
 const PANEL = preload("res://assets/materials/lower_wall_material.tres")
 const DICE_COLORS := [Color("#a92d3b"), Color("#ece3d1"), Color("#246d75")]
@@ -28,7 +29,7 @@ func build(scene) -> void:
         scene.call("_box", table, Vector3(0, 0.47, 0), Vector3(2.20, 0.07, 1.52), WOOD)
         scene.call("_box", table, Vector3(-0.49, 0.518, 0), Vector3(0.98, 0.015, 1.32), scene.felt)
         scene.call("_box", table, Vector3(0.03, 0.54, 0), Vector3(0.025, 0.04, 1.34), scene.gold)
-        scene.call("_sign", root, "DICE WORKSHOP" if job == 0 else "CASH PROCESSING", Vector3(0, 1.45, -0.74), 0.0, 0.0025)
+        scene.call("_plate", table, Loc.t("sorting.plate.dice" if job == 0 else "sorting.plate.cash", scene), Vector3(0, 0.32, 0.744), 0.0, Vector2(1.75, 0.22))
         var job_items: Array[StaticBody3D] = []
         var job_sources: Array[Vector3] = []
         var job_trays: Array[StaticBody3D] = []
@@ -47,7 +48,7 @@ func build(scene) -> void:
             for edge in [-1.0, 1.0]:
                 scene.call("_box", tray, Vector3(edge * 0.43, 0.015, 0), Vector3(0.025, 0.12, 0.38), WOOD)
                 scene.call("_box", tray, Vector3(0, 0.015, edge * 0.18), Vector3(0.83, 0.12, 0.025), WOOD)
-            var label: Label3D = scene.call("_sign", tray, "", Vector3(0, 0.19, 0.18), 0.0, 0.0017)
+            var label: Label3D = scene.call("_plate", tray, KIND_NAMES[job][kind], Vector3(0.446, 0.012, 0), PI / 2.0, Vector2(0.34, 0.11), colors[kind], true)
             job_labels.append(label)
             job_trays.append(tray)
         for id in range(State.SIDE_COUNTS[job]):

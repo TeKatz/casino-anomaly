@@ -171,15 +171,12 @@ func crate_details(parent: Node3D) -> void:
         for x in [-0.60, 0.60]:
             _box(parent, Vector3(x, -0.03, side * 0.589), Vector3(0.045, 0.17, 0.024), steel)
 
-func tray_details(parent: Node3D, color: Material, value: String) -> StandardMaterial3D:
+func tray_details(parent: Node3D, _color: Material, _value: String) -> StandardMaterial3D:
     # Fascia is outside the pocket, not on the chip positions.
     _box(parent, Vector3(-0.462, 0.015, 0), Vector3(0.025, 0.16, 0.92), dark)
-    _box(parent, Vector3(-0.48, 0.015, 0), Vector3(0.012, 0.112, 0.47), brass)
-    _box(parent, Vector3(-0.49, 0.015, 0), Vector3(0.012, 0.085, 0.42), color)
-    _label(parent, value, Vector3(-0.50, 0.015, 0), -PI / 2.0, 0.0018)
     var status := _emissive(Color("#bc9a64"), 0.7)
-    for z in [-0.37, 0.37]:
-        _box(parent, Vector3(-0.481, 0.073, z), Vector3(0.016, 0.03, 0.14), status)
+    for z in [-0.445, 0.445]:
+        _box(parent, Vector3(-0.481, 0.062, z), Vector3(0.016, 0.022, 0.035), status)
     return status
 
 func card_tray_details(parent: Node3D, suit: int) -> void:
@@ -268,7 +265,7 @@ func build_shop(parent: Node3D) -> void:
     _bevel_case(terminal, Vector3.ZERO, Vector3(0.11, 0.30, 0.48), 0.045, dark)
     _box(terminal, Vector3(-0.061, 0, 0), Vector3(0.015, 0.25, 0.42), brass)
     _box(terminal, Vector3(-0.075, 0, 0), Vector3(0.012, 0.215, 0.38), glass)
-    _label(terminal, "EQUIPMENT", Vector3(-0.085, 0.025, 0), -PI / 2.0, 0.0015)
+    _label(terminal, "POS", Vector3(-0.083, 0.025, 0), -PI / 2.0, 0.0015)
     var online := _emissive(Color("#75c899"), 0.9)
     _box(terminal, Vector3(-0.086, -0.074, 0), Vector3(0.009, 0.012, 0.25), online)
     # Stock display on the wall-side half, entirely off the walking aisle.
