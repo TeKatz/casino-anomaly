@@ -51,16 +51,24 @@ func _run() -> void:
     if state.wallet != State.TOTAL * State.PAY + State.SHIFT_BONUS or state.completed_shifts != 1:
         _fail("Shift payout or completion bonus incorrect")
         return
-    if state.buy("cart") or not state.buy("pouch") or state.buy("pouch") or not state.buy("basket") or not state.buy("scoop") or not state.buy("sorter"):
+    if state.buy("cart") or not state.buy("pouch") or state.buy("pouch") or not state.buy("basket") or not state.buy("scoop") or state.buy("sorter"):
         _fail("Upgrade requirements, duplicate purchase or wallet failed")
         return
-    if state.capacity() != 20 or state.scoop_radius() <= 0.0 or state.wallet != State.TOTAL * State.PAY + State.SHIFT_BONUS - 18 - 45 - 30 - 90:
+    if state.capacity() != 20 or state.scoop_radius() <= 0.0 or state.wallet != State.TOTAL * State.PAY + State.SHIFT_BONUS - 60 - 180 - 120:
         _fail("Upgrade effects or cost incorrect")
         return
     var retained_wallet := state.wallet
     if not state.next_shift() or state.shift != 2 or state.wallet != retained_wallet or state.capacity() != 20 or state.kinds == original or state.next_shift():
         _fail("Next shift must retain upgrades and wallet, change batch and require completion")
         return
+    # Earn enough for a real second-shift purchase, keeping the save ledger valid.
+    for i in range(500, 1100):
+        state.pick(i)
+        state.deposit(state.kind(i))
+    if not state.buy("cart") or not state.buy("sorter") or state.sorter_capacity() != 20:
+        _fail("Sorter must unlock after shift one and cart")
+        return
+    retained_wallet = state.wallet
     for i in range(3):
         if not state.pick(i):
             _fail("Upgraded hand rejected chip")
@@ -185,7 +193,7 @@ func _run() -> void:
     var bins: Array = scene.get("bins")
     var field = scene.get("field")
     var groups: Dictionary = scene.get("source_groups")
-    if chips.size() != State.TOTAL or bins.size() != State.VALUES.size() or field.batch_count != 24 or groups["floor"].size() != 840 or groups["crate_0"].size() != 60 or groups["table_0"].size() != 80:
+    if chips.size() != State.TOTAL or bins.size() != State.VALUES.size() or field.batch_count != 24 or groups["floor"].size() != 840 or groups.has("crate_0") or groups.has("crate_1") or groups["table_0"].size() != 120 or workspace.get_node_or_null("IntakeCrate_0") != null or workspace.get_node_or_null("IntakeCrate_1") != null:
         _fail("Physical chip/tray count wrong")
         return
     var first_kind: int = scene.get("state").kind(0)
@@ -211,7 +219,11 @@ func _run() -> void:
     if live.wallet != 2 * State.PAY or hall.get_node_or_null("SortingWorkspace/EquipmentDesk") == null or hall.get_node_or_null("SortingWorkspace/AutomaticSorter") == null:
         _fail("Missing physical equipment or manual rewards")
         return
-    live.wallet = 100
+    live.wallet = 4000
+    live.shift = 2
+    live.upgrades["pouch"] = true
+    live.upgrades["basket"] = true
+    live.upgrades["cart"] = true
     scene.call("_set_shop", true)
     scene.call("_buy", "sorter")
     scene.call("_set_shop", false)
@@ -222,7 +234,7 @@ func _run() -> void:
         _fail("Physical sorter intake failed")
         return
     scene.call("_sort_one")
-    if live.sorted.size() != 3 or not live.queued.is_empty() or live.wallet != 100 - 90 + State.PAY:
+    if live.sorted.size() != 3 or not live.queued.is_empty() or live.wallet != 4000 - 2500 + State.PAY:
         _fail("Physical sorter output or credit failed")
         return
     var cards: Array = scene.get("cards")
