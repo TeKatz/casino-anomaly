@@ -10,10 +10,8 @@ const SaveStore = preload("res://gameplay/sorting/save_store.gd")
 const SortingSfx = preload("res://gameplay/sorting/sorting_sfx.gd")
 const Controls = preload("res://gameplay/input_bindings.gd")
 const Loc = preload("res://gameplay/localization.gd")
-const ButtonSkin = preload("res://ui/luminous_button.gd")
 const UI = preload("res://gameplay/sorting/sorting_ui.gd")
 const MenuStyle = preload("res://ui/menu_style.gd")
-const MenuIcons = preload("res://ui/menu_icons.gd")
 const Dressing = preload("res://gameplay/sorting/workspace_dressing.gd")
 const WOOD = preload("res://assets/materials/bar_top_material.tres")
 const PANEL = preload("res://assets/materials/lower_wall_material.tres")
@@ -91,12 +89,9 @@ var toast_panel: PanelContainer
 var toast_icon: TextureRect
 var save_icon: TextureRect
 var shop_status: Dictionary = {}
-var shop_cost: Dictionary = {}
-var shop_cards: Dictionary = {}
 var hud_root: Control
 var focus_marker: MeshInstance3D
 var focus_material: StandardMaterial3D
-var machine_indicators: Array[MeshInstance3D] = []
 var machine_status_material: StandardMaterial3D
 var bin_status_materials: Array[StandardMaterial3D] = []
 var bin_flash: Array[float] = []
@@ -357,7 +352,6 @@ func _build_equipment() -> void:
     _box(shop, Vector3(0, 0.58, 0), Vector3(1.12, 0.08, 1.30), WOOD)
     _box(shop, Vector3(-0.02, 0.78, 0), Vector3(0.52, 0.36, 0.84), gold)
     _box(shop, Vector3(-0.29, 0.78, 0), Vector3(0.025, 0.31, 0.77), felt)
-    _sign(shop, Loc.t("sorting.shop", self), Vector3(-0.31, 0.78, 0), -PI / 2.0, 0.002)
     dressing.shop_details(shop)
     _station_sign(Loc.t("sorting.shop", self), Vector3(4.10, 1.93, 0.75), -PI / 2.0)
     var machine := _body(work, Vector3(-3.55, 0.66, 0.62), Vector3(1.10, 1.32, 1.40), 3)
@@ -531,17 +525,6 @@ func _build_player() -> void:
     tool_preview.rotation.x = -0.12
     camera.add_child(tool_preview)
 
-func _label(parent: Control, text: String, size: int) -> Label:
-    var label := Label.new()
-    label.text = text
-    label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-    label.add_theme_font_size_override("font_size", size)
-    label.add_theme_color_override("font_color", Color("#f5e3b9"))
-    label.add_theme_color_override("font_outline_color", Color("#17120c"))
-    label.add_theme_constant_override("outline_size", 5)
-    parent.add_child(label)
-    return label
-
 func _build_hud() -> void:
     var layer := CanvasLayer.new()
     layer.name = "SortingHUD"
@@ -685,7 +668,6 @@ func _build_shop(root: Control) -> void:
         UI.icon_label(col, str(spec[1]), Loc.t("sorting.category." + str(spec[0]), self), 17, UI.GOLD)
         for id in spec[2]:
             var card := UI.panel(col, false, 8)
-            shop_cards[id] = card
             var content := UI.column(card, 4)
             var title := UI.label(content, Loc.t("sorting.name." + str(id), self), 16)
             title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART

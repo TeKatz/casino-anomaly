@@ -107,10 +107,10 @@ func bench(parent: Node3D, length: float) -> void:
     _box(frame, Vector3(0, 0.427, 0), Vector3(1.25, 0.076, length), wood)
     _box(frame, Vector3(0, 0.478, 0), Vector3(1.02, 0.016, length - 0.18), felt)
     for side in [-1.0, 1.0]:
-        var x := side * 0.547
+        var x: float = float(side) * 0.547
         _box(frame, Vector3(side * 0.595, 0.385, 0), Vector3(0.038, 0.025, length - 0.06), brass)
         for end in [-1.0, 1.0]:
-            var z := end * (length * 0.5 - 0.14)
+            var z: float = float(end) * (length * 0.5 - 0.14)
             _cylinder(frame, Vector3(side * 0.51, -0.065, z), 0.072, 0.69, VENEER)
             _cylinder(frame, Vector3(side * 0.51, -0.365, z), 0.084, 0.075, brass)
             _cylinder(frame, Vector3(side * 0.51, 0.23, z), 0.084, 0.055, brass)
@@ -145,8 +145,8 @@ func task_fixture(parent: Node3D, at: Vector3) -> void:
     fixture.position = at + Vector3(0, 0.18, 0)
     fixture.name = "TaskPendant"
     parent.add_child(fixture)
-    _bar(fixture, Vector3(0, 0.10, 0), Vector3(0, 2.35, 0), 0.016, brass)
-    _cylinder(fixture, Vector3(0, 2.35, 0), 0.13, 0.05, DARK_WOOD)
+    _bar(fixture, Vector3(0, 0.10, 0), Vector3(0, 2.40, 0), 0.016, brass)
+    _cylinder(fixture, Vector3(0, 2.40, 0), 0.13, 0.05, DARK_WOOD)
     _cylinder(fixture, Vector3(0, 0.10, 0), 0.15, 0.09, brass, 0.10)
     _cylinder(fixture, Vector3(0, 0, 0), 0.32, 0.17, dark, 0.15)
     _cylinder(fixture, Vector3(0, -0.087, 0), 0.32, 0.027, brass)
