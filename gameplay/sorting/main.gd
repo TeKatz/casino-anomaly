@@ -94,7 +94,10 @@ var contract_buttons: Array[Button] = []
 var shop_summary: Label
 var service_body: StaticBody3D
 var task_lights: Array[OmniLight3D] = []
-var special_labels: Array[Label3D] = []
+var special_labels: Dictionary = {}
+var commercial_module: Node3D
+var industrial_module: Node3D
+var milestone_label: Label
 var hud_root: Control
 var focus_marker: MeshInstance3D
 var focus_material: StandardMaterial3D
@@ -225,6 +228,7 @@ func _work_light(x: float, z: float) -> void:
     lamp.light_energy = 1.10
     lamp.omni_range = 4.1
     work.add_child(lamp)
+    task_lights.append(lamp)
     dressing.task_fixture(work, Vector3(x, 3.25, z))
 
 func _spawn_chip(at: Vector3, yaw: float, surface: String) -> void:
@@ -241,10 +245,6 @@ func _spawn_chip(at: Vector3, yaw: float, surface: String) -> void:
     chip.add_child(collision)
     work.add_child(chip)
     chips.append(chip)
-    var marker := _sign(chip, "", Vector3(0, 0.08, 0), 0.0, 0.0014)
-    marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-    marker.hide()
-    special_labels.append(marker)
     source_poses.append(Transform3D(Basis(Vector3.UP, yaw), at))
     if not source_groups.has(surface):
         source_groups[surface] = []
@@ -277,15 +277,20 @@ func _build_stations() -> void:
     assert(chips.size() == State.TOTAL)
 
 
+    bins.resize(State.VALUES.size())
+    stacks.resize(State.VALUES.size())
+    bin_labels.resize(State.VALUES.size())
+    bin_status_materials.resize(State.VALUES.size())
+    bin_flash.resize(State.VALUES.size())
     for station in range(TARGET_Z.size()):
         var z_center: float = TARGET_Z[station]
-        var target := _bench(Vector3(3.55, 0.47, z_center), 3.6)
+        var target := _bench(Vector3(3.55, 0.47, z_center), 4.35)
         target.name = "SortingTable_%02d" % (station + 1)
         _station_sign("%s %02d" % [Loc.t("sorting.trays", self), station + 1], Vector3(4.18, 1.48, z_center), -PI / 2.0)
         _work_light(3.55, z_center)
-        for offset in range(3):
-            var k := station * 3 + offset
-            var z := z_center + (float(offset) - 1.0) * 1.08
+        for offset in range(4):
+            var k := station * 3 + offset if offset < 3 else 6 + station
+            var z := z_center + (float(offset) - 1.5) * 1.04
             var bin := _body(work, Vector3(3.55, 1.065, z), Vector3(0.91, 0.22, 0.98), 2)
             bin.name = "Tray_" + str(State.VALUES[k])
             bin.set_meta("sorting_bin", k)
@@ -298,21 +303,22 @@ func _build_stations() -> void:
                 _box(bin, Vector3(0, 0.09, side * 0.465), Vector3(0.81, 0.025, 0.065), gold)
             var pile := Node3D.new()
             bin.add_child(pile)
-            stacks.append(pile)
-            bins.append(bin)
+            stacks[k] = pile
+            bins[k] = bin
             # Twenty lanes of ten chips fit inside each original tray.
             for index in range(20):
                 var sx := (float(index % 4) - 1.5) * 0.18
                 var sz := (floorf(float(index) / 4.0) - 2.0) * 0.17
                 _box(bin, Vector3(sx, -0.034, sz), Vector3(0.15, 0.008, 0.15), felt)
             var status_mat := dressing.tray_details(bin, visuals.colors[k], State.VALUES[k])
-            bin_status_materials.append(status_mat)
-            bin_flash.append(0.0)
-            bin_labels.append(_sign(bin, "", Vector3(-0.48, 0.22, 0), -PI / 2.0, 0.0025))
+            bin_status_materials[k] = status_mat
+            bin_flash[k] = 0.0
+            bin_labels[k] = _sign(bin, "", Vector3(-0.48, 0.22, 0), -PI / 2.0, 0.0025)
 
 func _stack_chip(id: int, k: int, index: int) -> void:
-    var stack_id := floori(float(index) / 10.0)
-    var height := index % 10
+    var per_stack := maxi(10, ceili(float(state.quota(k)) / 20.0))
+    var stack_id := floori(float(index) / per_stack)
+    var height := index % per_stack
     var x := (float(stack_id % 4) - 1.5) * 0.18
     var z := (floorf(float(stack_id) / 4.0) - 2.0) * 0.17
     var at := bins[k].position + Vector3(x, -0.019 + float(height) * 0.022, z)
@@ -326,14 +332,33 @@ func _sync_board(reconfigure: bool = true) -> void:
         chips[id].visible = available
         chips[id].collision_layer = 2 if available else 0
         field.set_chip(id, source_poses[id], available)
-        special_labels[id].text = state.condition(id) if not state.treated.has(id) else ""
-        special_labels[id].visible = available and not special_labels[id].text.is_empty()
-    var positions: Array[int] = [0, 0, 0, 0, 0, 0]
+        _sync_special_marker(id, available)
+    var positions: Array[int] = []
+    positions.resize(State.VALUES.size())
+    positions.fill(0)
     for id in state.sorted:
         var k: int = state.kind(id)
         _stack_chip(id, k, positions[k])
         positions[k] += 1
 
+
+func _sync_special_marker(id: int, available: bool) -> void:
+    var condition_name: String = state.condition(id) if not state.treated.has(id) else ""
+    if condition_name.is_empty():
+        if special_labels.has(id):
+            var old: Label3D = special_labels[id]
+            old.queue_free()
+            special_labels.erase(id)
+        return
+    if not special_labels.has(id) and available:
+        var marker := _sign(chips[id], condition_name, Vector3(0, 0.055, 0), 0.0, 0.0010)
+        marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+        special_labels[id] = marker
+    if special_labels.has(id):
+        var marker: Label3D = special_labels[id]
+        marker.text = condition_name
+        marker.modulate = Color("#ecc76f") if condition_name == "VIP" else Color("#ffb992")
+        marker.visible = available
 
 func _build_equipment() -> void:
     var shop := _body(work, Vector3(3.55, 0.61, 0.75), Vector3(1.05, 1.22, 1.24), 3)
@@ -352,6 +377,20 @@ func _build_equipment() -> void:
     var parts: Dictionary = dressing.build_sorter(machine)
     machine_rotor = parts["rotor"] as Node3D
     machine_status_material = parts["status"] as StandardMaterial3D
+    commercial_module = Node3D.new()
+    commercial_module.name = "CommercialHopperExtension"
+    machine.add_child(commercial_module)
+    for side in [-1.0, 1.0]:
+        _box(commercial_module, Vector3(side * 0.46, 0.86, 0), Vector3(0.055, 0.15, 1.10), gold)
+        _box(commercial_module, Vector3(0, 0.86, side * 0.54), Vector3(0.85, 0.15, 0.055), gold)
+    industrial_module = Node3D.new()
+    industrial_module.name = "IndustrialDriveModule"
+    machine.add_child(industrial_module)
+    var motor_mat := _material(Color("#465b60"), 0.34, 0.6)
+    for side in [-1.0, 1.0]:
+        _box(industrial_module, Vector3(0, 0.08, side * 0.665), Vector3(0.65, 0.43, 0.07), motor_mat)
+        for i in range(5):
+            _box(industrial_module, Vector3(0, -0.07 + float(i) * 0.07, side * 0.71), Vector3(0.55, 0.027, 0.025), gold)
     machine_label = _sign(machine, "", Vector3(0.625, 0.20, 0), PI / 2.0, 0.00125)
     machine_label.font_size = 40
     machine_light = OmniLight3D.new()
@@ -363,18 +402,22 @@ func _build_equipment() -> void:
     _work_light(-3.55, 0.62)
 
 func _build_service_counter() -> void:
-    service_body = _body(work, Vector3(0, 0.52, -2.95), Vector3(1.40, 1.04, 0.72), 3)
-    service_body.name = "ChipCareCounter"
-    service_body.set_meta("sorting_service", true)
-    _box(service_body, Vector3.ZERO, Vector3(1.40, 1.04, 0.72), PANEL)
-    _box(service_body, Vector3(0, 0.53, 0), Vector3(1.50, 0.07, 0.82), WOOD)
-    _box(service_body, Vector3(-0.37, 0.65, 0), Vector3(0.52, 0.18, 0.56), gold)
-    _box(service_body, Vector3(-0.37, 0.75, 0), Vector3(0.44, 0.025, 0.48), felt)
-    _box(service_body, Vector3(0.37, 0.65, 0), Vector3(0.48, 0.18, 0.46), gold)
-    _sign(service_body, "CLEAN / INSPECT", Vector3(0, 0.88, 0.46), 0.0, 0.0025)
+    for service in ["Dirty", "Suspect"]:
+        var x := -1.15 if service == "Dirty" else 1.15
+        var counter := _body(work, Vector3(x, 0.52, -2.95), Vector3(1.0, 1.04, 0.78), 3)
+        counter.name = "CleaningStation" if service == "Dirty" else "InspectionStation"
+        counter.set_meta("sorting_service", service)
+        _box(counter, Vector3.ZERO, Vector3(1.0, 1.04, 0.78), PANEL)
+        _box(counter, Vector3(0, 0.53, 0), Vector3(1.04, 0.07, 0.82), WOOD)
+        _box(counter, Vector3(0, 0.65, 0), Vector3(0.68, 0.18, 0.56), gold)
+        _box(counter, Vector3(0, 0.75, 0), Vector3(0.60, 0.025, 0.48), felt)
+        var label := _sign(counter, "CHIP CLEANING" if service == "Dirty" else "CHIP INSPECTION", Vector3(0, 0.88, 0.46), 0.0, 0.0020)
+        label.modulate = Color("#b2e0d9")
+        if service == "Dirty":
+            service_body = counter
 
 func _build_cards() -> void:
-    var source := _bench(Vector3(-3.55, 0.47, -2.95), 2.4)
+    var source := _bench(Vector3(-3.55, 0.47, -2.95), 2.75)
     source.name = "CardIntake"
     var target := _bench(Vector3(3.55, 0.47, -2.95), 2.4)
     target.name = "CardSorting"
@@ -394,13 +437,13 @@ func _build_cards() -> void:
         order[j] = old
     for id in range(State.CARD_IDS.size()):
         var cell := order.find(id)
-        var at := Vector3(-3.55 + (float(cell % 4) - 1.5) * 0.23, 0.965,
-            -2.95 + (floorf(float(cell) / 4.0) - 1.5) * 0.44)
-        var body := _body(work, at, Vector3(0.20, 0.040, 0.29), 2)
+        var at := Vector3(-3.55 + (float(cell % 6) - 2.5) * 0.185, 0.965,
+            -2.95 + (floorf(float(cell) / 6.0) - 4.0) * 0.28)
+        var body := _body(work, at, Vector3(0.17, 0.040, 0.26), 2)
         body.name = "PlayingCard_%02d" % id
         body.set_meta("sorting_card", id)
         var path := "res://models/playing_cards/individual/card_%02d.gltf" % State.CARD_IDS[id]
-        var model := load(path) as PackedScene
+        var model: PackedScene = load(path) as PackedScene if State.CARD_IDS[id] >= 0 else null
         if model != null:
             var card := model.instantiate() as Node3D
             card.scale = Vector3.ONE * 0.32
@@ -410,7 +453,7 @@ func _build_cards() -> void:
             _box(body, Vector3.ZERO, Vector3(0.16, 0.003, 0.25), _material(Color("#f4e7cf"), 0.8))
             var label := _sign(body, state.card_name(id), Vector3(0, 0.004, 0), 0.0, 0.0014)
             label.rotation.x = -PI / 2.0
-            label.modulate = Color("#401b1c")
+            label.modulate = Color("#972c3a") if state.card_kind(id) < 2 else Color("#25262d")
         cards.append(body)
         card_sources.append(at)
     for k in range(State.CARD_SUITS.size()):
@@ -430,8 +473,8 @@ func _build_cards() -> void:
 func _sync_cards() -> void:
     for id in range(cards.size()):
         cards[id].position = card_sources[id]
-        cards[id].visible = id != state.card_held
-        cards[id].collision_layer = 0 if id == state.card_held else 2
+        cards[id].visible = id < state.card_count() and id != state.card_held
+        cards[id].collision_layer = 2 if cards[id].visible else 0
     var counts: Array[int] = [0, 0, 0, 0]
     for id in state.card_sorted:
         var k: int = state.card_kind(id)
@@ -439,8 +482,9 @@ func _sync_cards() -> void:
         cards[id].collision_layer = 0
         counts[k] += 1
     for k in range(card_labels.size()):
-        card_labels[k].text = "%s  %d/4" % [State.CARD_SUITS[k], counts[k]]
-        card_labels[k].modulate = Color("#8be4a5") if counts[k] == 4 else Color("#f5e3b9")
+        var target_count := state.card_count() / 4
+        card_labels[k].text = "%s  %d/%d" % [State.CARD_SUITS[k], counts[k], target_count]
+        card_labels[k].modulate = Color("#8be4a5") if counts[k] == target_count else Color("#f5e3b9")
 
 
 
@@ -661,6 +705,10 @@ func _build_shop(root: Control) -> void:
         var button := UI.button(jobs, "", "credits", _claim_contract.bind(index), "green")
         contract_buttons.append(button)
     UI.label(jobs, "Claim completed contracts before starting the next shift.", 13, UI.MUTED)
+    var stats := UI.column(tabs, 12)
+    stats.name = "Milestones"
+    UI.label(stats, "Lifetime career statistics", 20, UI.GOLD)
+    milestone_label = UI.label(stats, "", 16)
     UI.divider(stack)
     var footer := UI.row(stack, 12)
     next_button = UI.button(footer, Loc.t("sorting.next", self), "new", _next_shift, "green", true)
@@ -680,10 +728,15 @@ func _refresh_shop() -> void:
     shop_summary.text = "%s  |  %s  |  Manual %d  ·  Machine %d  ·  Cards %d" % [state.staff_rank(), state.shift_type(), state.manual_total, state.machine_total, state.cards_total]
     for index in range(contract_buttons.size()):
         var button := contract_buttons[index]
-        var goal: int = State.CONTRACT_TARGETS[index]
+        var goal: int = state.contract_target(index)
         var done: int = state.contract_progress(index)
         button.text = "%s   %d/%d   ·   %s" % [["Manual sorting", "25-value chips", "Complete card set"][index], mini(done, goal), goal, "Claimed" if state.claimed.has(index) else "+%d CR" % state.contract_reward(index)]
         button.disabled = state.claimed.has(index) or done < goal
+    var total := state.manual_total + state.machine_total
+    var lines: Array[String] = ["Earned: %d CR   |   Shifts completed: %d" % [state.lifetime_earned, state.completed_shifts]]
+    for milestone in [1000, 5000, 10000, 25000, 100000, 1000000]:
+        lines.append("%s   %d / %d chips" % ["COMPLETE" if total >= milestone else "IN PROGRESS", mini(total, milestone), milestone])
+    milestone_label.text = "\n".join(lines)
     shop_wallet.text = Loc.t("sorting.wallet", self) % state.wallet
     for id in State.UPGRADES:
         var button: Button = shop_buttons[id]
@@ -792,7 +845,7 @@ func _process(delta: float) -> void:
         elif focused.has_meta("sorting_bin"):
             var k := int(focused.get_meta("sorting_bin"))
             hint.text = Loc.t("sorting.bin", self) % State.VALUES[k]
-            actionable = state.matching(k) > 0
+            actionable = state.ready_matching(k) > 0
         elif focused.has_meta("sorting_card"):
             hint.text = Loc.t("sorting.card_pick", self) % state.card_name(int(focused.get_meta("sorting_card")))
             actionable = state.card_held < 0
@@ -801,7 +854,7 @@ func _process(delta: float) -> void:
             hint.text = Loc.t("sorting.card_deposit", self) % State.CARD_SUITS[suit]
             actionable = state.card_kind(state.card_held) == suit
         elif focused.has_meta("sorting_service"):
-            hint.text = "Clean / inspect held chips"
+            hint.text = "Clean dirty chips" if str(focused.get_meta("sorting_service")) == "Dirty" else "Inspect suspect chips"
             actionable = not state.held.is_empty()
         elif focused.has_meta("sorting_shop"):
             hint.text = Loc.t("sorting.shop_open", self)
@@ -851,7 +904,7 @@ func _update_station_fx(delta: float) -> void:
     for k in range(bin_flash.size()):
         bin_flash[k] = maxf(0.0, bin_flash[k] - delta)
         var base_color := Color("#66c9ca") if state.upgrades.has("premium_trim") else (Color("#edc46f") if state.upgrades.has("tray_trim") else Color("#bc9a64"))
-        var color := Color("#75c899") if state.counts[k] == State.PER_KIND else base_color
+        var color := Color("#75c899") if state.quota(k) > 0 and state.counts[k] == state.quota(k) else base_color
         bin_status_materials[k].emission = color.lerp(Color("#fff2c7"), bin_flash[k] / 0.45)
         bin_status_materials[k].emission_energy_multiplier = 0.7 + bin_flash[k] * 2.8
 
@@ -946,11 +999,11 @@ func _interact(target: StaticBody3D) -> void:
             _mark_dirty()
             sfx.play_event("deposit")
             _refresh_hud()
-            _feedback("sorting.cards_done" if state.card_sorted.size() == State.CARD_IDS.size() else "sorting.card_sorted")
+            _feedback("sorting.cards_done" if state.card_sorted.size() == state.card_count() else "sorting.card_sorted")
         else:
             _feedback("sorting.card_wrong")
     elif target.has_meta("sorting_service"):
-        if state.service_held() > 0:
+        if state.service_held(str(target.get_meta("sorting_service"))) > 0:
             _mark_dirty()
             sfx.play_event("deposit")
             _refresh_hud()
@@ -1020,7 +1073,7 @@ func _return_chip() -> void:
         chips[id].show()
         chips[id].collision_layer = 2
         field.set_chip(id, source_poses[id])
-        special_labels[id].visible = not state.condition(id).is_empty() and not state.treated.has(id)
+        _sync_special_marker(id, true)
     var returned_card := state.card_return()
     if returned_card >= 0:
         _sync_cards()
@@ -1032,6 +1085,8 @@ func _return_chip() -> void:
 
 func _show_service_message(value: String) -> void:
     message.text = value
+    message.modulate = Color("#f5e3b9")
+    toast_icon.modulate = message.modulate
     message_until = Time.get_ticks_msec() + 2000
     toast_panel.show()
 
@@ -1047,13 +1102,13 @@ func _refresh_hud() -> void:
     inventory_grid.visible = not state.held.is_empty()
     hand.text = Loc.t("sorting.capacity", self) % [state.held.size(), state.capacity()]
     for k in range(bins.size()):
-        bin_labels[k].text = "%s  |  %d / %d" % [State.VALUES[k], state.counts[k], State.PER_KIND]
-        bin_labels[k].modulate = Color("#8be4a5") if state.counts[k] == State.PER_KIND else Color("#f5e3b9")
+        bin_labels[k].text = "%s  |  LOCKED" % State.VALUES[k] if state.quota(k) == 0 else "%s  |  %d / %d" % [State.VALUES[k], state.counts[k], state.quota(k)]
+        bin_labels[k].modulate = Color("#8be4a5") if state.quota(k) > 0 and state.counts[k] == state.quota(k) else Color("#f5e3b9")
     shift_label.text = Loc.t("sorting.shift_label", self) % state.shift
     wallet_label.text = "%d CR" % state.wallet
     economy_label.text = "Queue %d/%d" % [state.queued.size(), state.sorter_capacity()]
     queue_line.visible = not state.queued.is_empty()
-    card_status.text = Loc.t("sorting.cards_progress", self) % [state.card_sorted.size(), State.CARD_IDS.size()]
+    card_status.text = Loc.t("sorting.cards_progress", self) % [state.card_sorted.size(), state.card_count()]
     if state.card_held >= 0:
         card_status.text += "  ·  " + state.card_name(state.card_held)
     if state.upgrades.has("sorter"):
@@ -1064,6 +1119,11 @@ func _refresh_hud() -> void:
         machine_label.text = Loc.t("sorting.locked", self)
         machine_light.light_color = Color("#d98272")
         machine_light.light_energy = 0.45
+    commercial_module.visible = state.upgrades.has("turbo")
+    industrial_module.visible = state.upgrades.has("industrial_sorter")
+    for lamp in task_lights:
+        lamp.light_energy = 1.45 if state.upgrades.has("work_lighting") else 1.10
+        lamp.light_color = Color("#ffd199") if state.upgrades.has("luxury_lighting") else Color("#ffe4c5")
     machine_status_material.albedo_color = machine_light.light_color
     machine_status_material.emission = machine_light.light_color
 

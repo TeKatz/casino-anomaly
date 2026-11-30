@@ -45,7 +45,7 @@ func _run() -> void:
         if not state.pick(i) or state.deposit(state.kind(i)).size() != 1 or state.pick(i):
             _fail("Chip lost or counted twice")
             return
-    if not state.is_complete() or state.counts != [200, 200, 200, 200, 200, 200]:
+    if not state.is_complete() or state.counts != [200, 200, 200, 200, 200, 200, 0, 0]:
         _fail("Expected exactly 200 chips per tray")
         return
     if state.wallet != State.TOTAL * State.PAY + State.SHIFT_BONUS or state.completed_shifts != 1:
@@ -85,6 +85,44 @@ func _run() -> void:
         _fail("Save fixture or suit sorting failed")
         return
     var snapshot: Dictionary = state.snapshot()
+    var legacy := State.new()
+    var old := {"schema": 1, "total": State.TOTAL, "shift": 1, "upgrades": ["sorter"], "held": [], "queued": [], "sorted": []}
+    for i in range(60):
+        old["sorted"].append(i)
+    if not legacy.restore(old) or legacy.wallet != 30 or not legacy.upgrades.has("sorter"):
+        _fail("Legacy price migration failed")
+        return
+    var migrated := State.new()
+    if not migrated.restore(JSON.parse_string(JSON.stringify(legacy.snapshot()))) or migrated.wallet != 30:
+        _fail("Migrated snapshot failed to reload")
+        return
+    var advanced := State.new()
+    advanced.shift = 8
+    advanced.call("_reset_batch")
+    if advanced.kinds.size() != State.TOTAL or advanced.quota(6) <= 0 or advanced.quota(7) <= 0 or advanced.card_count() != 52:
+        _fail("Late shift content did not unlock")
+        return
+    advanced.upgrades["sorter"] = true
+    advanced.upgrades["cart"] = true
+    var dirty := -1
+    for i in range(State.TOTAL):
+        if advanced.condition(i) == "Dirty":
+            dirty = i
+            break
+    if dirty < 0 or not advanced.pick(dirty) or advanced.enqueue() != 0 or not advanced.deposit(advanced.kind(dirty)).is_empty() or advanced.service_held("Dirty") != 1 or advanced.deposit(advanced.kind(dirty)).size() != 1:
+        _fail("Dirty chip service rule failed")
+        return
+    for i in range(State.TOTAL):
+        if advanced.held.size() >= 35:
+            break
+        if advanced.condition(i) == "":
+            advanced.pick(i)
+    if advanced.enqueue() != 20 or advanced.held.size() != 15 or advanced.enqueue() != 0:
+        _fail("Sorter must preserve overflow in hand")
+        return
+    if not advanced.card_pick(51) or advanced.card_deposit(3) != 51:
+        _fail("Full deck suit mapping failed")
+        return
     var restored := State.new()
     if not restored.restore(JSON.parse_string(JSON.stringify(snapshot))) or restored.snapshot() != snapshot or restored.wallet != state.wallet:
         _fail("JSON save round-trip failed")
@@ -193,7 +231,7 @@ func _run() -> void:
     var bins: Array = scene.get("bins")
     var field = scene.get("field")
     var groups: Dictionary = scene.get("source_groups")
-    if chips.size() != State.TOTAL or bins.size() != State.VALUES.size() or field.batch_count != 24 or groups["floor"].size() != 840 or groups.has("crate_0") or groups.has("crate_1") or groups["table_0"].size() != 120 or workspace.get_node_or_null("IntakeCrate_0") != null or workspace.get_node_or_null("IntakeCrate_1") != null:
+    if chips.size() != State.TOTAL or bins.size() != State.VALUES.size() or field.batch_count != State.VALUES.size() * 4 or groups["floor"].size() != 840 or groups.has("crate_0") or groups.has("crate_1") or groups["table_0"].size() != 120 or workspace.get_node_or_null("IntakeCrate_0") != null or workspace.get_node_or_null("IntakeCrate_1") != null:
         _fail("Physical chip/tray count wrong")
         return
     var first_kind: int = scene.get("state").kind(0)
@@ -239,7 +277,7 @@ func _run() -> void:
         return
     var cards: Array = scene.get("cards")
     var card_bins: Array = scene.get("card_bins")
-    if cards.size() != 16 or card_bins.size() != 4:
+    if cards.size() != State.CARD_IDS.size() or card_bins.size() != 4:
         _fail("Missing physical card task")
         return
     scene.call("_interact", cards[0])

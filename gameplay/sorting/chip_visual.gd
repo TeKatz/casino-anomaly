@@ -1,7 +1,7 @@
 extends RefCounted
 ## Reuse the same three meshes and per-denomination materials for all chips.
 ## Edge inlays are one combined mesh rather than eight extra draw calls.
-const COLORS := [Color("#eee6d0"), Color("#b92d43"), Color("#2377be"), Color("#268457"), Color("#252735"), Color("#8050a3")]
+const COLORS := [Color("#eee6d0"), Color("#b92d43"), Color("#2377be"), Color("#268457"), Color("#252735"), Color("#8050a3"), Color("#c59b35"), Color("#d77d37")]
 const State = preload("res://gameplay/sorting/state.gd")
 const RADIUS := 0.067
 const HEIGHT := 0.019

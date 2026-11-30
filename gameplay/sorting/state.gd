@@ -1,14 +1,15 @@
 extends RefCounted
 ## Independent sorting economy. Stable chip IDs within each shift.
-const VALUES := ["1", "5", "10", "25", "100", "500"]
+const VALUES := ["1", "5", "10", "25", "100", "500", "1000", "5000"]
 const PER_KIND := 200
-const TOTAL := PER_KIND * 6
+const TOTAL := 1200
 const CAPACITY := 5
 const BATCH_SEED := 270219
 const PAY := 2
 const SHIFT_BONUS := 40
 # Verified face identities from the existing extracted card manifest.
-const CARD_IDS := [24, 1, 2, 12, 13, 16, 19, 37, 14, 17, 20, 33, 15, 18, 21, 42]
+# Original sixteen IDs stay stable for v1 saves; numbered cards use procedural faces.
+const CARD_IDS := [24, 1, 2, 12, 13, 16, 19, 37, 14, 17, 20, 33, 15, 18, 21, 42, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1, -1]
 const CARD_SUITS := ["♦", "♥", "♠", "♣"]
 const CARD_RANKS := ["K", "Q", "J", "A"]
 const LEGACY_PRICES := {"pouch":18,"basket":45,"cart":85,"scoop":30,"wide_scoop":55,"sorter":90,"turbo":65,"industrial_cart":950,"vacuum":620,"industrial_sorter":750}
@@ -45,10 +46,10 @@ const UPGRADES := {
     "dual_channel": {"cost":12000,"requires":"industrial_sorter","shift":10,"category":"Automation","name":"Dual Channel","desc":"+3 chips/sec"},
     "auto_feed": {"cost":7000,"requires":"turbo","shift":8,"category":"Automation","name":"Auto Feed","desc":"Top up sorter automatically while nearby"},
     "precision_scanner": {"cost":6000,"requires":"turbo","shift":6,"category":"Automation","name":"Precision Scanner","desc":"Automatically treats suspect chips"},
-    "cleaner": {"cost":800,"requires":"","shift":3,"category":"Services","name":"Chip Cleaning Kit","desc":"+2 CR per cleaned chip"},
-    "cleaner_plus": {"cost":2400,"requires":"cleaner","shift":5,"category":"Services","name":"Cleaning Plus","desc":"+2 CR per cleaned chip"},
-    "inspection": {"cost":900,"requires":"","shift":3,"category":"Services","name":"Inspection Kit","desc":"+2 CR per inspected chip"},
-    "inspection_plus": {"cost":2800,"requires":"inspection","shift":6,"category":"Services","name":"Inspection Plus","desc":"+3 CR per inspected chip"},
+    "cleaner": {"cost":800,"requires":"","shift":3,"category":"Services","name":"Chip Cleaning Kit","desc":"Clean up to 20 chips; +2 CR per cleaned chip"},
+    "cleaner_plus": {"cost":2400,"requires":"cleaner","shift":5,"category":"Services","name":"Cleaning Plus","desc":"Clean entire hand; +2 CR per cleaned chip"},
+    "inspection": {"cost":900,"requires":"","shift":3,"category":"Services","name":"Inspection Kit","desc":"Inspect up to 20 chips; +2 CR per inspected chip"},
+    "inspection_plus": {"cost":2800,"requires":"inspection","shift":6,"category":"Services","name":"Inspection Plus","desc":"Inspect entire hand; +3 CR per inspected chip"},
     "packaging": {"cost":1500,"requires":"","shift":4,"category":"Services","name":"Packaging Rack","desc":"Earn 20 CR per 100 sorted chips of a value"},
     "packaging_plus": {"cost":4000,"requires":"packaging","shift":7,"category":"Services","name":"Packaging Line","desc":"+30 CR per packed rack"},
     "card_kit": {"cost":400,"requires":"","shift":2,"category":"Services","name":"Card Kit","desc":"+2 CR per sorted card"},
@@ -69,6 +70,7 @@ var held: Array[int] = []
 var queued: Array[int] = []
 var sorted: Dictionary = {}
 var counts: Array[int] = []
+var target_counts: Array[int] = []
 var upgrades: Dictionary = {}
 var wallet := 0
 var lifetime_earned := 0
@@ -131,6 +133,31 @@ func shift_type() -> String:
         return "Regular Shift"
     return ["Weekend Rush", "Tournament Cleanup", "VIP Night", "Maintenance Shift", "Grand Casino Event"][(shift - 3) % 5]
 
+func quota(k: int) -> int:
+    return target_counts[k] if k >= 0 and k < target_counts.size() else 0
+
+func _build_quotas() -> void:
+    target_counts.assign([200, 200, 200, 200, 200, 200, 0, 0])
+    if shift < 3 or legacy_batch:
+        return
+    match shift_type():
+        "Weekend Rush": target_counts.assign([220, 220, 220, 200, 180, 160, 0, 0])
+        "Tournament Cleanup": target_counts.assign([280, 260, 220, 180, 140, 120, 0, 0])
+        "VIP Night": target_counts.assign([120, 140, 160, 180, 280, 320, 0, 0])
+        "Maintenance Shift": target_counts.assign([190, 190, 190, 210, 210, 210, 0, 0])
+        "Grand Casino Event": target_counts.assign([150, 150, 180, 220, 240, 260, 0, 0])
+    if shift >= 5:
+        target_counts[4] -= 50
+        target_counts[5] -= 50
+        target_counts[6] = 100
+    if shift >= 8:
+        target_counts[4] -= 40
+        target_counts[5] -= 40
+        target_counts[7] = 80
+
+func card_count() -> int:
+    return 16 if shift < 3 or legacy_batch else CARD_IDS.size()
+
 func condition(id: int) -> String:
     if shift < 3 or legacy_batch or kind(id) < 0:
         return ""
@@ -147,13 +174,27 @@ func condition(id: int) -> String:
 func needs_service(id: int) -> bool:
     return condition(id) in ["Dirty", "Suspect"] and not treated.has(id)
 
-func service_held() -> int:
+func service_held(service: String = "") -> int:
     var count := 0
+    var kit := "cleaner" if service == "Dirty" else "inspection"
+    var limit := capacity() if upgrades.has(kit + "_plus") else (20 if upgrades.has(kit) else 5)
     for id in held:
-        if needs_service(id):
+        if count >= limit:
+            break
+        if needs_service(id) and (service.is_empty() or condition(id) == service):
             treated[id] = true
             count += 1
     return count
+
+func ready_matching(target_kind: int) -> int:
+    var count := 0
+    for id in held:
+        if kind(id) == target_kind and not needs_service(id):
+            count += 1
+    return count
+
+func contract_target(index: int) -> int:
+    return card_count() if index == 2 else CONTRACT_TARGETS[index]
 
 func contract_progress(index: int) -> int:
     match index:
@@ -163,10 +204,10 @@ func contract_progress(index: int) -> int:
     return 0
 
 func contract_reward(index: int) -> int:
-    return CONTRACT_REWARDS[index] + (50 if upgrades.has("contract_bonus") else 0) + (100 if upgrades.has("contract_bonus_plus") else 0)
+    return CONTRACT_REWARDS[index] + (140 if index == 2 and card_count() > 16 else 0) + (50 if upgrades.has("contract_bonus") else 0) + (100 if upgrades.has("contract_bonus_plus") else 0)
 
 func claim_contract(index: int) -> bool:
-    if index < 0 or index >= CONTRACT_TARGETS.size() or claimed.has(index) or contract_progress(index) < CONTRACT_TARGETS[index]:
+    if index < 0 or index >= CONTRACT_TARGETS.size() or claimed.has(index) or contract_progress(index) < contract_target(index):
         return false
     claimed[index] = true
     _bonus(contract_reward(index))
@@ -307,9 +348,10 @@ func _reset_batch() -> void:
     sorted.clear()
     counts.clear()
     kinds.clear()
+    _build_quotas()
     for k in range(VALUES.size()):
         counts.append(0)
-        for i in range(PER_KIND):
+        for i in range(quota(k)):
             kinds.append(k)
     var rng := RandomNumberGenerator.new()
     rng.seed = BATCH_SEED + shift - 1
@@ -373,13 +415,14 @@ func restore(data: Variant) -> bool:
             limit = maxi(limit, int(pair[1]))
     if lists["held"].size() > limit or (not lists["queued"].is_empty() and not next_upgrades.has("sorter")):
         return false
+    var saved_card_limit := 16 if legacy or int(data["shift"]) < 3 or bool(data.get("legacy_batch", false)) else CARD_IDS.size()
     var next_card_held: Variant = data.get("card_held", -1)
     var next_card_sorted: Variant = data.get("card_sorted", [])
-    if not _integer(next_card_held, -1, CARD_IDS.size() - 1) or not next_card_sorted is Array or next_card_sorted.size() > CARD_IDS.size():
+    if not _integer(next_card_held, -1, saved_card_limit - 1) or not next_card_sorted is Array or next_card_sorted.size() > saved_card_limit:
         return false
     var clean_cards: Dictionary = {}
     for value in next_card_sorted:
-        if not _integer(value, 0, CARD_IDS.size() - 1) or int(value) == int(next_card_held) or clean_cards.has(int(value)):
+        if not _integer(value, 0, saved_card_limit - 1) or int(value) == int(next_card_held) or clean_cards.has(int(value)):
             return false
         clean_cards[int(value)] = true
     var next_shift_number := int(data["shift"])
@@ -414,6 +457,7 @@ func restore(data: Variant) -> bool:
     # Validation is complete. Only now replace the live state.
     shift = next_shift_number
     upgrades = next_upgrades
+    legacy_batch = legacy or bool(data.get("legacy_batch", false))
     _reset_batch()
     held.assign(lists["held"])
     queued.assign(lists["queued"])
@@ -437,15 +481,18 @@ func restore(data: Variant) -> bool:
     return true
 
 func card_kind(id: int) -> int:
-    return floori(float(id) / 4.0) if id >= 0 and id < CARD_IDS.size() else -1
+    if id < 0 or id >= CARD_IDS.size():
+        return -1
+    return floori(float(id) / 4.0) if id < 16 else floori(float(id - 16) / 9.0)
 
 func card_name(id: int) -> String:
     if card_kind(id) < 0:
         return ""
-    return CARD_RANKS[id % 4] + CARD_SUITS[card_kind(id)]
+    var rank: String = CARD_RANKS[id % 4] if id < 16 else str(2 + (id - 16) % 9)
+    return rank + CARD_SUITS[card_kind(id)]
 
 func card_pick(id: int) -> bool:
-    if card_held >= 0 or card_kind(id) < 0 or card_sorted.has(id):
+    if card_held >= 0 or id >= card_count() or card_kind(id) < 0 or card_sorted.has(id):
         return false
     card_held = id
     return true

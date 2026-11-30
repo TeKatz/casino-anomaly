@@ -44,7 +44,8 @@ func configure(visuals: RefCounted, state: RefCounted) -> void:
             var batch := MultiMesh.new()
             batch.transform_format = MultiMesh.TRANSFORM_3D
             batch.mesh = meshes[j]
-            batch.instance_count = State.PER_KIND
+            batch.instance_count = maxi(1, int(state.call("quota", k)))
+            batch.visible_instance_count = int(state.call("quota", k))
             # Explicit bounds include both intake and output stations.
             batch.custom_aabb = AABB(Vector3(-7, -0.2, -2), Vector3(14, 3.2, 17))
             var node := MultiMeshInstance3D.new()
@@ -56,7 +57,9 @@ func configure(visuals: RefCounted, state: RefCounted) -> void:
             batches.append(batch)
         groups.append(batches)
     batch_count = groups.size() * offsets.size()
-    var next_slot: Array[int] = [0, 0, 0, 0, 0, 0]
+    var next_slot: Array[int] = []
+    next_slot.resize(State.VALUES.size())
+    next_slot.fill(0)
     for id in range(State.TOTAL):
         var kind: int = state.call("kind", id)
         kind_by_id[id] = kind
