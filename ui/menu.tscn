@@ -211,7 +211,7 @@ featured = true
 [node name="SortingButton" type="Button" parent="CenterPanel/Content/Stack"]
 custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
-text = "CASINO SORTING (PROTOTYPE)"
+text = "CASINO SORTING"
 script = ExtResource("2")
 symbol = "play"
 accent = "gold"

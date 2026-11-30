@@ -11,21 +11,44 @@ func _fail(reason: String) -> void:
 
 func _run() -> void:
     var state := State.new()
-    if State.START_KINDS.size() != State.TOTAL or state.pick(-1) or state.pick(20) or state.deposit(0):
+    if state.kinds.size() != State.TOTAL or state.pick(-1) or state.pick(State.TOTAL) or not state.deposit(0).is_empty():
         _fail("Invalid inventory accepted")
         return
-    if not state.pick(0) or state.pick(1) or state.deposit(0) or state.held != 0 or state.return_held() != 0:
-        _fail("Pickup, wrong tray or return failed")
-        return
-    for i in range(State.TOTAL):
-        if not state.pick(i) or not state.deposit(state.kind(i)) or state.pick(i):
-            _fail("Chip lost or counted twice")
+    var original: Array[int] = state.kinds.duplicate()
+    for i in range(State.CAPACITY):
+        if not state.pick(i):
+            _fail("Hand capacity rejected valid chip")
             return
-    if not state.is_complete() or state.counts != [5, 5, 5, 5]:
-        _fail("Expected exactly five chips per tray")
+    if state.pick(0) or state.pick(State.CAPACITY) or state.held.size() != State.CAPACITY or not state.deposit(-1).is_empty():
+        _fail("Capacity or duplicate protection failed")
+        return
+    var k := state.kind(0)
+    var expected := state.matching(k)
+    var moved := state.deposit(k)
+    if moved.size() != expected or state.counts[k] != expected or state.held.size() != State.CAPACITY - expected:
+        _fail("Mixed hand batch deposit failed")
+        return
+    for id in moved:
+        if state.pick(id) or state.kind(id) != k:
+            _fail("Deposited chip accepted twice or wrong value")
+            return
+    var returned := state.return_held()
+    if returned.size() != State.CAPACITY - expected or not state.held.is_empty():
+        _fail("Return held chips failed")
         return
     state.reset()
-    if state.is_complete() or state.held != -1 or state.counts != [0, 0, 0, 0]:
+    if state.kinds != original:
+        _fail("Reset must preserve deterministic assortment")
+        return
+    for i in range(State.TOTAL):
+        if not state.pick(i) or state.deposit(state.kind(i)).size() != 1 or state.pick(i):
+            _fail("Chip lost or counted twice")
+            return
+    if not state.is_complete() or state.counts != [20, 20, 20, 20, 20, 20]:
+        _fail("Expected exactly twenty chips per tray")
+        return
+    state.reset()
+    if state.is_complete() or not state.held.is_empty() or state.sorted.size() != 0:
         _fail("Session reset failed")
         return
     var packed := load("res://gameplay/sorting/main.tscn") as PackedScene
@@ -46,20 +69,31 @@ func _run() -> void:
         return
     var chips: Array = scene.get("chips")
     var bins: Array = scene.get("bins")
-    if chips.size() != State.TOTAL or bins.size() != 4:
+    var stacks: Array = scene.get("stacks")
+    if chips.size() != State.TOTAL or bins.size() != State.VALUES.size():
         _fail("Physical chip/tray count wrong")
         return
+    var first_kind: int = scene.get("state").kind(0)
     scene.call("_interact", chips[0])
-    scene.call("_interact", bins[0])
-    if chips[0].visible or int(chips[0].collision_layer) != 0 or int(scene.get("state").held) != 0:
+    scene.call("_interact", bins[(first_kind + 1) % State.VALUES.size()])
+    if chips[0].visible or int(chips[0].collision_layer) != 0 or scene.get("state").held != [0]:
         _fail("Wrong physical tray must retain held chip")
         return
-    scene.call("_interact", bins[2])
-    if scene.get("state").sorted.size() != 1:
-        _fail("Physical sorting failed")
+    var second_id := -1
+    for i in range(1, State.TOTAL):
+        if scene.get("state").kind(i) == first_kind:
+            second_id = i
+            break
+    if second_id < 0:
+        _fail("Missing second chip of same value")
+        return
+    scene.call("_interact", chips[second_id])
+    scene.call("_interact", bins[first_kind])
+    if scene.get("state").sorted.size() != 2 or stacks[first_kind].get_child_count() != 2:
+        _fail("Physical batch sorting or visible stack failed")
         return
     scene.call("_restart")
-    if not chips[0].visible or scene.get("state").sorted.size() != 0:
+    if not chips[0].visible or not chips[second_id].visible or scene.get("state").sorted.size() != 0 or stacks[first_kind].get_child_count() != 0:
         _fail("Physical reset failed")
         return
     print("Casino Anomaly independent sorting QA PASS")
