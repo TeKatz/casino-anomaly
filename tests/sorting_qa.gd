@@ -127,6 +127,27 @@ func _run() -> void:
     if hall.get_node("SlotMachines").get_child_count() != 0 or hall.get_node_or_null("SortingWorkspace/WestWingPartition") == null:
         _fail("Sorting hall slot removal or partition missing")
         return
+    var hud := scene.get_node_or_null("SortingHUD")
+    if hud == null or hud.find_children("WorkOverview", "PanelContainer", true, false).size() != 1 or hud.find_children("CarryInventory", "PanelContainer", true, false).size() != 1 or hud.find_children("EquipmentCatalog", "PanelContainer", true, false).size() != 1:
+        _fail("Sorting premium HUD or catalog missing")
+        return
+    var catalog: Dictionary = scene.get("shop_buttons")
+    if catalog.size() != State.UPGRADES.size():
+        _fail("Equipment catalog dropped upgrades")
+        return
+    for id in catalog:
+        var button: Button = catalog[id]
+        if button.icon == null or not button.get_theme_stylebox("normal") is StyleBoxTexture or not button.has_meta("_ui_click_attached"):
+            _fail("Equipment must use shared Kenney skins and Nieobie icons")
+            return
+    var reset: ConfirmationDialog = scene.get("reset_dialog")
+    if not reset.has_meta("_casino_confirmation"):
+        _fail("Sorting reset must use shared confirmation skin")
+        return
+    var workspace := hall.get_node("SortingWorkspace")
+    if workspace.get_node_or_null("ServiceDressing") == null or workspace.get_node_or_null("InteractionHalo") == null or workspace.find_children("ArtDecoCabinet", "Node3D", true, false).size() != 7:
+        _fail("Sorting workspace art-deco dressing missing")
+        return
     var chips: Array = scene.get("chips")
     var bins: Array = scene.get("bins")
     var field = scene.get("field")
