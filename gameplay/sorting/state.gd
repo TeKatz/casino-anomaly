@@ -350,6 +350,23 @@ func condition_hint(id: int) -> String:
 func needs_service(id: int) -> bool:
     return condition(id) in ["Dirty", "Suspect", "Counterfeit", "Damaged", "Foreign"] and not treated.has(id)
 
+## Expose only actionable categories, never the hidden counterfeit result.
+func service_category(id: int) -> String:
+    if not needs_service(id):
+        return ""
+    match condition_hint(id):
+        "Dirty": return "Dirty"
+        "Suspect": return "Suspect"
+        "Damaged", "Foreign": return "Reject"
+    return ""
+
+func held_service_count(service: String) -> int:
+    var amount := 0
+    for id in held:
+        if service_category(id) == service:
+            amount += 1
+    return amount
+
 func service_held(service: String = "") -> int:
     var count := 0
     var kit := "cleaner" if service == "Dirty" else "inspection"

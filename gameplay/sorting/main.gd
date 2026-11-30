@@ -17,6 +17,7 @@ const SideJobs = preload("res://gameplay/sorting/side_jobs.gd")
 const Career = preload("res://gameplay/sorting/career.gd")
 const Motion = preload("res://gameplay/sorting/ui_motion.gd")
 const Plates = preload("res://gameplay/sorting/station_plates.gd")
+const QualityFX = preload("res://gameplay/sorting/quality_fx.gd")
 const ChipLayout = preload("res://gameplay/sorting/chip_layout.gd")
 const WOOD = preload("res://assets/materials/bar_top_material.tres")
 const PANEL = preload("res://assets/materials/lower_wall_material.tres")
@@ -100,6 +101,12 @@ var shop_status: Dictionary = {}
 var contract_buttons: Array[Button] = []
 var shop_summary: Label
 var service_body: StaticBody3D
+var quality_fx := QualityFX.new()
+var quality_rows: Dictionary = {}
+var quality_counts: Dictionary = {}
+var quality_previous: Dictionary = {}
+var quality_styles: Array[StyleBoxFlat] = []
+const QUALITY_COLORS := {"Dirty": Color("#e6a961"), "Suspect": Color("#b2b9f4"), "Reject": Color("#e3918b")}
 var task_lights: Array[OmniLight3D] = []
 var special_labels: Dictionary = {}
 var commercial_module: Node3D
@@ -539,17 +546,31 @@ func _build_equipment() -> void:
 
 func _build_service_counter() -> void:
     for service in ["Dirty", "Suspect"]:
-        var x := -1.15 if service == "Dirty" else 1.15
-        var counter := _body(work, Vector3(x, 0.52, -2.95), Vector3(1.0, 1.04, 0.78), 3)
-        counter.name = "CleaningStation" if service == "Dirty" else "InspectionStation"
+        var cleaning: bool = service == "Dirty"
+        var x := -1.15 if cleaning else 1.15
+        var counter := _body(work, Vector3(x, 0.52, -2.95), Vector3(1.14, 1.04, 0.90), 3)
+        counter.name = "CleaningStation" if cleaning else "InspectionStation"
         counter.set_meta("sorting_service", service)
-        _box(counter, Vector3.ZERO, Vector3(1.0, 1.04, 0.78), PANEL)
-        _box(counter, Vector3(0, 0.53, 0), Vector3(1.04, 0.07, 0.82), WOOD)
-        _box(counter, Vector3(0, 0.65, 0), Vector3(0.68, 0.18, 0.56), gold)
-        _box(counter, Vector3(0, 0.75, 0), Vector3(0.60, 0.025, 0.48), felt)
-        _plate(counter, Loc.t("sorting.plate.clean" if service == "Dirty" else "sorting.plate.inspect", self), Vector3(0, 0.36, 0.394), 0.0, Vector2(0.88, 0.19), Color("#75c899"))
-        if service == "Dirty":
+        var parts := dressing.build_quality(counter, cleaning)
+        # A second shape on the same body makes the brush/gantry selectable.
+        var upper := CollisionShape3D.new()
+        var shape := BoxShape3D.new()
+        shape.size = Vector3(0.98, 0.43 if cleaning else 0.58, 0.34)
+        upper.shape = shape
+        upper.position = Vector3(0, 0.62 if cleaning else 0.70, -0.20)
+        counter.add_child(upper)
+        var label := _plate(counter, Loc.t("sorting.plate.clean" if cleaning else "sorting.plate.inspect", self), Vector3(0, 0.27, 0.415), 0.0, Vector2(0.82, 0.17), QUALITY_COLORS[service], true)
+        var samples: Array[Node3D] = []
+        for i in range(4):
+            var sample: Node3D = visuals.build(parts["root"], Vector3((float(i) - 1.5) * 0.17, 0.475, 0.12), 0, false)
+            sample.name = "ServiceSample"
+            sample.hide()
+            samples.append(sample)
+        parts["chip_colors"] = visuals.colors
+        quality_fx.register_station(service, counter, parts, label, samples)
+        if cleaning:
             service_body = counter
+
 
 func _build_packaging() -> void:
     pack_body = _body(work, Vector3(0, 0.50, -1.08), Vector3(1.38, 1.0, 0.72), 3)
@@ -765,6 +786,9 @@ func _build_hud() -> void:
     for k in range(State.VALUES.size()):
         var tile := UI.hud_panel(inventory_grid, 3)
         denomination_panels.append(tile)
+        var style := tile.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
+        tile.add_theme_stylebox_override("panel", style)
+        quality_styles.append(style)
         var line := UI.row(tile, 4)
         var swatch := ColorRect.new()
         swatch.color = visuals.colors[k].albedo_color
@@ -774,6 +798,20 @@ func _build_hud() -> void:
         denomination_counts.append(UI.label(line, "", 11))
         tile.hide()
     inventory_grid.hide()
+    for service in ["Dirty", "Suspect", "Reject"]:
+        var notice := UI.hud_panel(inv, 4)
+        notice.name = "Held" + service
+        var color: Color = QUALITY_COLORS[service]
+        var style := notice.get_theme_stylebox("panel").duplicate() as StyleBoxFlat
+        style.border_color = color.darkened(0.25)
+        style.bg_color = Color("#17181d", 0.92)
+        notice.add_theme_stylebox_override("panel", style)
+        var line := UI.row(notice, 5)
+        UI.icon(line, "info", color, 14)
+        var title := UI.label(line, "", 12, color)
+        quality_rows[service] = notice
+        quality_counts[service] = title
+        notice.hide()
     work_overview.minimum_size_changed.connect(_schedule_hud_layout)
     inventory_panel.minimum_size_changed.connect(_schedule_hud_layout)
     hud_root.resized.connect(_schedule_hud_layout)
@@ -1226,7 +1264,10 @@ func _process(delta: float) -> void:
         elif focused.has_meta("sorting_service"):
             var service := str(focused.get_meta("sorting_service"))
             hint.text = Loc.t("sorting.content.clean_prompt" if service == "Dirty" else ("sorting.content.return_prompt" if service == "Reject" else "sorting.content.inspect_prompt"), self)
-            actionable = not state.held.is_empty()
+            var pending := state.held_service_count(service)
+            if pending > 0:
+                hint.text += "  ·  %d" % pending
+            actionable = pending > 0
         elif focused.has_meta("sorting_shop"):
             hint.text = Loc.t("sorting.shop_open", self)
             actionable = true
@@ -1276,6 +1317,7 @@ func _update_focus(actionable: bool) -> void:
 func _update_station_fx(delta: float) -> void:
     var reduced := bool(Controls.pref(self, "reduced_menu_motion", false))
     plates.update(delta, quest_plate_target, focused, reduced)
+    quality_fx.update(delta, reduced)
     for k in range(bin_flash.size()):
         bin_flash[k] = maxf(0.0, bin_flash[k] - delta)
         var base_color := Color("#66c9ca") if state.upgrades.has("premium_trim") else (Color("#edc46f") if state.upgrades.has("tray_trim") else Color("#bc9a64"))
@@ -1409,8 +1451,16 @@ func _interact(target: StaticBody3D) -> void:
         else:
             _show_service_message(Loc.t("sorting.content.pack_empty", self))
     elif target.has_meta("sorting_service"):
+        var service := str(target.get_meta("sorting_service"))
         var before := state.rejected_total
-        if state.service_held(str(target.get_meta("sorting_service"))) > 0:
+        var candidates: Array[int] = []
+        for chip_id in state.held:
+            if state.service_category(chip_id) == service:
+                candidates.append(state.kind(chip_id))
+        var serviced := state.service_held(service)
+        if serviced > 0:
+            candidates.resize(mini(serviced, candidates.size()))
+            quality_fx.activate(service, candidates, state.rejected_total - before)
             if state.rejected_total > before:
                 _sync_board(false)
             _mark_dirty()
@@ -1419,7 +1469,9 @@ func _interact(target: StaticBody3D) -> void:
             if state.is_complete():
                 _delivery_feedback()
             else:
-                _show_service_message(Loc.t("sorting.content.service_result", self) % (state.rejected_total - before))
+                var result_key := "sorting.quality.cleaned" if service == "Dirty" else ("sorting.quality.inspected" if service == "Suspect" else "sorting.content.service_result")
+                var result_text := Loc.t(result_key, self) % serviced if service == "Dirty" else (Loc.t(result_key, self) % [serviced, state.rejected_total - before] if service == "Suspect" else Loc.t(result_key, self) % (state.rejected_total - before))
+                _show_service_message(result_text)
         else:
             _show_service_message(Loc.t("sorting.content.no_service", self))
     elif target.has_meta("sorting_shop"):
@@ -1520,6 +1572,38 @@ func _show_service_message(value: String) -> void:
     message_until = Time.get_ticks_msec() + 2000
     Motion.fade(toast_panel, true, 0.15)
 
+func _refresh_quality_hud() -> void:
+    var marked: Dictionary = {}
+    for chip_id in state.held:
+        var service := state.service_category(chip_id)
+        if service.is_empty():
+            continue
+        var kind := state.kind(chip_id)
+        # More urgent inspection/return wins when the same value has mixed states.
+        if not marked.has(kind) or service != "Dirty":
+            marked[kind] = service
+    for i in range(quality_styles.size()):
+        var style := quality_styles[i]
+        var category: String = marked.get(i, "")
+        style.border_color = QUALITY_COLORS[category] if not category.is_empty() else Color("#9d8050", 0.55)
+        style.bg_color = Color("#17181d", 0.79).lerp(QUALITY_COLORS[category], 0.16) if not category.is_empty() else Color("#17181d", 0.79)
+    for service in ["Dirty", "Suspect", "Reject"]:
+        var amount := state.held_service_count(service)
+        var label: Label = quality_counts[service]
+        var row: Control = quality_rows[service]
+        if amount > 0:
+            label.text = Loc.t("sorting.quality.held." + service, self) % amount
+        Motion.fade(row, amount > 0, 0.18)
+        if amount > int(quality_previous.get(service, 0)):
+            Motion.pulse(label, Color(1.25, 1.25, 1.25), 0.35)
+        quality_previous[service] = amount
+        quality_fx.set_pending(service, amount)
+        if quality_fx.stations.has(service):
+            var entry: Dictionary = quality_fx.stations[service]
+            var plate_label: Label3D = entry["label"]
+            var title := Loc.t("sorting.plate.clean" if service == "Dirty" else "sorting.plate.inspect", self)
+            plate_label.text = title + ("\n" + Loc.t("sorting.quality.pending", self) % amount if amount > 0 else "")
+
 func _refresh_hud() -> void:
     _sync_career_world()
     _refresh_quest_hud()
@@ -1534,6 +1618,7 @@ func _refresh_hud() -> void:
         denomination_counts[k].text = "%s × %d" % [State.VALUES[k], count]
         Motion.fade(denomination_panels[k], count > 0, 0.12)
     Motion.fade(inventory_grid, not state.held.is_empty(), 0.14)
+    _refresh_quality_hud()
     hand.text = Loc.t("sorting.capacity", self) % [state.held.size(), state.capacity()]
     for k in range(bins.size()):
         bin_labels[k].text = "%s  |  LOCKED" % State.VALUES[k] if state.quota(k) == 0 else "%s  |  %d / %d" % [State.VALUES[k], state.counts[k], state.quota(k)]
@@ -1803,6 +1888,12 @@ func _on_sorting_motion_option(key: String) -> void:
         Motion.fade(node, bool(node.get_meta("_sorting_fade_target", node.visible)), 0.0, true)
     for tile in denomination_panels:
         Motion.fade(tile, bool(tile.get_meta("_sorting_fade_target", tile.visible)), 0.0, true)
+    for row in quality_rows.values():
+        Motion.fade(row, bool(row.get_meta("_sorting_fade_target", row.visible)), 0.0, true)
+    for label in quality_counts.values():
+        Motion.cancel(label, "pulse")
+        label.self_modulate = Color.WHITE
+    quality_fx.update(0.0, true)
     for node in [quest_title, wallet_label, shop_wallet]:
         Motion.cancel(node, "pulse")
         node.self_modulate = Color.WHITE
@@ -1827,6 +1918,8 @@ func _on_sorting_motion_option(key: String) -> void:
         _refresh_shop()
 
 func _reset_board() -> void:
+    quality_fx.reset()
+    quality_previous.clear()
     sorter_elapsed = 0.0
     for ghost in active_pickup_fx:
         if is_instance_valid(ghost):

@@ -371,3 +371,80 @@ func decorate_workspace(parent: Node3D) -> void:
             _box(cart, Vector3(0, 0.77 + float(i) * 0.043, -0.10), Vector3(0.32, 0.039, 0.28), panel)
         _box(cart, Vector3(0, 0.41, 0), Vector3(0.40, 0.24, 0.48), VENEER)
         _box(cart, Vector3(0, 0.49, 0.249), Vector3(0.17, 0.06, 0.012), brass)
+
+## Distinct full-size quality machinery. Every mesh is attached to the existing
+## interactable body, with no second gameplay station or overlapping flat faces.
+func build_quality(parent: Node3D, cleaning: bool) -> Dictionary:
+    var model := Node3D.new()
+    model.name = "CleaningMachine" if cleaning else "InspectionMachine"
+    parent.add_child(model)
+    var accent := Color("#e6a961") if cleaning else Color("#a2b9ec")
+    var enamel := _material(Color("#29423c") if cleaning else Color("#293348"), 0.39, 0.34)
+    var brushed := _material(Color("#88999c"), 0.29, 0.76)
+    var status := _emissive(accent, 0.25)
+    var active := _emissive(Color("#8be0d0") if cleaning else Color("#a3cbff"), 0.0)
+    var basin := _material(Color("#183c42") if cleaning else Color("#121c2c"), 0.25, 0.25)
+    # Plinth, beveled housing, inset maintenance doors, separate face trim.
+    _bevel_case(model, Vector3(0, -0.46, 0), Vector3(1.11, 0.105, 0.88), 0.055, rubber)
+    _bevel_case(model, Vector3(0, -0.388, 0), Vector3(1.08, 0.033, 0.85), 0.045, brass)
+    _bevel_case(model, Vector3(0, -0.025, 0), Vector3(1.03, 0.70, 0.80), 0.055, DARK_WOOD)
+    _bevel_case(model, Vector3(0, 0.365, 0), Vector3(1.10, 0.065, 0.86), 0.050, brass)
+    _bevel_case(model, Vector3(0, 0.416, 0), Vector3(1.14, 0.042, 0.89), 0.055, enamel)
+    for side in [-1.0, 1.0]:
+        var x := float(side) * 0.28
+        _box(model, Vector3(x, -0.105, 0.405), Vector3(0.47, 0.37, 0.018), brass)
+        _box(model, Vector3(x, -0.105, 0.419), Vector3(0.425, 0.325, 0.013), enamel)
+        _bar(model, Vector3(x - 0.085, -0.005, 0.438), Vector3(x + 0.085, -0.005, 0.438), 0.012, brass)
+        for i in range(4):
+            _box(model, Vector3(x, -0.12 - float(i) * 0.035, 0.428), Vector3(0.25, 0.012, 0.006), dark)
+    for x in [-0.46, 0.46]:
+        _box(model, Vector3(x, 0.27, 0.409), Vector3(0.040, 0.085, 0.022), status)
+    # Work surface with a genuine recessed pocket, no lid over the intake.
+    _box(model, Vector3(0, 0.445, 0.015), Vector3(0.82, 0.014, 0.62), dark)
+    _box(model, Vector3(0, 0.458, 0.015), Vector3(0.75, 0.009, 0.55), basin)
+    for side in [-1.0, 1.0]:
+        _box(model, Vector3(side * 0.416, 0.486, 0.015), Vector3(0.036, 0.065, 0.65), brushed)
+        _box(model, Vector3(0, 0.486, 0.015 + side * 0.312), Vector3(0.80, 0.065, 0.032), brushed)
+    var moving: Array[Node3D] = []
+    var sweep: Node3D
+    if cleaning:
+        # Rear-mounted paired brush drums above the wash bed.
+        for x in [-0.37, 0.37]:
+            _bevel_case(model, Vector3(x, 0.615, -0.20), Vector3(0.11, 0.27, 0.30), 0.025, enamel)
+        for z in [-0.27, -0.115]:
+            var roller := Node3D.new()
+            roller.name = "BrushRoller"
+            roller.position = Vector3(0, 0.596, z)
+            model.add_child(roller)
+            var shaft := _cylinder(roller, Vector3.ZERO, 0.033, 0.68, brushed)
+            shaft.rotation.z = PI / 2.0
+            for i in range(10):
+                var band := _cylinder(roller, Vector3((float(i) - 4.5) * 0.062, 0, 0), 0.061, 0.045, rubber)
+                band.rotation.z = PI / 2.0
+            for i in range(6):
+                var angle := float(i) * TAU / 6.0
+                var bristle := _box(roller, Vector3(0, cos(angle) * 0.061, sin(angle) * 0.061), Vector3(0.60, 0.014, 0.020), brushed)
+                bristle.rotation.x = angle
+            moving.append(roller)
+        # Detergent reservoir at the rear corner, with sight glass and cap.
+        _cylinder(model, Vector3(0.465, 0.598, -0.27), 0.065, 0.25, enamel)
+        _cylinder(model, Vector3(0.465, 0.737, -0.27), 0.069, 0.025, brass)
+        _box(model, Vector3(0.465, 0.603, -0.203), Vector3(0.047, 0.15, 0.008), active)
+        sweep = _box(model, Vector3(0, 0.468, 0.13), Vector3(0.72, 0.004, 0.050), active)
+        sweep.name = "WashLight"
+    else:
+        # Scanner gantry and instrument housing on two brass supports.
+        for x in [-0.42, 0.42]:
+            _bevel_case(model, Vector3(x, 0.665, -0.225), Vector3(0.095, 0.38, 0.12), 0.021, enamel)
+            _box(model, Vector3(x, 0.665, -0.155), Vector3(0.038, 0.28, 0.014), brass)
+        _bevel_case(model, Vector3(0, 0.85, -0.225), Vector3(0.94, 0.14, 0.25), 0.035, enamel)
+        _box(model, Vector3(0, 0.85, -0.088), Vector3(0.70, 0.075, 0.014), dark)
+        _box(model, Vector3(0, 0.85, -0.077), Vector3(0.64, 0.022, 0.008), active)
+        _box(model, Vector3(0, 0.773, -0.19), Vector3(0.68, 0.011, 0.060), active)
+        # Scanner grid lines and a moving illumination bar on the examination bed.
+        for i in range(5):
+            _box(model, Vector3((float(i) - 2.0) * 0.13, 0.465, 0.015), Vector3(0.006, 0.002, 0.49), brushed)
+        sweep = _box(model, Vector3(0, 0.469, -0.23), Vector3(0.72, 0.004, 0.018), active)
+        sweep.name = "ScanSweep"
+    sweep.hide()
+    return {"root": model, "status": status, "active": active, "moving": moving, "sweep": sweep, "accent": accent}
