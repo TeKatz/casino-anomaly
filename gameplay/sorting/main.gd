@@ -945,6 +945,8 @@ func _refresh_shop() -> void:
 
 func _set_shop(value: bool) -> void:
     shop_open = value
+    if is_instance_valid(quest_marker):
+        quest_marker.visible = not value and not paused_for_sorting
     pending_interact = false
     shop_overlay.visible = value
     hud_root.visible = not value
@@ -1534,7 +1536,7 @@ func _update_quest_marker() -> void:
     var distance := player.global_position.distance_to(destination.global_position)
     quest_marker.text = "◆  %dm" % roundi(distance)
     quest_marker.visible = not shop_open and not paused_for_sorting
-    quest_distance.text = "%s · %dm" % [Loc.t("sorting.career.route." + route, self), roundi(distance)]
+    quest_distance.text = "%d/%d · %s · %dm" % [mini(int(quest["target"]), Career.progress(state, quest)), int(quest["target"]), Loc.t("sorting.career.route." + route, self), roundi(distance)]
 
 func _feedback(key: String, count: int = 0) -> void:
     message.text = Loc.t(key, self) % count if key in ["sorting.batch", "sorting.collected", "sorting.queued"] else Loc.t(key, self)

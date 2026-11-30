@@ -1,4 +1,5 @@
 extends RefCounted
+const State = preload("res://gameplay/sorting/state.gd")
 ## The main career is derived from durable work counters and owned equipment.
 ## No claim step, timer, extra reward ledger or fragile quest ID is needed.
 const QUESTS := [
@@ -48,12 +49,12 @@ static func route(state, quest: Dictionary) -> String:
     var target := str(quest["route"])
     if target == "shop":
         var id := str(quest["upgrade"])
-        var spec: Dictionary = state.UPGRADES[id]
+        var spec: Dictionary = State.UPGRADES[id]
         if state.shift < int(spec["shift"]):
             return "shift"
         var requirement := str(spec["requires"])
         if not requirement.is_empty() and not state.upgrades.has(requirement):
-            if state.wallet < int(state.UPGRADES[requirement]["cost"]):
+            if state.wallet < int(State.UPGRADES[requirement]["cost"]):
                 return "chips"
             return "shop"
         if state.wallet < int(spec["cost"]):
@@ -69,7 +70,7 @@ static func recommended_upgrade(state, quest: Dictionary) -> String:
         return ""
     var id := str(quest["upgrade"])
     while true:
-        var spec: Dictionary = state.UPGRADES[id]
+        var spec: Dictionary = State.UPGRADES[id]
         var requirement := str(spec["requires"])
         if requirement.is_empty() or state.upgrades.has(requirement):
             return id

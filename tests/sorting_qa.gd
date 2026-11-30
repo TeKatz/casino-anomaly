@@ -1,6 +1,7 @@
 extends SceneTree
 
 const State = preload("res://gameplay/sorting/state.gd")
+const Career = preload("res://gameplay/sorting/career.gd")
 const SaveStore = preload("res://gameplay/sorting/save_store.gd")
 
 func _initialize() -> void:
@@ -11,6 +12,41 @@ func _fail(reason: String) -> void:
     quit(1)
 
 func _run() -> void:
+    var trainee := State.new()
+    if Career.current(trainee) != 0 or trainee.station_open("cards") or trainee.station_open("pack") or trainee.station_open("quality") or trainee.station_open("sorter") or trainee.upgrade_introduced("sorter") or trainee.upgrade_introduced("scoop"):
+        _fail("Fresh career must expose only basic chip work")
+        return
+    for id in range(30):
+        if not trainee.pick(id) or trainee.deposit(trainee.kind(id)).size() != 1:
+            _fail("Career first assignment cannot be completed")
+            return
+    if Career.current(trainee) != 1 or trainee.wallet != 60 or not trainee.buy("pouch") or Career.current(trainee) != 2 or not trainee.upgrade_introduced("scoop"):
+        _fail("Career equipment introduction order wrong")
+        return
+    for id in range(30, 150):
+        trainee.pick(id)
+        trainee.deposit(trainee.kind(id))
+    if not trainee.buy("scoop") or Career.current(trainee) != 4 or not trainee.station_open("pack") or trainee.station_open("cards"):
+        _fail("Packing unlock did not follow basic training")
+        return
+    for id in range(150, State.TOTAL):
+        if trainee.kind(id) == 0:
+            trainee.pick(id)
+            trainee.deposit(0)
+    if trainee.package_racks() != 1 or not trainee.station_open("cards") or Career.current(trainee) != 5:
+        _fail("First rack must introduce card work")
+        return
+    for id in range(8):
+        if not trainee.card_pick(id) or trainee.card_deposit(trainee.card_kind(id)) != id:
+            _fail("Card introduction failed")
+            return
+    if Career.current(trainee) != 6:
+        _fail("Card quest did not advance")
+        return
+    var resumed := State.new()
+    if not resumed.restore(JSON.parse_string(JSON.stringify(trainee.snapshot()))) or Career.current(resumed) != 6 or not resumed.station_open("cards"):
+        _fail("Career continuity after save/load failed")
+        return
     var state := State.new()
     if state.kinds.size() != State.TOTAL or state.pick(-1) or state.pick(State.TOTAL) or not state.deposit(0).is_empty():
         _fail("Invalid inventory accepted")
@@ -287,7 +323,7 @@ func _run() -> void:
         if shaft_count != 4:
             _fail("Every cabinet must have four corrected corner shafts")
             return
-    if workspace.get_node_or_null("EquipmentDesk/EquipmentStoreModel/ServiceTerminal") == null or workspace.get_node_or_null("AutomaticSorter/ChipSorterModel/HopperRotor") == null:
+    if workspace.get_node_or_null("EquipmentDesk/EquipmentStoreModel/ServiceTerminal") == null or workspace.get_node_or_null("Career_sorter/AutomaticSorter/ChipSorterModel/HopperRotor") == null:
         _fail("Rebuilt store terminal and open sorter hopper missing")
         return
     var chips: Array = scene.get("chips")
@@ -296,6 +332,15 @@ func _run() -> void:
     var groups: Dictionary = scene.get("source_groups")
     if chips.size() != State.TOTAL or bins.size() != State.VALUES.size() or field.batch_count != State.VALUES.size() * 4 or groups["floor"].size() != 840 or groups.has("crate_0") or groups.has("crate_1") or groups["table_0"].size() != 120 or workspace.get_node_or_null("IntakeCrate_0") != null or workspace.get_node_or_null("IntakeCrate_1") != null:
         _fail("Physical chip/tray count wrong")
+        return
+    var groups_by_career: Dictionary = scene.get("career_groups")
+    var gates: Dictionary = scene.get("career_gates")
+    var locked_sorter: StaticBody3D = scene.get("sorter_body")
+    if groups_by_career["cards"].visible or groups_by_career["pack"].visible or groups_by_career["quality"].visible or groups_by_career["sorter"].visible or locked_sorter.collision_layer != 0 or not gates["cards"].visible or gates["cards"].collision_layer == 0 or bins[6].collision_layer != 0:
+        _fail("Locked career objects must not render or collide")
+        return
+    if scene.get("quest_marker") == null or scene.get("career_index") != 0:
+        _fail("Career waypoint or first objective missing")
         return
     var first_kind: int = scene.get("state").kind(0)
     scene.call("_interact", chips[0])
@@ -317,7 +362,7 @@ func _run() -> void:
         _fail("Physical batch sorting or visible stack failed")
         return
     var live = scene.get("state")
-    if live.wallet != 2 * State.PAY or hall.get_node_or_null("SortingWorkspace/EquipmentDesk") == null or hall.get_node_or_null("SortingWorkspace/AutomaticSorter") == null:
+    if live.wallet != 2 * State.PAY or hall.get_node_or_null("SortingWorkspace/EquipmentDesk") == null or hall.get_node_or_null("SortingWorkspace/Career_sorter/AutomaticSorter") == null:
         _fail("Missing physical equipment or manual rewards")
         return
     live.wallet = 4000
@@ -331,6 +376,9 @@ func _run() -> void:
     var third := 1 if second_id != 1 else 2
     scene.call("_interact", chips[third])
     scene.call("_interact", scene.get("sorter_body"))
+    if not groups_by_career["sorter"].visible or locked_sorter.collision_layer == 0 or not groups_by_career["cards"].visible or gates["cards"].collision_layer != 0:
+        _fail("Career station installation or card gate did not update")
+        return
     if live.queued.size() != 1 or not live.held.is_empty():
         _fail("Physical sorter intake failed")
         return
@@ -355,6 +403,9 @@ func _run() -> void:
     scene.call("_restart")
     if not chips[0].visible or not chips[second_id].visible or scene.get("state").sorted.size() != 0 or not field.is_chip_visible(0) or field.transforms[0].origin != chips[0].position or not live.card_sorted.is_empty():
         _fail("Physical reset failed")
+        return
+    if groups_by_career["cards"].visible or groups_by_career["sorter"].visible or locked_sorter.collision_layer != 0 or gates["cards"].collision_layer == 0 or scene.get("career_index") != 0:
+        _fail("Reset must restore initial career access")
         return
     print("Casino Anomaly independent sorting QA PASS")
     quit(0)
