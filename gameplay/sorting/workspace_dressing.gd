@@ -127,8 +127,8 @@ func bench(parent: Node3D, length: float) -> void:
             for line in range(3):
                 _box(frame, Vector3(x + side * 0.031, -0.085 - float(line) * 0.035, z), Vector3(0.004, 0.009, width - 0.13), brass)
     for end in [-1.0, 1.0]:
-        var z := end * (length * 0.5 - 0.018)
-        _box(frame, Vector3(0, 0.385, z), Vector3(1.16, 0.025, 0.026), brass)
+        var end_z: float = float(end) * (length * 0.5 - 0.018)
+        _box(frame, Vector3(0, 0.385, end_z), Vector3(1.16, 0.025, 0.026), brass)
         _box(frame, Vector3(0, 0.01, end * (length * 0.5 - 0.082)), Vector3(0.81, 0.44, 0.024), VENEER)
 
 func sign_frame(parent: Node3D) -> void:

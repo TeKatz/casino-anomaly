@@ -136,9 +136,9 @@ func _run() -> void:
     if inventory_tiles.size() != State.VALUES.size():
         _fail("Sorting inventory must show every chip denomination")
         return
-    for k in range(inventory_tiles.size()):
-        var swatches: Array = inventory_tiles[k].find_children("*", "ColorRect", true, false)
-        if swatches.size() != 1 or swatches[0].color != visual_library.colors[k].albedo_color:
+    for denomination in range(inventory_tiles.size()):
+        var swatches: Array = inventory_tiles[denomination].find_children("*", "ColorRect", true, false)
+        if swatches.size() != 1 or swatches[0].color != visual_library.colors[denomination].albedo_color:
             _fail("Sorting inventory swatch must match the chip material albedo")
             return
     var catalog: Dictionary = scene.get("shop_buttons")
