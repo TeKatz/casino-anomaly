@@ -329,7 +329,7 @@ metallic = 0
 roughness = 0.65
 emission_enabled = true
 emission = Color(1, 0.65, 0.31, 1)
-emission_energy_multiplier = 1.25
+emission_energy_multiplier = 0.95
 
 [sub_resource type="BoxMesh" id="DetailMesh_3"]
 size = Vector3(1.27, 0.025, 0.025)
@@ -1078,7 +1078,7 @@ albedo_color = Color(0.82, 0.73, 0.56, 1)
 roughness = 0.64
 emission_enabled = true
 emission = Color(1, 0.76, 0.43, 1)
-emission_energy_multiplier = 1.15
+emission_energy_multiplier = 0.95
 
 [sub_resource type="StandardMaterial3D" id="HWD_Print_skyline"]
 albedo_texture = ExtResource("HWD_Art_skyline")
@@ -1352,7 +1352,7 @@ size = Vector3(0.105, 0.12, 5)
 size = Vector3(3.795, 0.12, 0.085)
 
 [sub_resource type="FogMaterial" id="HW_CorridorHaze"]
-density = 0.009
+density = 0.006
 albedo = Color(0.77, 0.73, 0.67, 1)
 emission = Color(0, 0, 0, 1)
 height_falloff = 0.0
@@ -1543,10 +1543,10 @@ material_override = SubResource("Wood")
 
 [node name="WarmLight" type="OmniLight3D" parent="GroundFloor/WestAlcove"]
 position = Vector3(0, 2.35, 0)
-light_color = Color(1, 0.76, 0.51, 1)
-light_energy = 0.82
-omni_range = 3.1
-omni_attenuation = 1.5
+light_color = Color(1, 0.82, 0.65, 1)
+light_energy = 0.94
+omni_range = 3.65
+omni_attenuation = 1.3
 shadow_enabled = true
 light_indirect_energy = 1.05
 light_volumetric_fog_energy = 0.32
@@ -1729,10 +1729,10 @@ material_override = SubResource("Wood")
 
 [node name="WarmLight" type="OmniLight3D" parent="GroundFloor/EastAlcove"]
 position = Vector3(0, 2.35, 0)
-light_color = Color(1, 0.76, 0.51, 1)
-light_energy = 0.82
-omni_range = 3.1
-omni_attenuation = 1.5
+light_color = Color(1, 0.82, 0.65, 1)
+light_energy = 0.94
+omni_range = 3.65
+omni_attenuation = 1.3
 shadow_enabled = true
 light_indirect_energy = 1.05
 light_volumetric_fog_energy = 0.32
@@ -1756,138 +1756,129 @@ material_override = SubResource("Wall")
 shape = SubResource("HotelLayout_Shape_16")
 
 [node name="WarmLight1" type="OmniLight3D" parent="GroundFloor"]
-position = Vector3(0, 2.35, 1.35)
-light_color = Color(1, 0.74, 0.48, 1)
-light_energy = 0.82
-omni_range = 3.65
-omni_attenuation = 1.65
+position = Vector3(0, 2.23, 1.35)
+light_color = Color(1, 0.82, 0.65, 1)
+light_energy = 1.08
+omni_range = 5.1
+omni_attenuation = 1.2
 shadow_enabled = true
 light_indirect_energy = 0.9
-light_volumetric_fog_energy = 0.35
+light_volumetric_fog_energy = 0.32
 light_bake_mode = 1
 shadow_bias = 0.075
 shadow_normal_bias = 0.55
 shadow_blur = 1.2
 distance_fade_enabled = true
-distance_fade_begin = 17.0
-distance_fade_shadow = 12.0
+distance_fade_begin = 20.0
+distance_fade_shadow = 14.0
 distance_fade_length = 7.0
 
-[node name="WarmLight2" type="SpotLight3D" parent="GroundFloor"]
-position = Vector3(0, 2.35, 4.7)
-light_color = Color(1, 0.74, 0.48, 1)
+[node name="WarmLight2" type="OmniLight3D" parent="GroundFloor"]
+position = Vector3(0, 2.23, 4.7)
+light_color = Color(1, 0.82, 0.65, 1)
 light_energy = 1.18
 shadow_enabled = true
 light_indirect_energy = 0.9
-light_volumetric_fog_energy = 0.85
+light_volumetric_fog_energy = 0.32
 light_bake_mode = 1
 shadow_bias = 0.075
 shadow_normal_bias = 0.55
 shadow_blur = 1.2
 distance_fade_enabled = true
-distance_fade_begin = 17.0
-distance_fade_shadow = 12.0
+distance_fade_begin = 20.0
+distance_fade_shadow = 14.0
 distance_fade_length = 7.0
-rotation = Vector3(-1.570796, 0, 0)
-spot_range = 4.0
-spot_angle = 51.0
-spot_attenuation = 1.35
-spot_angle_attenuation = 0.8
+omni_range = 5.1
+omni_attenuation = 1.2
 
 [node name="WarmLight3" type="OmniLight3D" parent="GroundFloor"]
-position = Vector3(0, 2.35, 8)
-light_color = Color(1, 0.74, 0.48, 1)
-light_energy = 0.68
-omni_range = 3.65
-omni_attenuation = 1.65
+position = Vector3(0, 2.23, 8)
+light_color = Color(1, 0.82, 0.65, 1)
+light_energy = 1.04
+omni_range = 5.1
+omni_attenuation = 1.2
 shadow_enabled = true
 light_indirect_energy = 0.9
-light_volumetric_fog_energy = 0.35
+light_volumetric_fog_energy = 0.32
 light_bake_mode = 1
 shadow_bias = 0.075
 shadow_normal_bias = 0.55
 shadow_blur = 1.2
 distance_fade_enabled = true
-distance_fade_begin = 17.0
-distance_fade_shadow = 12.0
+distance_fade_begin = 20.0
+distance_fade_shadow = 14.0
 distance_fade_length = 7.0
 
-[node name="WarmLight4" type="SpotLight3D" parent="GroundFloor"]
-position = Vector3(0, 2.35, 12)
-light_color = Color(1, 0.74, 0.48, 1)
-light_energy = 1.22
+[node name="WarmLight4" type="OmniLight3D" parent="GroundFloor"]
+position = Vector3(0, 2.23, 12)
+light_color = Color(1, 0.82, 0.65, 1)
+light_energy = 1.17
 shadow_enabled = true
 light_indirect_energy = 0.9
-light_volumetric_fog_energy = 0.85
+light_volumetric_fog_energy = 0.32
 light_bake_mode = 1
 shadow_bias = 0.075
 shadow_normal_bias = 0.55
 shadow_blur = 1.2
 distance_fade_enabled = true
-distance_fade_begin = 17.0
-distance_fade_shadow = 12.0
+distance_fade_begin = 20.0
+distance_fade_shadow = 14.0
 distance_fade_length = 7.0
-rotation = Vector3(-1.570796, 0, 0)
-spot_range = 4.0
-spot_angle = 51.0
-spot_attenuation = 1.35
-spot_angle_attenuation = 0.8
+omni_range = 5.1
+omni_attenuation = 1.2
 
 [node name="WarmLight5" type="OmniLight3D" parent="GroundFloor"]
-position = Vector3(0, 2.35, 16)
-light_color = Color(1, 0.74, 0.48, 1)
-light_energy = 0.76
-omni_range = 3.65
-omni_attenuation = 1.65
+position = Vector3(0, 2.23, 16)
+light_color = Color(1, 0.82, 0.65, 1)
+light_energy = 1.05
+omni_range = 5.1
+omni_attenuation = 1.2
 shadow_enabled = true
 light_indirect_energy = 0.9
-light_volumetric_fog_energy = 0.35
+light_volumetric_fog_energy = 0.32
 light_bake_mode = 1
 shadow_bias = 0.075
 shadow_normal_bias = 0.55
 shadow_blur = 1.2
 distance_fade_enabled = true
-distance_fade_begin = 17.0
-distance_fade_shadow = 12.0
+distance_fade_begin = 20.0
+distance_fade_shadow = 14.0
 distance_fade_length = 7.0
 
-[node name="WarmLight6" type="SpotLight3D" parent="GroundFloor"]
-position = Vector3(0, 2.35, 19.3)
-light_color = Color(1, 0.74, 0.48, 1)
-light_energy = 1.12
+[node name="WarmLight6" type="OmniLight3D" parent="GroundFloor"]
+position = Vector3(0, 2.23, 19.3)
+light_color = Color(1, 0.82, 0.65, 1)
+light_energy = 1.16
 shadow_enabled = true
 light_indirect_energy = 0.9
-light_volumetric_fog_energy = 0.85
+light_volumetric_fog_energy = 0.32
 light_bake_mode = 1
 shadow_bias = 0.075
 shadow_normal_bias = 0.55
 shadow_blur = 1.2
 distance_fade_enabled = true
-distance_fade_begin = 17.0
-distance_fade_shadow = 12.0
+distance_fade_begin = 20.0
+distance_fade_shadow = 14.0
 distance_fade_length = 7.0
-rotation = Vector3(-1.570796, 0, 0)
-spot_range = 4.0
-spot_angle = 51.0
-spot_attenuation = 1.35
-spot_angle_attenuation = 0.8
+omni_range = 5.1
+omni_attenuation = 1.2
 
 [node name="WarmLight7" type="OmniLight3D" parent="GroundFloor"]
-position = Vector3(0, 2.35, 22.65)
-light_color = Color(1, 0.74, 0.48, 1)
-light_energy = 0.74
-omni_range = 3.65
-omni_attenuation = 1.65
+position = Vector3(0, 2.23, 22.65)
+light_color = Color(1, 0.82, 0.65, 1)
+light_energy = 1.1
+omni_range = 5.1
+omni_attenuation = 1.2
 shadow_enabled = true
 light_indirect_energy = 0.9
-light_volumetric_fog_energy = 0.35
+light_volumetric_fog_energy = 0.32
 light_bake_mode = 1
 shadow_bias = 0.075
 shadow_normal_bias = 0.55
 shadow_blur = 1.2
 distance_fade_enabled = true
-distance_fade_begin = 17.0
-distance_fade_shadow = 12.0
+distance_fade_begin = 20.0
+distance_fade_shadow = 14.0
 distance_fade_length = 7.0
 
 [node name="UpperFloor" type="Node3D" parent="."]
@@ -2073,10 +2064,10 @@ material_override = SubResource("Wood")
 
 [node name="WarmLight" type="OmniLight3D" parent="UpperFloor/WestAlcove"]
 position = Vector3(0, 2.35, 0)
-light_color = Color(1, 0.79, 0.56, 1)
-light_energy = 0.72
-omni_range = 3.1
-omni_attenuation = 1.5
+light_color = Color(1, 0.85, 0.67, 1)
+light_energy = 0.88
+omni_range = 3.65
+omni_attenuation = 1.3
 shadow_enabled = true
 light_indirect_energy = 1.05
 light_volumetric_fog_energy = 0.32
@@ -2259,10 +2250,10 @@ material_override = SubResource("Wood")
 
 [node name="WarmLight" type="OmniLight3D" parent="UpperFloor/EastAlcove"]
 position = Vector3(0, 2.35, 0)
-light_color = Color(0.92, 0.84, 0.70, 1)
-light_energy = 0.68
-omni_range = 3.1
-omni_attenuation = 1.5
+light_color = Color(1, 0.85, 0.67, 1)
+light_energy = 0.88
+omni_range = 3.65
+omni_attenuation = 1.3
 shadow_enabled = true
 light_indirect_energy = 1.05
 light_volumetric_fog_energy = 0.32
@@ -2286,138 +2277,129 @@ material_override = SubResource("Wall")
 shape = SubResource("HotelLayout_Shape_16")
 
 [node name="WarmLight1" type="OmniLight3D" parent="UpperFloor"]
-position = Vector3(0, 5.55, 1.35)
-light_color = Color(1, 0.82, 0.65, 1)
-light_energy = 0.7215999999999999
-omni_range = 3.65
-omni_attenuation = 1.65
+position = Vector3(0, 5.43, 1.35)
+light_color = Color(1, 0.87, 0.73, 1)
+light_energy = 1.02
+omni_range = 5.1
+omni_attenuation = 1.2
 shadow_enabled = true
 light_indirect_energy = 0.9
-light_volumetric_fog_energy = 0.35
+light_volumetric_fog_energy = 0.32
 light_bake_mode = 1
 shadow_bias = 0.075
 shadow_normal_bias = 0.55
 shadow_blur = 1.2
 distance_fade_enabled = true
-distance_fade_begin = 17.0
-distance_fade_shadow = 12.0
+distance_fade_begin = 20.0
+distance_fade_shadow = 14.0
 distance_fade_length = 7.0
 
-[node name="WarmLight2" type="SpotLight3D" parent="UpperFloor"]
-position = Vector3(0, 5.55, 4.7)
-light_color = Color(1, 0.82, 0.65, 1)
-light_energy = 1.0384
+[node name="WarmLight2" type="OmniLight3D" parent="UpperFloor"]
+position = Vector3(0, 5.43, 4.7)
+light_color = Color(1, 0.87, 0.73, 1)
+light_energy = 1.13
 shadow_enabled = true
 light_indirect_energy = 0.9
-light_volumetric_fog_energy = 0.85
+light_volumetric_fog_energy = 0.32
 light_bake_mode = 1
 shadow_bias = 0.075
 shadow_normal_bias = 0.55
 shadow_blur = 1.2
 distance_fade_enabled = true
-distance_fade_begin = 17.0
-distance_fade_shadow = 12.0
+distance_fade_begin = 20.0
+distance_fade_shadow = 14.0
 distance_fade_length = 7.0
-rotation = Vector3(-1.570796, 0, 0)
-spot_range = 4.0
-spot_angle = 51.0
-spot_attenuation = 1.35
-spot_angle_attenuation = 0.8
+omni_range = 5.1
+omni_attenuation = 1.2
 
 [node name="WarmLight3" type="OmniLight3D" parent="UpperFloor"]
-position = Vector3(0, 5.55, 8)
-light_color = Color(1, 0.82, 0.65, 1)
-light_energy = 0.5984
-omni_range = 3.65
-omni_attenuation = 1.65
+position = Vector3(0, 5.43, 8)
+light_color = Color(1, 0.87, 0.73, 1)
+light_energy = 0.98
+omni_range = 5.1
+omni_attenuation = 1.2
 shadow_enabled = true
 light_indirect_energy = 0.9
-light_volumetric_fog_energy = 0.35
+light_volumetric_fog_energy = 0.32
 light_bake_mode = 1
 shadow_bias = 0.075
 shadow_normal_bias = 0.55
 shadow_blur = 1.2
 distance_fade_enabled = true
-distance_fade_begin = 17.0
-distance_fade_shadow = 12.0
+distance_fade_begin = 20.0
+distance_fade_shadow = 14.0
 distance_fade_length = 7.0
 
-[node name="WarmLight4" type="SpotLight3D" parent="UpperFloor"]
-position = Vector3(0, 5.55, 12)
-light_color = Color(1, 0.82, 0.65, 1)
-light_energy = 1.0735999999999999
+[node name="WarmLight4" type="OmniLight3D" parent="UpperFloor"]
+position = Vector3(0, 5.43, 12)
+light_color = Color(1, 0.87, 0.73, 1)
+light_energy = 1.12
 shadow_enabled = true
 light_indirect_energy = 0.9
-light_volumetric_fog_energy = 0.85
+light_volumetric_fog_energy = 0.32
 light_bake_mode = 1
 shadow_bias = 0.075
 shadow_normal_bias = 0.55
 shadow_blur = 1.2
 distance_fade_enabled = true
-distance_fade_begin = 17.0
-distance_fade_shadow = 12.0
+distance_fade_begin = 20.0
+distance_fade_shadow = 14.0
 distance_fade_length = 7.0
-rotation = Vector3(-1.570796, 0, 0)
-spot_range = 4.0
-spot_angle = 51.0
-spot_attenuation = 1.35
-spot_angle_attenuation = 0.8
+omni_range = 5.1
+omni_attenuation = 1.2
 
 [node name="WarmLight5" type="OmniLight3D" parent="UpperFloor"]
-position = Vector3(0, 5.55, 16)
-light_color = Color(1, 0.82, 0.65, 1)
-light_energy = 0.6688000000000001
-omni_range = 3.65
-omni_attenuation = 1.65
+position = Vector3(0, 5.43, 16)
+light_color = Color(1, 0.87, 0.73, 1)
+light_energy = 1.02
+omni_range = 5.1
+omni_attenuation = 1.2
 shadow_enabled = true
 light_indirect_energy = 0.9
-light_volumetric_fog_energy = 0.35
+light_volumetric_fog_energy = 0.32
 light_bake_mode = 1
 shadow_bias = 0.075
 shadow_normal_bias = 0.55
 shadow_blur = 1.2
 distance_fade_enabled = true
-distance_fade_begin = 17.0
-distance_fade_shadow = 12.0
+distance_fade_begin = 20.0
+distance_fade_shadow = 14.0
 distance_fade_length = 7.0
 
-[node name="WarmLight6" type="SpotLight3D" parent="UpperFloor"]
-position = Vector3(0, 5.55, 19.3)
-light_color = Color(1, 0.82, 0.65, 1)
-light_energy = 0.9856000000000001
+[node name="WarmLight6" type="OmniLight3D" parent="UpperFloor"]
+position = Vector3(0, 5.43, 19.3)
+light_color = Color(1, 0.87, 0.73, 1)
+light_energy = 1.11
 shadow_enabled = true
 light_indirect_energy = 0.9
-light_volumetric_fog_energy = 0.85
+light_volumetric_fog_energy = 0.32
 light_bake_mode = 1
 shadow_bias = 0.075
 shadow_normal_bias = 0.55
 shadow_blur = 1.2
 distance_fade_enabled = true
-distance_fade_begin = 17.0
-distance_fade_shadow = 12.0
+distance_fade_begin = 20.0
+distance_fade_shadow = 14.0
 distance_fade_length = 7.0
-rotation = Vector3(-1.570796, 0, 0)
-spot_range = 4.0
-spot_angle = 51.0
-spot_attenuation = 1.35
-spot_angle_attenuation = 0.8
+omni_range = 5.1
+omni_attenuation = 1.2
 
 [node name="WarmLight7" type="OmniLight3D" parent="UpperFloor"]
-position = Vector3(0, 5.55, 22.65)
-light_color = Color(1, 0.82, 0.65, 1)
-light_energy = 0.6512
-omni_range = 3.65
-omni_attenuation = 1.65
+position = Vector3(0, 5.43, 22.65)
+light_color = Color(1, 0.87, 0.73, 1)
+light_energy = 1.05
+omni_range = 5.1
+omni_attenuation = 1.2
 shadow_enabled = true
 light_indirect_energy = 0.9
-light_volumetric_fog_energy = 0.35
+light_volumetric_fog_energy = 0.32
 light_bake_mode = 1
 shadow_bias = 0.075
 shadow_normal_bias = 0.55
 shadow_blur = 1.2
 distance_fade_enabled = true
-distance_fade_begin = 17.0
-distance_fade_shadow = 12.0
+distance_fade_begin = 20.0
+distance_fade_shadow = 14.0
 distance_fade_length = 7.0
 
 [node name="Stairwell" type="Node3D" parent="."]
@@ -5226,6 +5208,7 @@ material_override = SubResource("DetailDarkBrass")
 position = Vector3(0, -0.065, 0)
 mesh = SubResource("DetailMesh_53")
 material_override = SubResource("DetailShade")
+cast_shadow = 0
 
 [node name="LowerRing" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture1"]
 position = Vector3(0, -0.125, 0)
@@ -5244,6 +5227,7 @@ material_override = SubResource("DetailDarkBrass")
 position = Vector3(0, -0.065, 0)
 mesh = SubResource("DetailMesh_53")
 material_override = SubResource("DetailShade")
+cast_shadow = 0
 
 [node name="LowerRing" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture2"]
 position = Vector3(0, -0.125, 0)
@@ -5262,6 +5246,7 @@ material_override = SubResource("DetailDarkBrass")
 position = Vector3(0, -0.065, 0)
 mesh = SubResource("DetailMesh_53")
 material_override = SubResource("DetailShade")
+cast_shadow = 0
 
 [node name="LowerRing" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture3"]
 position = Vector3(0, -0.125, 0)
@@ -5280,6 +5265,7 @@ material_override = SubResource("DetailDarkBrass")
 position = Vector3(0, -0.065, 0)
 mesh = SubResource("DetailMesh_53")
 material_override = SubResource("DetailShade")
+cast_shadow = 0
 
 [node name="LowerRing" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture4"]
 position = Vector3(0, -0.125, 0)
@@ -5298,6 +5284,7 @@ material_override = SubResource("DetailDarkBrass")
 position = Vector3(0, -0.065, 0)
 mesh = SubResource("DetailMesh_53")
 material_override = SubResource("DetailShade")
+cast_shadow = 0
 
 [node name="LowerRing" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture5"]
 position = Vector3(0, -0.125, 0)
@@ -5316,6 +5303,7 @@ material_override = SubResource("DetailDarkBrass")
 position = Vector3(0, -0.065, 0)
 mesh = SubResource("DetailMesh_53")
 material_override = SubResource("DetailShade")
+cast_shadow = 0
 
 [node name="LowerRing" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture6"]
 position = Vector3(0, -0.125, 0)
@@ -5334,6 +5322,7 @@ material_override = SubResource("DetailDarkBrass")
 position = Vector3(0, -0.065, 0)
 mesh = SubResource("DetailMesh_53")
 material_override = SubResource("DetailShade")
+cast_shadow = 0
 
 [node name="LowerRing" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture7"]
 position = Vector3(0, -0.125, 0)
@@ -7913,6 +7902,7 @@ material_override = SubResource("DetailDarkBrass")
 position = Vector3(0, -0.065, 0)
 mesh = SubResource("DetailMesh_53")
 material_override = SubResource("DetailShade")
+cast_shadow = 0
 
 [node name="LowerRing" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture1"]
 position = Vector3(0, -0.125, 0)
@@ -7931,6 +7921,7 @@ material_override = SubResource("DetailDarkBrass")
 position = Vector3(0, -0.065, 0)
 mesh = SubResource("DetailMesh_53")
 material_override = SubResource("DetailShade")
+cast_shadow = 0
 
 [node name="LowerRing" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture2"]
 position = Vector3(0, -0.125, 0)
@@ -7949,6 +7940,7 @@ material_override = SubResource("DetailDarkBrass")
 position = Vector3(0, -0.065, 0)
 mesh = SubResource("DetailMesh_53")
 material_override = SubResource("DetailShade")
+cast_shadow = 0
 
 [node name="LowerRing" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture3"]
 position = Vector3(0, -0.125, 0)
@@ -7967,6 +7959,7 @@ material_override = SubResource("DetailDarkBrass")
 position = Vector3(0, -0.065, 0)
 mesh = SubResource("DetailMesh_53")
 material_override = SubResource("DetailShade")
+cast_shadow = 0
 
 [node name="LowerRing" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture4"]
 position = Vector3(0, -0.125, 0)
@@ -7985,6 +7978,7 @@ material_override = SubResource("DetailDarkBrass")
 position = Vector3(0, -0.065, 0)
 mesh = SubResource("DetailMesh_53")
 material_override = SubResource("DetailShade")
+cast_shadow = 0
 
 [node name="LowerRing" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture5"]
 position = Vector3(0, -0.125, 0)
@@ -8003,6 +7997,7 @@ material_override = SubResource("DetailDarkBrass")
 position = Vector3(0, -0.065, 0)
 mesh = SubResource("DetailMesh_53")
 material_override = SubResource("DetailShade")
+cast_shadow = 0
 
 [node name="LowerRing" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture6"]
 position = Vector3(0, -0.125, 0)
@@ -8021,6 +8016,7 @@ material_override = SubResource("DetailDarkBrass")
 position = Vector3(0, -0.065, 0)
 mesh = SubResource("DetailMesh_53")
 material_override = SubResource("DetailShade")
+cast_shadow = 0
 
 [node name="LowerRing" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture7"]
 position = Vector3(0, -0.125, 0)
@@ -11538,12 +11534,12 @@ material = SubResource("HW_CorridorHaze")
 
 [node name="SconceAccent1" type="OmniLight3D" parent="GroundFloor"]
 position = Vector3(2.48, 1.86, 8.83)
-light_color = Color(1, 0.70, 0.42, 1)
-light_energy = 0.31
+light_color = Color(1, 0.81, 0.61, 1)
+light_energy = 0.36
 light_indirect_energy = 0.7
 light_volumetric_fog_energy = 0.16
 light_bake_mode = 1
-omni_range = 1.95
+omni_range = 2.2
 omni_attenuation = 1.6
 shadow_enabled = false
 
@@ -11551,7 +11547,7 @@ shadow_enabled = false
 position = Vector3(-1.88, 2.36, 8.83)
 rotation = Vector3(-0.67, 1.570796, 0)
 light_color = Color(1, 0.85, 0.68, 1)
-light_energy = 0.52
+light_energy = 0.5
 light_indirect_energy = 0.65
 light_volumetric_fog_energy = 0.12
 light_bake_mode = 1
@@ -11569,12 +11565,12 @@ distance_fade_length = 5.0
 
 [node name="SconceAccent2" type="OmniLight3D" parent="GroundFloor"]
 position = Vector3(2.48, 1.86, 15.17)
-light_color = Color(1, 0.70, 0.42, 1)
-light_energy = 0.31
+light_color = Color(1, 0.81, 0.61, 1)
+light_energy = 0.36
 light_indirect_energy = 0.7
 light_volumetric_fog_energy = 0.16
 light_bake_mode = 1
-omni_range = 1.95
+omni_range = 2.2
 omni_attenuation = 1.6
 shadow_enabled = false
 
@@ -11582,7 +11578,7 @@ shadow_enabled = false
 position = Vector3(-1.88, 2.36, 15.17)
 rotation = Vector3(-0.67, 1.570796, 0)
 light_color = Color(1, 0.85, 0.68, 1)
-light_energy = 0.52
+light_energy = 0.5
 light_indirect_energy = 0.65
 light_volumetric_fog_energy = 0.12
 light_bake_mode = 1
@@ -11606,12 +11602,12 @@ material = SubResource("HW_CorridorHaze")
 
 [node name="SconceAccent1" type="OmniLight3D" parent="UpperFloor"]
 position = Vector3(2.48, 5.0600000000000005, 8.83)
-light_color = Color(1, 0.70, 0.42, 1)
-light_energy = 0.25
+light_color = Color(1, 0.81, 0.61, 1)
+light_energy = 0.32
 light_indirect_energy = 0.7
 light_volumetric_fog_energy = 0.16
 light_bake_mode = 1
-omni_range = 1.95
+omni_range = 2.2
 omni_attenuation = 1.6
 shadow_enabled = false
 
@@ -11619,7 +11615,7 @@ shadow_enabled = false
 position = Vector3(-1.88, 5.5600000000000005, 8.83)
 rotation = Vector3(-0.67, 1.570796, 0)
 light_color = Color(1, 0.85, 0.68, 1)
-light_energy = 0.43
+light_energy = 0.46
 light_indirect_energy = 0.65
 light_volumetric_fog_energy = 0.12
 light_bake_mode = 1
@@ -11637,12 +11633,12 @@ distance_fade_length = 5.0
 
 [node name="SconceAccent2" type="OmniLight3D" parent="UpperFloor"]
 position = Vector3(2.48, 5.0600000000000005, 15.17)
-light_color = Color(1, 0.70, 0.42, 1)
-light_energy = 0.25
+light_color = Color(1, 0.81, 0.61, 1)
+light_energy = 0.32
 light_indirect_energy = 0.7
 light_volumetric_fog_energy = 0.16
 light_bake_mode = 1
-omni_range = 1.95
+omni_range = 2.2
 omni_attenuation = 1.6
 shadow_enabled = false
 
@@ -11650,7 +11646,7 @@ shadow_enabled = false
 position = Vector3(-1.88, 5.5600000000000005, 15.17)
 rotation = Vector3(-0.67, 1.570796, 0)
 light_color = Color(1, 0.85, 0.68, 1)
-light_energy = 0.43
+light_energy = 0.46
 light_indirect_energy = 0.65
 light_volumetric_fog_energy = 0.12
 light_bake_mode = 1

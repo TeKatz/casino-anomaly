@@ -100,18 +100,30 @@ func _run() -> void:
             return
     var environment := (hotel.get_node("WorldEnvironment") as WorldEnvironment).environment
     var base: Dictionary = environment.get_meta("_quality_base", {})
-    if environment.ambient_light_energy >= 0.29 or environment.volumetric_fog_density != 0.0 or not bool(base.get("fog", environment.volumetric_fog_enabled)) or not bool(base.get("ssil", environment.ssil_enabled)):
-        _fail("Hotel lighting needs reduced fill, local haze and screen-space bounce")
+    if environment.ambient_light_energy < 0.29 or environment.ambient_light_energy > 0.38 or environment.volumetric_fog_density != 0.0 or not bool(base.get("fog", environment.volumetric_fog_enabled)) or not bool(base.get("ssil", environment.ssil_enabled)):
+        _fail("Hotel lighting needs a readable ambient baseline, local haze and screen-space bounce")
         return
     for floor_name: String in ["GroundFloor", "UpperFloor"]:
         var haze := room.get_node_or_null(floor_name + "/CorridorHaze") as FogVolume
         if haze == null or not (haze.material is FogMaterial) or (haze.material as FogMaterial).density <= 0.0 or (haze.material as FogMaterial).density > 0.02:
             _fail("Hotel haze missing or too dense")
             return
-        for index in [2, 4, 6]:
-            var downlight := room.get_node_or_null(floor_name + "/WarmLight" + str(index)) as SpotLight3D
-            if downlight == null or downlight.light_bake_mode != Light3D.BAKE_STATIC or not downlight.distance_fade_enabled:
-                _fail("Missing authored hotel downlight with bake/shadow fade")
+        # The corridor must remain readable even without a baked GI asset.
+        # Full-width fixtures provide the baseline; directional art accents
+        # are separate, and never replace the general wall illumination.
+        for index in range(1, 8):
+            var fixture_light := room.get_node_or_null(floor_name + "/WarmLight" + str(index)) as OmniLight3D
+            if fixture_light == null or fixture_light.omni_range < 4.8 or fixture_light.light_energy < 0.95 or fixture_light.omni_attenuation > 1.4 or fixture_light.light_bake_mode != Light3D.BAKE_STATIC or not fixture_light.distance_fade_enabled:
+                _fail("Missing broad corridor fixture with sufficient coverage and bake/shadow fade")
+                return
+            var shade := room.get_node_or_null(floor_name + "/ArchitecturalDetails/CeilingJoinery/CeilingFixture" + str(index) + "/Shade") as MeshInstance3D
+            if shade == null or shade.cast_shadow != GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+                _fail("Translucent ceiling shade must not cast an opaque shadow")
+                return
+        for index in [1, 2]:
+            var accent := room.get_node_or_null(floor_name + "/ArtworkAccent" + str(index)) as SpotLight3D
+            if accent == null or accent.light_bake_mode != Light3D.BAKE_STATIC:
+                _fail("Missing directional hotel artwork accent")
                 return
     var exclude: Array[RID] = [player.get_rid()]
     var space := hotel.get_world_3d().direct_space_state
