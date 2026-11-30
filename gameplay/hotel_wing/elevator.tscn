@@ -369,7 +369,7 @@ size = Vector3(0.28, 0.18, 0.05)
 size = Vector3(2.46, 0.36, 0.23)
 
 [sub_resource type="BoxMesh" id="PortalMesh_9"]
-size = Vector3(2.4, 0.33, 0.035)
+size = Vector3(2.4, 0.285, 0.035)
 
 [sub_resource type="BoxMesh" id="PortalMesh_10"]
 size = Vector3(2.4, 0.025, 0.014)
@@ -1140,12 +1140,12 @@ mesh = SubResource("PortalMesh_9")
 material_override = SubResource("PolishBronze")
 
 [node name="HeaderLowerLine" type="MeshInstance3D" parent="CabinFinishing"]
-position = Vector3(0, 2.265, -0.266)
+position = Vector3(0, 2.265, -0.269)
 mesh = SubResource("PortalMesh_10")
 material_override = SubResource("PolishBrass")
 
 [node name="HeaderUpperLine" type="MeshInstance3D" parent="CabinFinishing"]
-position = Vector3(0, 2.575, -0.266)
+position = Vector3(0, 2.575, -0.269)
 mesh = SubResource("PortalMesh_10")
 material_override = SubResource("PolishBrass")
 

@@ -309,6 +309,23 @@ func _run() -> void:
         if wall_material == null or wall_material.albedo_texture == null or not wall_material.normal_enabled or wall_material.normal_texture == null or wall_material.roughness_texture == null:
             _fail("Hotel wall panels must use full PBR maps")
             return
+        var expected_portal_z := [3.35, 6.05, 17.95, 20.65]
+        var corridor_floor := room.get_node(floor_name + "/Floor/Mesh") as MeshInstance3D
+        var runner := corridor_floor.material_override as ShaderMaterial
+        if runner == null or runner.shader == null or runner.shader.resource_path != "res://gameplay/hotel_wing/carpet_runner.gdshader":
+            _fail("Missing single-surface hotel carpet runner")
+            return
+        for index in range(portals.get_child_count()):
+            var portal := portals.get_child(index) as Node3D
+            if absf(portal.position.z - expected_portal_z[index]) > 0.002:
+                _fail("Hotel portal not centered between room doors")
+                return
+            for wall_name: String in ["WestWall", "EastWall"]:
+                for fixture in dressing.get_node(wall_name).get_children():
+                    var fixture_node := fixture as Node3D
+                    if absf(fixture_node.position.z - portal.position.z) < 0.60:
+                        _fail("Wall decoration intersects a corridor portal")
+                        return
         for portal in portals.get_children():
             if not portal.has_node("WestPier/CollisionShape3D") or not portal.has_node("EastPier/CollisionShape3D") or not portal.has_node("Transom/CollisionShape3D"):
                 _fail("Incomplete structural portal")
