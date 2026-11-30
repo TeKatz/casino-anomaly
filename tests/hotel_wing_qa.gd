@@ -298,6 +298,12 @@ func _run() -> void:
         if not dressing.find_children("*", "CollisionObject3D", true, false).is_empty():
             _fail("Wall-mounted hotel decoration added unnecessary collisions")
             return
+        for wall_name: String in ["WestWall", "EastWall"]:
+            for mount in dressing.get_node(wall_name).get_children():
+                var wall_mount := mount as Node3D
+                if wall_mount == null or absf(absf(wall_mount.position.x) - 2.7655) > 0.003:
+                    _fail("Hotel wall decoration not attached to its wall field")
+                    return
         var wall_field := room.get_node(floor_name + "/ArchitecturalDetails/WallJoinery/WestStairSideUpperField0") as MeshInstance3D
         var wall_material := wall_field.material_override as StandardMaterial3D
         if wall_material == null or wall_material.albedo_texture == null or not wall_material.normal_enabled or wall_material.normal_texture == null or wall_material.roughness_texture == null:

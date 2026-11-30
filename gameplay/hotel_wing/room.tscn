@@ -9256,32 +9256,32 @@ rotation = Vector3(0, 0, 0)
 scale = Vector3(0.43, 0.43, 0.43)
 
 [node name="Book0" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ReadingFurnishings/ReadingTable"]
-position = Vector3(0, 0.4205, 0)
+position = Vector3(0, 0.4356, 0)
 mesh = SubResource("HWD_Box_16")
 material_override = SubResource("HW_BookGreen")
 
 [node name="Pages0" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ReadingFurnishings/ReadingTable"]
-position = Vector3(0.008, 0.435, 0)
+position = Vector3(0.008, 0.4501, 0)
 mesh = SubResource("HWD_Box_17")
 material_override = SubResource("HW_Paper")
 
 [node name="Book1" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ReadingFurnishings/ReadingTable"]
-position = Vector3(0, 0.4555, 0)
+position = Vector3(0, 0.4706, 0)
 mesh = SubResource("HWD_Box_16")
 material_override = SubResource("HW_BookRed")
 
 [node name="Pages1" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ReadingFurnishings/ReadingTable"]
-position = Vector3(0.008, 0.47, 0)
+position = Vector3(0.008, 0.4851, 0)
 mesh = SubResource("HWD_Box_17")
 material_override = SubResource("HW_Paper")
 
 [node name="Book2" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ReadingFurnishings/ReadingTable"]
-position = Vector3(0, 0.4905, 0)
+position = Vector3(0, 0.5056, 0)
 mesh = SubResource("HWD_Box_16")
 material_override = SubResource("HW_BookBlue")
 
 [node name="Pages2" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ReadingFurnishings/ReadingTable"]
-position = Vector3(0.008, 0.505, 0)
+position = Vector3(0.008, 0.5201, 0)
 mesh = SubResource("HWD_Box_17")
 material_override = SubResource("HW_Paper")
 
@@ -9379,7 +9379,7 @@ material_override = SubResource("DetailBrass")
 [node name="WestWall" type="Node3D" parent="GroundFloor/ArchitecturalDetails/HotelDressing"]
 
 [node name="StairWingPrint" type="Node3D" parent="GroundFloor/ArchitecturalDetails/HotelDressing/WestWall"]
-position = Vector3(-2.72, 1.74, 6.05)
+position = Vector3(-2.766, 1.74, 6.05)
 rotation = Vector3(0, 1.570796, 0)
 
 [node name="Backing" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/HotelDressing/WestWall/StairWingPrint"]
@@ -9418,7 +9418,7 @@ mesh = SubResource("HWD_Plane_sunburst")
 material_override = SubResource("HWD_Print_sunburst")
 
 [node name="LiftWingPrint" type="Node3D" parent="GroundFloor/ArchitecturalDetails/HotelDressing/WestWall"]
-position = Vector3(-2.72, 1.74, 20.65)
+position = Vector3(-2.766, 1.74, 20.65)
 rotation = Vector3(0, 1.570796, 0)
 
 [node name="Backing" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/HotelDressing/WestWall/LiftWingPrint"]
@@ -9457,7 +9457,7 @@ mesh = SubResource("HWD_Plane_garden")
 material_override = SubResource("HWD_Print_garden")
 
 [node name="StairWingSconce" type="Node3D" parent="GroundFloor/ArchitecturalDetails/HotelDressing/WestWall"]
-position = Vector3(-2.72, 1.81, 8.83)
+position = Vector3(-2.766, 1.81, 8.83)
 rotation = Vector3(0, 1.570796, 0)
 
 [node name="WallPlate" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/HotelDressing/WestWall/StairWingSconce"]
@@ -9496,7 +9496,7 @@ mesh = SubResource("HWD_Box_11")
 material_override = SubResource("DetailDarkBrass")
 
 [node name="LiftWingSconce" type="Node3D" parent="GroundFloor/ArchitecturalDetails/HotelDressing/WestWall"]
-position = Vector3(-2.72, 1.81, 15.17)
+position = Vector3(-2.766, 1.81, 15.17)
 rotation = Vector3(0, 1.570796, 0)
 
 [node name="WallPlate" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/HotelDressing/WestWall/LiftWingSconce"]
@@ -9535,7 +9535,7 @@ mesh = SubResource("HWD_Box_11")
 material_override = SubResource("DetailDarkBrass")
 
 [node name="LiftDirectory" type="Node3D" parent="GroundFloor/ArchitecturalDetails/HotelDressing/WestWall"]
-position = Vector3(-2.72, 1.73, 23.33)
+position = Vector3(-2.766, 1.73, 23.33)
 rotation = Vector3(0, 1.570796, 0)
 
 [node name="Backing" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/HotelDressing/WestWall/LiftDirectory"]
@@ -9591,7 +9591,7 @@ no_depth_test = false
 double_sided = false
 
 [node name="StairDirectory" type="Node3D" parent="GroundFloor/ArchitecturalDetails/HotelDressing/WestWall"]
-position = Vector3(-2.72, 1.73, 0.67)
+position = Vector3(-2.766, 1.73, 0.67)
 rotation = Vector3(0, 1.570796, 0)
 
 [node name="Backing" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/HotelDressing/WestWall/StairDirectory"]
@@ -9649,7 +9649,7 @@ double_sided = false
 [node name="EastWall" type="Node3D" parent="GroundFloor/ArchitecturalDetails/HotelDressing"]
 
 [node name="StairWingPrint" type="Node3D" parent="GroundFloor/ArchitecturalDetails/HotelDressing/EastWall"]
-position = Vector3(2.72, 1.74, 6.05)
+position = Vector3(2.766, 1.74, 6.05)
 rotation = Vector3(0, -1.570796, 0)
 
 [node name="Backing" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/HotelDressing/EastWall/StairWingPrint"]
@@ -9688,7 +9688,7 @@ mesh = SubResource("HWD_Plane_garden")
 material_override = SubResource("HWD_Print_garden")
 
 [node name="LiftWingPrint" type="Node3D" parent="GroundFloor/ArchitecturalDetails/HotelDressing/EastWall"]
-position = Vector3(2.72, 1.74, 20.65)
+position = Vector3(2.766, 1.74, 20.65)
 rotation = Vector3(0, -1.570796, 0)
 
 [node name="Backing" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/HotelDressing/EastWall/LiftWingPrint"]
@@ -9727,7 +9727,7 @@ mesh = SubResource("HWD_Plane_sunburst")
 material_override = SubResource("HWD_Print_sunburst")
 
 [node name="StairWingSconce" type="Node3D" parent="GroundFloor/ArchitecturalDetails/HotelDressing/EastWall"]
-position = Vector3(2.72, 1.81, 8.83)
+position = Vector3(2.766, 1.81, 8.83)
 rotation = Vector3(0, -1.570796, 0)
 
 [node name="WallPlate" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/HotelDressing/EastWall/StairWingSconce"]
@@ -9766,7 +9766,7 @@ mesh = SubResource("HWD_Box_11")
 material_override = SubResource("DetailDarkBrass")
 
 [node name="LiftWingSconce" type="Node3D" parent="GroundFloor/ArchitecturalDetails/HotelDressing/EastWall"]
-position = Vector3(2.72, 1.81, 15.17)
+position = Vector3(2.766, 1.81, 15.17)
 rotation = Vector3(0, -1.570796, 0)
 
 [node name="WallPlate" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/HotelDressing/EastWall/LiftWingSconce"]
@@ -9805,7 +9805,7 @@ mesh = SubResource("HWD_Box_11")
 material_override = SubResource("DetailDarkBrass")
 
 [node name="QuietPlease" type="Node3D" parent="GroundFloor/ArchitecturalDetails/HotelDressing/EastWall"]
-position = Vector3(2.72, 1.73, 23.33)
+position = Vector3(2.766, 1.73, 23.33)
 rotation = Vector3(0, -1.570796, 0)
 
 [node name="Backing" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/HotelDressing/EastWall/QuietPlease"]
@@ -9861,7 +9861,7 @@ no_depth_test = false
 double_sided = false
 
 [node name="FireAlarm" type="Node3D" parent="GroundFloor/ArchitecturalDetails/HotelDressing/EastWall"]
-position = Vector3(2.72, 1.52, 0.67)
+position = Vector3(2.766, 1.52, 0.67)
 rotation = Vector3(0, -1.570796, 0)
 
 [node name="Model" parent="GroundFloor/ArchitecturalDetails/HotelDressing/EastWall/FireAlarm" instance=ExtResource("HWD_Alarm")]
@@ -9881,7 +9881,7 @@ no_depth_test = false
 double_sided = false
 
 [node name="HotelClock" type="Node3D" parent="GroundFloor/EastAlcove"]
-position = Vector3(0.96, 2.14, -1.55)
+position = Vector3(1.065, 2.14, -1.55)
 rotation = Vector3(0, -1.570796, 0)
 
 [node name="Case" type="MeshInstance3D" parent="GroundFloor/EastAlcove/HotelClock"]
@@ -9940,7 +9940,7 @@ material_override = SubResource("DetailBrass")
 [node name="WestWall" type="Node3D" parent="UpperFloor/ArchitecturalDetails/HotelDressing"]
 
 [node name="StairWingPrint" type="Node3D" parent="UpperFloor/ArchitecturalDetails/HotelDressing/WestWall"]
-position = Vector3(-2.72, 4.94, 6.05)
+position = Vector3(-2.766, 4.94, 6.05)
 rotation = Vector3(0, 1.570796, 0)
 
 [node name="Backing" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/HotelDressing/WestWall/StairWingPrint"]
@@ -9979,7 +9979,7 @@ mesh = SubResource("HWD_Plane_garden")
 material_override = SubResource("HWD_Print_garden")
 
 [node name="LiftWingPrint" type="Node3D" parent="UpperFloor/ArchitecturalDetails/HotelDressing/WestWall"]
-position = Vector3(-2.72, 4.94, 20.65)
+position = Vector3(-2.766, 4.94, 20.65)
 rotation = Vector3(0, 1.570796, 0)
 
 [node name="Backing" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/HotelDressing/WestWall/LiftWingPrint"]
@@ -10018,7 +10018,7 @@ mesh = SubResource("HWD_Plane_skyline")
 material_override = SubResource("HWD_Print_skyline")
 
 [node name="StairWingSconce" type="Node3D" parent="UpperFloor/ArchitecturalDetails/HotelDressing/WestWall"]
-position = Vector3(-2.72, 5.01, 8.83)
+position = Vector3(-2.766, 5.01, 8.83)
 rotation = Vector3(0, 1.570796, 0)
 
 [node name="WallPlate" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/HotelDressing/WestWall/StairWingSconce"]
@@ -10057,7 +10057,7 @@ mesh = SubResource("HWD_Box_11")
 material_override = SubResource("DetailDarkBrass")
 
 [node name="LiftWingSconce" type="Node3D" parent="UpperFloor/ArchitecturalDetails/HotelDressing/WestWall"]
-position = Vector3(-2.72, 5.01, 15.17)
+position = Vector3(-2.766, 5.01, 15.17)
 rotation = Vector3(0, 1.570796, 0)
 
 [node name="WallPlate" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/HotelDressing/WestWall/LiftWingSconce"]
@@ -10096,7 +10096,7 @@ mesh = SubResource("HWD_Box_11")
 material_override = SubResource("DetailDarkBrass")
 
 [node name="LiftDirectory" type="Node3D" parent="UpperFloor/ArchitecturalDetails/HotelDressing/WestWall"]
-position = Vector3(-2.72, 4.93, 23.33)
+position = Vector3(-2.766, 4.93, 23.33)
 rotation = Vector3(0, 1.570796, 0)
 
 [node name="Backing" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/HotelDressing/WestWall/LiftDirectory"]
@@ -10152,7 +10152,7 @@ no_depth_test = false
 double_sided = false
 
 [node name="StairDirectory" type="Node3D" parent="UpperFloor/ArchitecturalDetails/HotelDressing/WestWall"]
-position = Vector3(-2.72, 4.93, 0.67)
+position = Vector3(-2.766, 4.93, 0.67)
 rotation = Vector3(0, 1.570796, 0)
 
 [node name="Backing" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/HotelDressing/WestWall/StairDirectory"]
@@ -10210,7 +10210,7 @@ double_sided = false
 [node name="EastWall" type="Node3D" parent="UpperFloor/ArchitecturalDetails/HotelDressing"]
 
 [node name="StairWingPrint" type="Node3D" parent="UpperFloor/ArchitecturalDetails/HotelDressing/EastWall"]
-position = Vector3(2.72, 4.94, 6.05)
+position = Vector3(2.766, 4.94, 6.05)
 rotation = Vector3(0, -1.570796, 0)
 
 [node name="Backing" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/HotelDressing/EastWall/StairWingPrint"]
@@ -10249,7 +10249,7 @@ mesh = SubResource("HWD_Plane_skyline")
 material_override = SubResource("HWD_Print_skyline")
 
 [node name="LiftWingPrint" type="Node3D" parent="UpperFloor/ArchitecturalDetails/HotelDressing/EastWall"]
-position = Vector3(2.72, 4.94, 20.65)
+position = Vector3(2.766, 4.94, 20.65)
 rotation = Vector3(0, -1.570796, 0)
 
 [node name="Backing" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/HotelDressing/EastWall/LiftWingPrint"]
@@ -10288,7 +10288,7 @@ mesh = SubResource("HWD_Plane_garden")
 material_override = SubResource("HWD_Print_garden")
 
 [node name="StairWingSconce" type="Node3D" parent="UpperFloor/ArchitecturalDetails/HotelDressing/EastWall"]
-position = Vector3(2.72, 5.01, 8.83)
+position = Vector3(2.766, 5.01, 8.83)
 rotation = Vector3(0, -1.570796, 0)
 
 [node name="WallPlate" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/HotelDressing/EastWall/StairWingSconce"]
@@ -10327,7 +10327,7 @@ mesh = SubResource("HWD_Box_11")
 material_override = SubResource("DetailDarkBrass")
 
 [node name="LiftWingSconce" type="Node3D" parent="UpperFloor/ArchitecturalDetails/HotelDressing/EastWall"]
-position = Vector3(2.72, 5.01, 15.17)
+position = Vector3(2.766, 5.01, 15.17)
 rotation = Vector3(0, -1.570796, 0)
 
 [node name="WallPlate" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/HotelDressing/EastWall/LiftWingSconce"]
@@ -10366,7 +10366,7 @@ mesh = SubResource("HWD_Box_11")
 material_override = SubResource("DetailDarkBrass")
 
 [node name="QuietPlease" type="Node3D" parent="UpperFloor/ArchitecturalDetails/HotelDressing/EastWall"]
-position = Vector3(2.72, 4.93, 23.33)
+position = Vector3(2.766, 4.93, 23.33)
 rotation = Vector3(0, -1.570796, 0)
 
 [node name="Backing" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/HotelDressing/EastWall/QuietPlease"]
@@ -10422,7 +10422,7 @@ no_depth_test = false
 double_sided = false
 
 [node name="FireAlarm" type="Node3D" parent="UpperFloor/ArchitecturalDetails/HotelDressing/EastWall"]
-position = Vector3(2.72, 4.72, 0.67)
+position = Vector3(2.766, 4.72, 0.67)
 rotation = Vector3(0, -1.570796, 0)
 
 [node name="Model" parent="UpperFloor/ArchitecturalDetails/HotelDressing/EastWall/FireAlarm" instance=ExtResource("HWD_Alarm")]
@@ -10442,7 +10442,7 @@ no_depth_test = false
 double_sided = false
 
 [node name="ReadingRoomPlaque" type="Node3D" parent="UpperFloor/WestAlcove"]
-position = Vector3(-0.96, 1.75, -1.55)
+position = Vector3(-1.065, 1.75, -1.55)
 rotation = Vector3(0, 1.570796, 0)
 
 [node name="Backing" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ReadingRoomPlaque"]
@@ -10498,7 +10498,7 @@ no_depth_test = false
 double_sided = false
 
 [node name="GalleryPlaque" type="Node3D" parent="UpperFloor/EastAlcove"]
-position = Vector3(0.96, 1.75, 1.55)
+position = Vector3(1.065, 1.75, 1.55)
 rotation = Vector3(0, -1.570796, 0)
 
 [node name="Backing" type="MeshInstance3D" parent="UpperFloor/EastAlcove/GalleryPlaque"]
@@ -10559,32 +10559,32 @@ rotation = Vector3(0, 0, 0)
 scale = Vector3(0.95, 0.95, 0.95)
 
 [node name="BookTop0" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ReadingFurnishings/ReadingTable"]
-position = Vector3(0, 0.4495, 0)
+position = Vector3(0, 0.4646, 0)
 mesh = SubResource("HWD_Box_16")
 material_override = SubResource("HW_BookGreen")
 
 [node name="BookSpine0" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ReadingFurnishings/ReadingTable"]
-position = Vector3(-0.102, 0.435, 0)
+position = Vector3(-0.102, 0.4501, 0)
 mesh = SubResource("HWD_Box_18")
 material_override = SubResource("HW_BookGreen")
 
 [node name="BookTop1" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ReadingFurnishings/ReadingTable"]
-position = Vector3(0, 0.4845, 0)
+position = Vector3(0, 0.4996, 0)
 mesh = SubResource("HWD_Box_16")
 material_override = SubResource("HW_BookRed")
 
 [node name="BookSpine1" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ReadingFurnishings/ReadingTable"]
-position = Vector3(-0.102, 0.47, 0)
+position = Vector3(-0.102, 0.4851, 0)
 mesh = SubResource("HWD_Box_18")
 material_override = SubResource("HW_BookRed")
 
 [node name="BookTop2" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ReadingFurnishings/ReadingTable"]
-position = Vector3(0, 0.5195, 0)
+position = Vector3(0, 0.5346, 0)
 mesh = SubResource("HWD_Box_16")
 material_override = SubResource("HW_BookBlue")
 
 [node name="BookSpine2" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ReadingFurnishings/ReadingTable"]
-position = Vector3(-0.102, 0.505, 0)
+position = Vector3(-0.102, 0.5201, 0)
 mesh = SubResource("HWD_Box_18")
 material_override = SubResource("HW_BookBlue")
 
