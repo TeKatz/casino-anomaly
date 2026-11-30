@@ -413,7 +413,7 @@ func build_quality(parent: Node3D, cleaning: bool) -> Dictionary:
             _bevel_case(model, Vector3(x, 0.615, -0.20), Vector3(0.11, 0.27, 0.30), 0.025, enamel)
         for z in [-0.27, -0.115]:
             var roller := Node3D.new()
-            roller.name = "BrushRoller"
+            roller.name = "BrushRoller_%02d" % (moving.size() + 1)
             roller.position = Vector3(0, 0.596, z)
             model.add_child(roller)
             var shaft := _cylinder(roller, Vector3.ZERO, 0.033, 0.68, brushed)

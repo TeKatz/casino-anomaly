@@ -532,7 +532,7 @@ func _verify_quality_station_flow(scene: Node3D) -> bool:
     if not cleaner.is_visible_in_tree() or not inspector.is_visible_in_tree() or cleaner.collision_layer == 0 or inspector.collision_layer == 0:
         _fail("Quality stations did not unlock")
         return false
-    if cleaner.find_children("BrushRoller*", "Node3D", true, false).size() != 2 or inspector.find_children("ScanSweep", "MeshInstance3D", true, false).size() != 1:
+    if cleaner.get_node_or_null("CleaningMachine/BrushRoller_01") == null or cleaner.get_node_or_null("CleaningMachine/BrushRoller_02") == null or inspector.get_node_or_null("InspectionMachine/ScanSweep") == null:
         _fail("Distinct cleaning rollers or inspection scan bed missing")
         return false
     var dirt_id := -1
