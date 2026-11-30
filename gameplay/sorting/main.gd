@@ -166,6 +166,10 @@ var machine_status_material: StandardMaterial3D
 var bin_status_materials: Array[StandardMaterial3D] = []
 var bin_flash: Array[float] = []
 var dressing := Dressing.new()
+var machine_phase := 0.0
+var machine_visual_speed := 0.0
+var last_hand_counts: Array[int] = []
+var last_progress := -1
 
 func _ready() -> void:
     save_enabled = DisplayServer.get_name() != "headless"
@@ -1221,8 +1225,17 @@ func _process(delta: float) -> void:
     if quest_clock >= 0.25:
         quest_clock = 0.0
         _update_quest_marker()
-    if not state.queued.is_empty():
-        machine_rotor.rotate_y(delta * (14.0 if state.upgrades.has("industrial_sorter") else (8.0 if state.upgrades.has("turbo") else 3.5)))
+    var reduced_motion := bool(Controls.pref(self, "reduced_menu_motion", false))
+    var running := not state.queued.is_empty() and state.upgrades.has("sorter")
+    var desired_speed := (14.0 if state.upgrades.has("industrial_sorter") else (8.0 if state.upgrades.has("turbo") else 3.5)) if running else 0.0
+    machine_visual_speed = lerpf(machine_visual_speed, desired_speed, 1.0 - exp(-delta * 6.0))
+    if not reduced_motion:
+        machine_rotor.rotate_y(delta * machine_visual_speed)
+        machine_phase = fposmod(machine_phase + delta * 4.0, TAU)
+    var load_ratio := float(state.queued.size()) / maxi(1, state.sorter_capacity())
+    var energy := 0.45 + load_ratio * 0.7 + (0.18 * sin(machine_phase) if running and not reduced_motion else 0.0)
+    machine_light.light_energy = lerpf(machine_light.light_energy, energy, 1.0 - exp(-delta * 7.0))
+    machine_status_material.emission_energy_multiplier = lerpf(machine_status_material.emission_energy_multiplier, energy, 1.0 - exp(-delta * 7.0))
     var previous_hint := hint.text
     hint.text = ""
     var actionable := false
@@ -1312,6 +1325,10 @@ func _update_focus(actionable: bool) -> void:
         focus_marker.hide()
         return
     focus_marker.position = focused.position + Vector3(0, 0.016, 0)
+    var service := state.service_category(int(focused.get_meta("sorting_chip")))
+    var tint: Color = QUALITY_COLORS.get(service, Color("#dabd84"))
+    focus_material.albedo_color = tint
+    focus_material.emission = tint
     focus_marker.show()
 
 func _update_station_fx(delta: float) -> void:
@@ -1390,14 +1407,18 @@ func _collect(id: int) -> int:
     return picked
 
 func _animate_pickup(id: int) -> void:
-    if DisplayServer.get_name() == "headless" or active_pickup_fx.size() >= 9:
+    if not Motion.enabled(self) or active_pickup_fx.size() >= 9:
         return
     var ghost := visuals.build(work, source_poses[id].origin, state.kind(id), false)
     active_pickup_fx.append(ghost)
     var destination := work.to_local(camera.global_position - camera.global_transform.basis.z * 0.35 - camera.global_transform.basis.y * 0.25)
     var tween := ghost.create_tween().set_parallel(true)
-    tween.tween_property(ghost, "position", destination, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
-    tween.tween_property(ghost, "scale", Vector3.ONE * 0.15, 0.16)
+    var origin := ghost.position
+    var apex := origin.lerp(destination, 0.45) + Vector3.UP * 0.16
+    tween.tween_method(func(t: float) -> void:
+        ghost.position = origin.lerp(apex, t).lerp(apex.lerp(destination, t), t), 0.0, 1.0, 0.22).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+    tween.tween_property(ghost, "rotation:y", ghost.rotation.y + TAU * 0.65, 0.22)
+    tween.tween_property(ghost, "scale", Vector3.ONE * 0.15, 0.22)
     tween.finished.connect(func() -> void:
         active_pickup_fx.erase(ghost)
         ghost.queue_free())
@@ -1611,11 +1632,20 @@ func _refresh_hud() -> void:
     var new_delivery := last_shift != state.shift or last_wave != state.wave
     Motion.range_to(progress_bar, state.shift_total(), state.shift_done(), new_delivery or not motion_ready)
     Motion.range_to(capacity_bar, state.capacity(), state.held.size(), not motion_ready)
+    if not new_delivery and last_progress >= 0 and state.shift_done() > last_progress and floori(float(state.shift_done()) / 100.0) > floori(float(last_progress) / 100.0):
+        Motion.pulse(progress_bar, Color(1.30, 1.45, 1.15), 0.5)
+    last_progress = state.shift_done()
     last_shift = state.shift
     last_wave = state.wave
+    if last_hand_counts.size() != State.VALUES.size():
+        last_hand_counts.resize(State.VALUES.size())
+        last_hand_counts.fill(0)
     for k in range(State.VALUES.size()):
         var count := state.matching(k)
         denomination_counts[k].text = "%s × %d" % [State.VALUES[k], count]
+        if count > last_hand_counts[k] and motion_ready:
+            Motion.pulse(denomination_counts[k], Color(1.35, 1.25, 1.05), 0.28)
+        last_hand_counts[k] = count
         Motion.fade(denomination_panels[k], count > 0, 0.12)
     Motion.fade(inventory_grid, not state.held.is_empty(), 0.14)
     _refresh_quality_hud()
@@ -1923,6 +1953,11 @@ func _on_sorting_motion_option(key: String) -> void:
 func _reset_board() -> void:
     quality_fx.reset()
     quality_previous.clear()
+    machine_phase = 0.0
+    machine_visual_speed = 0.0
+    last_hand_counts.clear()
+    last_progress = -1
+    bin_flash.fill(0.0)
     sorter_elapsed = 0.0
     for ghost in active_pickup_fx:
         if is_instance_valid(ghost):

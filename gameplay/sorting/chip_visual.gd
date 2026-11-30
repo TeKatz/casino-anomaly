@@ -50,6 +50,12 @@ func _init() -> void:
             _radial(side_radius, right, HEIGHT * 0.5),
             _radial(side_radius, left, HEIGHT * 0.5),
             Vector3(cos(a), 0, sin(a)))
+    # Fine concentric engraving, batched into the existing rim mesh.
+    for i in range(48):
+        var a := float(i) * TAU / 48.0
+        var b := float(i + 1) * TAU / 48.0
+        var y := HEIGHT * 0.5 + 0.0009
+        _quad(surface, _radial(0.0445, a, y), _radial(0.046, a, y), _radial(0.046, b, y), _radial(0.0445, b, y), Vector3.UP)
     rim_mesh = surface.commit()
 
 func _material(color: Color, roughness: float, metallic: float = 0.0) -> StandardMaterial3D:
@@ -57,6 +63,7 @@ func _material(color: Color, roughness: float, metallic: float = 0.0) -> Standar
     material.albedo_color = color
     material.roughness = roughness
     material.metallic = metallic
+    material.vertex_color_use_as_albedo = true
     return material
 
 func _radial(radius: float, angle: float, y: float) -> Vector3:

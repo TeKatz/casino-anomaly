@@ -301,6 +301,25 @@ func _run() -> void:
     if not large_job.is_shift_complete() or large_job.shift_done() != 2000 or large_job.completed_shifts != 1:
         _fail("Large shift completion failed")
         return
+    var expanded := State.new()
+    expanded.shift = 18
+    expanded.call("_reset_batch")
+    if expanded.shift_total() <= State._base_job_total(18, 0) or expanded.batch_size() != State.TOTAL or expanded.kinds.size() != State.TOTAL:
+        _fail("Expanded delivery must grow without increasing physical batch size")
+        return
+    var quota_sum := 0
+    for k in range(State.VALUES.size()):
+        quota_sum += expanded.quota(k)
+    if quota_sum != expanded.batch_size() or State.CONTRACT_TARGETS.size() != 14 or not expanded.contract_available(6) or expanded.contract_available(7):
+        _fail("Expanded quota or contract gating failed")
+        return
+    var old_v3 := State.new().snapshot()
+    old_v3["schema"] = 3
+    old_v3.erase("expansion_after")
+    var migration := State.new()
+    if not migration.restore(old_v3) or migration.snapshot()["schema"] != 4 or migration.expansion_after != 12:
+        _fail("V3 expansion migration failed")
+        return
     var restored := State.new()
     if not restored.restore(JSON.parse_string(JSON.stringify(snapshot))) or restored.snapshot() != snapshot or restored.wallet != state.wallet:
         _fail("JSON save round-trip failed")

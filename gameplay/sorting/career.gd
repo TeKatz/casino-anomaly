@@ -21,20 +21,29 @@ const QUESTS := [
     {"id":"cash_work", "target":15, "route":"cash"},
     {"id":"turbo", "target":1, "route":"shop", "upgrade":"turbo"},
     {"id":"industrial_sorter", "target":1, "route":"shop", "upgrade":"industrial_sorter"},
-    {"id":"director", "target":12, "route":"shift"}
+    {"id":"director", "target":12, "route":"shift"},
+    {"id":"freight", "target":1, "route":"shop", "upgrade":"freight_cart"},
+    {"id":"automation_master", "target":1, "route":"shop", "upgrade":"dual_channel"},
+    {"id":"veteran", "target":20, "route":"shift"},
+    {"id":"quality_master", "target":5000, "route":"quality"},
+    {"id":"collector_xl", "target":1, "route":"shop", "upgrade":"collector_max"},
+    {"id":"machine_master", "target":25000, "route":"machine"},
+    {"id":"executive", "target":35, "route":"shift"},
+    {"id":"chip_master", "target":150000, "route":"chips"},
+    {"id":"legend", "target":50, "route":"shift"}
 ]
 
 static func progress(state, quest: Dictionary) -> int:
     if quest.has("upgrade"):
         return 1 if state.upgrades.has(quest["upgrade"]) else 0
     match str(quest["id"]):
-        "first_chips", "packing_intro": return state.manual_total + state.machine_total
+        "first_chips", "packing_intro", "chip_master": return state.manual_total + state.machine_total
         "first_rack": return state.packed_total
         "first_cards": return state.cards_total
-        "first_shift", "director": return state.completed_shifts
-        "machine_work": return state.machine_total
+        "first_shift", "director", "veteran", "executive", "legend": return state.completed_shifts
+        "machine_work", "machine_master": return state.machine_total
         "quality_intro": return state.shift
-        "quality_work": return state.career_quality
+        "quality_work", "quality_master": return state.career_quality
         "dice_work": return state.side_totals[0]
         "cash_work": return state.side_totals[1]
     return 0
@@ -61,6 +70,8 @@ static func route(state, quest: Dictionary) -> String:
             return "shift" if state.is_complete() else "chips"
     if target == "pack" and state.ready_racks() == 0:
         return "shift" if state.is_complete() else "chips"
+    if state.is_complete() and target in ["chips", "quality", "machine"] and state.queued.is_empty():
+        return "shift"
     if target == "shift_number":
         return "shift"
     return target

@@ -8,6 +8,10 @@ func register_station(service: String, body: StaticBody3D, parts: Dictionary, la
     parts["body"] = body
     parts["label"] = label
     parts["samples"] = samples
+    var origins: Array[Vector3] = []
+    for sample in samples:
+        origins.append(sample.position)
+    parts["sample_origins"] = origins
     parts["remaining"] = 0.0
     parts["rejected"] = 0
     parts["amount"] = 0
@@ -60,9 +64,21 @@ func update(delta: float, reduced: bool = false) -> void:
             var position := sweep.position
             position.z = lerpf(-0.23, 0.26, smoothstep(0.0, 1.0, fposmod(progress * 2.4, 1.0)))
             sweep.position = position
-        for sample in entry["samples"]:
+        var samples: Array = entry["samples"]
+        for i in range(samples.size()):
+            var sample: Node3D = samples[i]
+            var origin: Vector3 = entry["sample_origins"][i]
             if not processing:
                 sample.hide()
+                sample.position = origin
+                sample.rotation.y = 0.0
+            elif sample.visible and not reduced:
+                var phase := clampf(progress / 0.72, 0.0, 1.0)
+                sample.position = origin + Vector3(0, sin(phase * PI) * 0.035, (phase - 0.5) * 0.09)
+                sample.rotation.y = phase * TAU * 0.35
+            elif reduced:
+                sample.position = origin
+                sample.rotation.y = 0.0
         var status: StandardMaterial3D = entry["status"]
         var lamp: StandardMaterial3D = entry["active"]
         var accent: Color = entry["accent"]
