@@ -434,8 +434,8 @@ func _run() -> void:
         _fail("Career waypoint or first objective missing")
         return
     var tray_labels: Array = scene.get("bin_labels")
-    for k in range(bins.size()):
-        if tray_labels[k].get_parent().get_parent() != bins[k] or bins[k].find_children("*", "Label3D", true, false).size() != 1:
+    for tray_index in range(bins.size()):
+        if tray_labels[tray_index].get_parent().get_parent() != bins[tray_index] or bins[tray_index].find_children("*", "Label3D", true, false).size() != 1:
             _fail("Tray needs exactly one integrated denomination display")
             return
     var first_kind: int = scene.get("state").kind(0)
