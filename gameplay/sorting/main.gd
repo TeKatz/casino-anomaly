@@ -5,6 +5,9 @@ const HallScene = preload("res://gameplay/casino/main.tscn")
 const PlayerScript = preload("res://gameplay/player.gd")
 const State = preload("res://gameplay/sorting/state.gd")
 const ChipVisual = preload("res://gameplay/sorting/chip_visual.gd")
+const ChipField = preload("res://gameplay/sorting/chip_field.gd")
+const SaveStore = preload("res://gameplay/sorting/save_store.gd")
+const SortingSfx = preload("res://gameplay/sorting/sorting_sfx.gd")
 const Controls = preload("res://gameplay/input_bindings.gd")
 const Loc = preload("res://gameplay/localization.gd")
 const ButtonSkin = preload("res://ui/luminous_button.gd")
@@ -53,8 +56,30 @@ var next_button: Button
 var sorter_elapsed := 0.0
 var shop_body: StaticBody3D
 var sorter_body: StaticBody3D
+var field := ChipField.new()
+var sfx := SortingSfx.new()
+var source_poses: Array[Transform3D] = []
+var source_shape := BoxShape3D.new()
+var source_groups: Dictionary = {}
+var save_enabled := false
+var save_dirty := false
+var save_clock := 0.0
+var save_status: Label
+var reset_dialog: ConfirmationDialog
+var preview_signature := ""
+var pickup_fx_count := 0
+var active_pickup_fx: Array[Node3D] = []
+var tool_preview: Node3D
+var cards: Array[StaticBody3D] = []
+var card_bins: Array[StaticBody3D] = []
+var card_sources: Array[Vector3] = []
+var card_labels: Array[Label3D] = []
+var card_status: Label
 
 func _ready() -> void:
+    save_enabled = DisplayServer.get_name() != "headless"
+    if save_enabled:
+        SaveStore.load_state(state)
     hall = HallScene.instantiate() as Node3D
     hall.name = "SortingHall"
     hall.set_meta("_sorting_mode", true)
@@ -82,12 +107,22 @@ func _ready() -> void:
     hall.add_child(work)
     gold = _material(Color("#c5a16b"), 0.4, 0.65)
     felt = _material(Color("#244839"), 0.95)
+    field.name = "ChipField"
+    work.add_child(field)
+    field.configure(visuals, state)
+    source_shape.size = Vector3(0.145, 0.042, 0.145)
+    add_child(sfx)
     _build_partition()
     _build_stations()
+    _sync_board(false)
     _build_equipment()
+    _build_cards()
+    _sync_cards()
     _build_player()
     _build_hud()
     _refresh_hud()
+    if state.is_complete():
+        _feedback("sorting.complete")
 
 func _material(color: Color, roughness: float, metallic: float = 0.0) -> StandardMaterial3D:
     var material := StandardMaterial3D.new()
@@ -171,27 +206,70 @@ func _work_light(x: float, z: float) -> void:
     lamp.omni_range = 4.1
     work.add_child(lamp)
 
+func _spawn_chip(at: Vector3, yaw: float, surface: String) -> void:
+    var id := chips.size()
+    var chip := StaticBody3D.new()
+    chip.name = "Chip_%04d" % id
+    chip.position = at
+    chip.collision_layer = 2
+    chip.collision_mask = 0
+    chip.set_meta("sorting_chip", id)
+    chip.set_meta("sorting_surface", surface)
+    var collision := CollisionShape3D.new()
+    collision.shape = source_shape
+    chip.add_child(collision)
+    work.add_child(chip)
+    chips.append(chip)
+    source_poses.append(Transform3D(Basis(Vector3.UP, yaw), at))
+    if not source_groups.has(surface):
+        source_groups[surface] = []
+    source_groups[surface].append(id)
+
 func _build_stations() -> void:
     var rng := RandomNumberGenerator.new()
     rng.seed = State.BATCH_SEED + 1
-    # Three independently reachable intake islands, 40 chips each. Cell
-    # jitter and yaw add disorder without overlapping click targets.
+    # 240 table chips: 80 per intake, 5 columns by 16 rows.
     for station in range(SOURCE_Z.size()):
         var z_center: float = SOURCE_Z[station]
         var source := _bench(Vector3(-3.55, 0.47, z_center))
         source.name = "SourceTable_%02d" % (station + 1)
         _station_sign("%s %02d" % [Loc.t("sorting.source", self), station + 1], Vector3(-4.18, 1.48, z_center), PI / 2.0)
         _work_light(-3.55, z_center)
-        for local_id in range(40):
-            var id := station * 40 + local_id
-            var x := -3.55 + (float(local_id % 5) - 2.0) * 0.185 + rng.randf_range(-0.012, 0.012)
-            var z := z_center + (floorf(float(local_id) / 5.0) - 3.5) * 0.35 + rng.randf_range(-0.055, 0.055)
-            var chip := _body(work, Vector3(x, 0.970, z), Vector3(0.15, 0.042, 0.15), 2)
-            chip.name = "Chip_%03d" % id
-            chip.set_meta("sorting_chip", id)
-            var visual := visuals.build(chip, Vector3.ZERO, state.kind(id))
-            visual.rotation.y = rng.randf_range(-PI, PI)
-            chips.append(chip)
+        for local_id in range(80):
+            var x := -3.55 + (float(local_id % 5) - 2.0) * 0.185 + rng.randf_range(-0.009, 0.009)
+            var z := z_center + (floorf(float(local_id) / 5.0) - 7.5) * 0.18 + rng.randf_range(-0.009, 0.009)
+            _spawn_chip(Vector3(x, 0.970, z), rng.randf_range(-PI, PI), "table_%d" % station)
+    # 120 chips in two low wooden intake crates, away from the floor patch.
+    for crate_id in range(2):
+        var cx := -1.85 if crate_id == 0 else 1.85
+        var crate := _body(work, Vector3(cx, 0.095, 0.10), Vector3(1.80, 0.19, 1.17))
+        crate.name = "IntakeCrate_%d" % crate_id
+        _box(crate, Vector3(0, -0.035, 0), Vector3(1.8, 0.12, 1.17), PANEL)
+        _box(crate, Vector3(0, 0.032, 0), Vector3(1.65, 0.025, 1.01), felt)
+        for side in [-1.0, 1.0]:
+            _box(crate, Vector3(side * 0.865, 0.035, 0), Vector3(0.07, 0.18, 1.17), WOOD)
+            _box(crate, Vector3(0, 0.035, side * 0.55), Vector3(1.65, 0.18, 0.07), WOOD)
+        # Collider top must not block a ray toward the chips on the inset.
+        var shape_node := crate.get_child(0) as CollisionShape3D
+        var shape := BoxShape3D.new()
+        shape.size = Vector3(1.8, 0.13, 1.17)
+        shape_node.shape = shape
+        shape_node.position.y = -0.03
+        for local_id in range(60):
+            var x := cx + (float(local_id % 10) - 4.5) * 0.163 + rng.randf_range(-0.005, 0.005)
+            var z := 0.10 + (floorf(float(local_id) / 10.0) - 2.5) * 0.16 + rng.randf_range(-0.005, 0.005)
+            _spawn_chip(Vector3(x, 0.152, z), rng.randf_range(-PI, PI), "crate_%d" % crate_id)
+    # 840 floor chips across the clear entry aisle. Jittered cells keep
+    # the proxies individually selectable; carpet and wood have different heights.
+    for row in range(35):
+        for col in range(24):
+            var x := (float(col) - 11.5) * 0.18 + rng.randf_range(-0.012, 0.012)
+            var z := 1.65 + float(row) * 0.29 + rng.randf_range(-0.085, 0.085)
+            var y := 0.047 if absf(x) <= 1.57 else 0.019
+            _spawn_chip(Vector3(x, y, z), rng.randf_range(-PI, PI), "floor")
+    assert(chips.size() == State.TOTAL)
+
+
     for station in range(TARGET_Z.size()):
         var z_center: float = TARGET_Z[station]
         var target := _bench(Vector3(3.55, 0.47, z_center), 3.6)
@@ -215,26 +293,35 @@ func _build_stations() -> void:
             bin.add_child(pile)
             stacks.append(pile)
             bins.append(bin)
-            # Four stacks of five, low enough to keep the tray target clear.
-            for index in range(4):
-                var sx := (float(index % 2) - 0.5) * 0.25
-                var sz := (floorf(float(index) / 2.0) - 0.5) * 0.28
-                _box(bin, Vector3(sx, -0.034, sz), Vector3(0.18, 0.008, 0.19), felt)
+            # Twenty lanes of ten chips fit inside each original tray.
+            for index in range(20):
+                var sx := (float(index % 4) - 1.5) * 0.18
+                var sz := (floorf(float(index) / 4.0) - 2.0) * 0.17
+                _box(bin, Vector3(sx, -0.034, sz), Vector3(0.15, 0.008, 0.15), felt)
             bin_labels.append(_sign(bin, "", Vector3(0.30, 0.25, 0), -PI / 2.0, 0.0025))
 
-func _stack_chip(k: int, index: int) -> void:
-    var stack_id := floori(float(index) / 5.0)
-    var height := index % 5
-    var x := (float(stack_id % 2) - 0.5) * 0.25
-    var z := (floorf(float(stack_id) / 2.0) - 0.5) * 0.28
-    var visual := visuals.build(stacks[k], Vector3(x, -0.019 + float(height) * 0.022, z), k, true)
-    # Only the top face needs a denomination label; bury previous labels.
-    if height > 0:
-        var previous := stacks[k].get_child(index - 1) as Node3D
-        for child in previous.get_children():
-            if child is Label3D:
-                child.hide()
-    visual.rotation.y = float(index % 3) * 0.1
+func _stack_chip(id: int, k: int, index: int) -> void:
+    var stack_id := floori(float(index) / 10.0)
+    var height := index % 10
+    var x := (float(stack_id % 4) - 1.5) * 0.18
+    var z := (floorf(float(stack_id) / 4.0) - 2.0) * 0.17
+    var at := bins[k].position + Vector3(x, -0.019 + float(height) * 0.022, z)
+    field.set_chip(id, Transform3D(Basis(Vector3.UP, float(index % 3) * 0.1), at))
+
+func _sync_board(reconfigure: bool = true) -> void:
+    if reconfigure:
+        field.configure(visuals, state)
+    for id in range(chips.size()):
+        var available := not state.sorted.has(id) and not state.held.has(id) and not state.queued.has(id)
+        chips[id].visible = available
+        chips[id].collision_layer = 2 if available else 0
+        field.set_chip(id, source_poses[id], available)
+    var positions: Array[int] = [0, 0, 0, 0, 0, 0]
+    for id in state.sorted:
+        var k: int = state.kind(id)
+        _stack_chip(id, k, positions[k])
+        positions[k] += 1
+
 
 func _build_equipment() -> void:
     var shop := _body(work, Vector3(3.55, 0.61, 0.75), Vector3(1.05, 1.22, 1.24), 3)
@@ -278,16 +365,111 @@ func _build_equipment() -> void:
     _work_light(3.55, 0.75)
     _work_light(-3.55, 0.62)
 
+func _build_cards() -> void:
+    var source := _bench(Vector3(-3.55, 0.47, -2.95), 2.4)
+    source.name = "CardIntake"
+    var target := _bench(Vector3(3.55, 0.47, -2.95), 2.4)
+    target.name = "CardSorting"
+    _station_sign(Loc.t("sorting.card_source", self), Vector3(-4.18, 1.48, -2.95), PI / 2.0)
+    _station_sign(Loc.t("sorting.card_trays", self), Vector3(4.18, 1.48, -2.95), -PI / 2.0)
+    _work_light(-3.55, -2.95)
+    _work_light(3.55, -2.95)
+    var order: Array[int] = []
+    for id in range(State.CARD_IDS.size()):
+        order.append(id)
+    var rng := RandomNumberGenerator.new()
+    rng.seed = State.BATCH_SEED + 44
+    for i in range(order.size() - 1, 0, -1):
+        var j := rng.randi_range(0, i)
+        var old := order[i]
+        order[i] = order[j]
+        order[j] = old
+    for id in range(State.CARD_IDS.size()):
+        var cell := order.find(id)
+        var at := Vector3(-3.55 + (float(cell % 4) - 1.5) * 0.23, 0.965,
+            -2.95 + (floorf(float(cell) / 4.0) - 1.5) * 0.44)
+        var body := _body(work, at, Vector3(0.20, 0.040, 0.29), 2)
+        body.name = "PlayingCard_%02d" % id
+        body.set_meta("sorting_card", id)
+        var path := "res://models/playing_cards/individual/card_%02d.gltf" % State.CARD_IDS[id]
+        var model := load(path) as PackedScene
+        if model != null:
+            var card := model.instantiate() as Node3D
+            card.scale = Vector3.ONE * 0.32
+            card.rotation.y = rng.randf_range(-0.15, 0.15)
+            body.add_child(card)
+        else:
+            _box(body, Vector3.ZERO, Vector3(0.16, 0.003, 0.25), _material(Color("#f4e7cf"), 0.8))
+            var label := _sign(body, state.card_name(id), Vector3(0, 0.004, 0), 0.0, 0.0014)
+            label.rotation.x = -PI / 2.0
+            label.modulate = Color("#401b1c")
+        cards.append(body)
+        card_sources.append(at)
+    for k in range(State.CARD_SUITS.size()):
+        var z := -2.95 + (float(k) - 1.5) * 0.52
+        var tray := _body(work, Vector3(3.55, 1.015, z), Vector3(0.84, 0.12, 0.48), 2)
+        tray.name = "CardTray_%d" % k
+        tray.set_meta("sorting_card_bin", k)
+        _box(tray, Vector3(0, -0.035, 0), Vector3(0.84, 0.045, 0.48), PANEL)
+        _box(tray, Vector3(0, -0.008, 0), Vector3(0.76, 0.012, 0.40), felt)
+        for side in [-1.0, 1.0]:
+            _box(tray, Vector3(side * 0.40, 0.015, 0), Vector3(0.035, 0.06, 0.48), gold)
+            _box(tray, Vector3(0, 0.015, side * 0.22), Vector3(0.76, 0.06, 0.035), gold)
+        card_bins.append(tray)
+        card_labels.append(_sign(tray, "", Vector3(0.31, 0.19, 0), -PI / 2.0, 0.0022))
+
+func _sync_cards() -> void:
+    for id in range(cards.size()):
+        cards[id].position = card_sources[id]
+        cards[id].visible = id != state.card_held
+        cards[id].collision_layer = 0 if id == state.card_held else 2
+    var counts: Array[int] = [0, 0, 0, 0]
+    for id in state.card_sorted:
+        var k: int = state.card_kind(id)
+        cards[id].position = card_bins[k].position + Vector3(0, 0.008 + float(counts[k]) * 0.005, 0)
+        cards[id].collision_layer = 0
+        counts[k] += 1
+    for k in range(card_labels.size()):
+        card_labels[k].text = "%s  %d/4" % [State.CARD_SUITS[k], counts[k]]
+        card_labels[k].modulate = Color("#8be4a5") if counts[k] == 4 else Color("#f5e3b9")
+
 func _refresh_held_preview() -> void:
     if not is_instance_valid(held_preview):
         return
+    var signature := str(state.held) + str(state.upgrades.keys())
+    if signature == preview_signature:
+        return
+    preview_signature = signature
     for child in held_preview.get_children():
         held_preview.remove_child(child)
         child.queue_free()
     for i in range(mini(state.held.size(), 5)):
         var visual := visuals.build(held_preview, Vector3(float(i) * 0.035, float(i) * 0.024, -float(i) * 0.005), state.kind(state.held[i]))
         visual.rotation.y = float(i) * 0.24
+    _refresh_tool_preview()
 
+func _refresh_tool_preview() -> void:
+    if not is_instance_valid(tool_preview):
+        return
+    for child in tool_preview.get_children():
+        tool_preview.remove_child(child)
+        child.queue_free()
+    var metal := _material(Color("#68717a"), 0.38, 0.6)
+    var rubber := _material(Color("#302b28"), 0.8)
+    if state.upgrades.has("vacuum"):
+        _box(tool_preview, Vector3(0, 0, 0), Vector3(0.15, 0.12, 0.26), metal)
+        _box(tool_preview, Vector3(0, 0, -0.20), Vector3(0.08, 0.07, 0.20), rubber)
+        _box(tool_preview, Vector3(0, 0, -0.34), Vector3(0.22, 0.055, 0.11), metal)
+    elif state.upgrades.has("scoop"):
+        var width := 0.22 if state.upgrades.has("wide_scoop") else 0.15
+        _box(tool_preview, Vector3(0, 0, -0.13), Vector3(width, 0.025, 0.18), metal)
+        for side in [-1.0, 1.0]:
+            _box(tool_preview, Vector3(side * width * 0.48, 0.03, -0.13), Vector3(0.018, 0.07, 0.18), metal)
+        _box(tool_preview, Vector3(0, 0.025, 0.04), Vector3(0.055, 0.055, 0.18), rubber)
+    elif state.upgrades.has("pouch"):
+        var width := 0.24 if state.upgrades.has("basket") else 0.17
+        _box(tool_preview, Vector3(0, -0.025, 0), Vector3(width, 0.10, 0.16), rubber)
+        _box(tool_preview, Vector3(0, 0.025, 0), Vector3(width * 0.85, 0.012, 0.13), gold)
 
 func _build_player() -> void:
     player = CharacterBody3D.new()
@@ -315,6 +497,11 @@ func _build_player() -> void:
     held_preview.rotation.x = PI / 3.0
     held_preview.scale = Vector3.ONE * 0.82
     camera.add_child(held_preview)
+    tool_preview = Node3D.new()
+    tool_preview.name = "EquipmentPreview"
+    tool_preview.position = Vector3(-0.26, -0.27, -0.62)
+    tool_preview.rotation.x = -0.12
+    camera.add_child(tool_preview)
 
 func _label(parent: Control, text: String, size: int) -> Label:
     var label := Label.new()
@@ -369,6 +556,8 @@ func _build_hud() -> void:
     top.add_child(progress_bar)
     hand = _label(top, "", 16)
     economy_label = _label(top, "", 16)
+    card_status = _label(top, "", 15)
+    save_status = _label(top, Loc.t("sorting.save_enabled", self), 13)
     var center := CenterContainer.new()
     center.mouse_filter = Control.MOUSE_FILTER_IGNORE
     root.add_child(center)
@@ -401,10 +590,18 @@ func _build_hud() -> void:
     var title := _label(menu, Loc.t("sorting.pause", self), 26)
     title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     _pause_button(menu, "sorting.resume", _set_paused.bind(false))
-    _pause_button(menu, "sorting.restart_session", _restart)
+    _pause_button(menu, "sorting.restart_session", _confirm_reset)
     _pause_button(menu, "sorting.menu", _return_to_menu)
     pause_overlay.hide()
     _build_shop(root)
+    reset_dialog = ConfirmationDialog.new()
+    reset_dialog.title = Loc.t("sorting.reset_title", self)
+    reset_dialog.dialog_text = Loc.t("sorting.reset_warning", self)
+    reset_dialog.confirmed.connect(_restart)
+    root.add_child(reset_dialog)
+
+func _confirm_reset() -> void:
+    reset_dialog.popup_centered()
 
 func _build_shop(root: Control) -> void:
     shop_overlay = ColorRect.new()
@@ -463,12 +660,16 @@ func _set_shop(value: bool) -> void:
     shop_overlay.visible = value
     player.call("set_interaction_locked", value)
     held_preview.visible = not value
+    if is_instance_valid(tool_preview):
+        tool_preview.visible = not value
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if value else Input.MOUSE_MODE_CAPTURED
     if value:
         _refresh_shop()
 
 func _buy(id: String) -> void:
     if shop_open and state.buy(id):
+        _mark_dirty()
+        sfx.play_event("buy")
         _refresh_hud()
         _refresh_shop()
 
@@ -502,10 +703,14 @@ func _physics_process(delta: float) -> void:
         sorter_elapsed = 0.0
 
 func _process(delta: float) -> void:
+    if save_dirty:
+        save_clock += delta
+        if save_clock >= 1.0:
+            _flush_save()
     if paused_for_sorting or shop_open or not is_instance_valid(camera):
         return
     if not state.queued.is_empty():
-        machine_rotor.rotate_y(delta * (8.0 if state.upgrades.has("turbo") else 3.5))
+        machine_rotor.rotate_y(delta * (14.0 if state.upgrades.has("industrial_sorter") else (8.0 if state.upgrades.has("turbo") else 3.5)))
     hint.text = ""
     var actionable := false
     if is_instance_valid(focused):
@@ -518,6 +723,13 @@ func _process(delta: float) -> void:
             var k := int(focused.get_meta("sorting_bin"))
             hint.text = Loc.t("sorting.bin", self) % State.VALUES[k]
             actionable = state.matching(k) > 0
+        elif focused.has_meta("sorting_card"):
+            hint.text = Loc.t("sorting.card_pick", self) % state.card_name(int(focused.get_meta("sorting_card")))
+            actionable = state.card_held < 0
+        elif focused.has_meta("sorting_card_bin"):
+            var suit := int(focused.get_meta("sorting_card_bin"))
+            hint.text = Loc.t("sorting.card_deposit", self) % State.CARD_SUITS[suit]
+            actionable = state.card_kind(state.card_held) == suit
         elif focused.has_meta("sorting_shop"):
             hint.text = Loc.t("sorting.shop_open", self)
             actionable = true
@@ -561,9 +773,14 @@ func _pick_one(id: int) -> bool:
         return false
     chips[id].hide()
     chips[id].collision_layer = 0
+    field.show_chip(id, false)
+    if pickup_fx_count < 3:
+        _animate_pickup(id)
+        pickup_fx_count += 1
     return true
 
 func _collect(id: int) -> int:
+    pickup_fx_count = 0
     if not _pick_one(id):
         return 0
     var picked := 1
@@ -572,7 +789,8 @@ func _collect(id: int) -> int:
         return picked
     var center := chips[id].position
     var candidates: Array[int] = []
-    for other in range(chips.size()):
+    var group: Array = source_groups.get(str(chips[id].get_meta("sorting_surface")), [])
+    for other in group:
         if chips[other].collision_layer == 2 and chips[other].position.distance_to(center) <= radius:
             candidates.append(other)
     candidates.sort_custom(func(a: int, b: int) -> bool:
@@ -584,10 +802,40 @@ func _collect(id: int) -> int:
             picked += 1
     return picked
 
+func _animate_pickup(id: int) -> void:
+    if DisplayServer.get_name() == "headless" or active_pickup_fx.size() >= 9:
+        return
+    var ghost := visuals.build(work, source_poses[id].origin, state.kind(id), false)
+    active_pickup_fx.append(ghost)
+    var destination := work.to_local(camera.global_position - camera.global_transform.basis.z * 0.35 - camera.global_transform.basis.y * 0.25)
+    var tween := ghost.create_tween().set_parallel(true)
+    tween.tween_property(ghost, "position", destination, 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+    tween.tween_property(ghost, "scale", Vector3.ONE * 0.15, 0.16)
+    tween.finished.connect(func() -> void:
+        active_pickup_fx.erase(ghost)
+        ghost.queue_free())
+
 func _interact(target: StaticBody3D) -> void:
     if target == null:
         return
-    if target.has_meta("sorting_shop"):
+    if target.has_meta("sorting_card"):
+        if state.card_pick(int(target.get_meta("sorting_card"))):
+            _sync_cards()
+            _mark_dirty()
+            sfx.play_event("pick")
+            _refresh_hud()
+        else:
+            _feedback("sorting.card_hand_full")
+    elif target.has_meta("sorting_card_bin"):
+        if state.card_deposit(int(target.get_meta("sorting_card_bin"))) >= 0:
+            _sync_cards()
+            _mark_dirty()
+            sfx.play_event("deposit")
+            _refresh_hud()
+            _feedback("sorting.cards_done" if state.card_sorted.size() == State.CARD_IDS.size() else "sorting.card_sorted")
+        else:
+            _feedback("sorting.card_wrong")
+    elif target.has_meta("sorting_shop"):
         _set_shop(true)
     elif target.has_meta("sorting_machine"):
         if not state.upgrades.has("sorter"):
@@ -596,12 +844,16 @@ func _interact(target: StaticBody3D) -> void:
             _feedback("sorting.need_chip")
         else:
             var count := state.enqueue()
+            _mark_dirty()
+            sfx.play_event("deposit")
             _refresh_hud()
             _feedback("sorting.queued", count)
     elif target.has_meta("sorting_chip"):
         var id := int(target.get_meta("sorting_chip"))
         var count := _collect(id)
         if count > 0:
+            _mark_dirty()
+            sfx.play_event("pick")
             _refresh_hud()
             _feedback("sorting.collected", count)
         elif state.held.size() >= state.capacity():
@@ -617,7 +869,9 @@ func _interact(target: StaticBody3D) -> void:
                 _feedback("sorting.wrong")
                 return
             for i in range(moved.size()):
-                _stack_chip(k, first + i)
+                _stack_chip(moved[i], k, first + i)
+            _mark_dirty()
+            sfx.play_event("deposit")
             _refresh_hud()
             _feedback("sorting.complete" if state.is_complete() else "sorting.batch", moved.size())
 
@@ -626,7 +880,9 @@ func _sort_one() -> void:
     if id < 0:
         return
     var k := state.kind(id)
-    _stack_chip(k, state.counts[k] - 1)
+    _stack_chip(id, k, state.counts[k] - 1)
+    _mark_dirty()
+    sfx.play_event("deposit", true)
     _refresh_hud()
     if state.is_complete():
         _feedback("sorting.complete")
@@ -636,7 +892,13 @@ func _return_chip() -> void:
     for id in ids:
         chips[id].show()
         chips[id].collision_layer = 2
-    if not ids.is_empty():
+        field.set_chip(id, source_poses[id])
+    var returned_card := state.card_return()
+    if returned_card >= 0:
+        _sync_cards()
+    if not ids.is_empty() or returned_card >= 0:
+        _mark_dirty()
+        sfx.play_event("return")
         _refresh_hud()
         _feedback("sorting.returned")
 
@@ -655,6 +917,9 @@ func _refresh_hud() -> void:
         bin_labels[k].text = "%s  |  %d / %d" % [State.VALUES[k], state.counts[k], State.PER_KIND]
         bin_labels[k].modulate = Color("#8be4a5") if state.counts[k] == State.PER_KIND else Color("#f5e3b9")
     economy_label.text = Loc.t("sorting.economy", self) % [state.shift, state.wallet, state.queued.size()]
+    card_status.text = Loc.t("sorting.cards_progress", self) % [state.card_sorted.size(), State.CARD_IDS.size()]
+    if state.card_held >= 0:
+        card_status.text += "  ·  " + state.card_name(state.card_held)
     if state.upgrades.has("sorter"):
         machine_label.text = Loc.t("sorting.machine_count", self) % state.queued.size()
         machine_light.light_color = Color("#83e7a4") if state.queued.is_empty() else Color("#ffcf76")
@@ -667,7 +932,7 @@ func _refresh_hud() -> void:
 
 func _feedback(key: String, count: int = 0) -> void:
     message.text = Loc.t(key, self) % count if key in ["sorting.batch", "sorting.collected", "sorting.queued"] else Loc.t(key, self)
-    message.modulate = Color("#f3aa97") if key in ["sorting.wrong", "sorting.full_hand", "sorting.need_chip", "sorting.machine_locked"] else Color("#a5e8b3")
+    message.modulate = Color("#f3aa97") if key in ["sorting.wrong", "sorting.full_hand", "sorting.need_chip", "sorting.machine_locked", "sorting.card_wrong", "sorting.card_hand_full"] else Color("#a5e8b3")
     message_until = Time.get_ticks_msec() + 2600
 
 
@@ -676,31 +941,46 @@ func _set_paused(value: bool) -> void:
     pending_interact = false
     if is_instance_valid(held_preview):
         held_preview.visible = not value
+    if is_instance_valid(tool_preview):
+        tool_preview.visible = not value
     player.call("set_interaction_locked", value)
     pause_overlay.visible = value
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if value else Input.MOUSE_MODE_CAPTURED
 
 func _reset_board() -> void:
     sorter_elapsed = 0.0
-    for id in range(chips.size()):
-        var chip := chips[id]
-        for child in chip.get_children():
-            if child is Node3D and not child is CollisionShape3D:
-                chip.remove_child(child)
-                child.queue_free()
-        var visual := visuals.build(chip, Vector3.ZERO, state.kind(id))
-        visual.rotation.y = float(id % 19) * 0.33
-        chip.show()
-        chip.collision_layer = 2
-    for pile in stacks:
-        for child in pile.get_children():
-            pile.remove_child(child)
-            child.queue_free()
+    for ghost in active_pickup_fx:
+        if is_instance_valid(ghost):
+            ghost.queue_free()
+    active_pickup_fx.clear()
+    _sync_board()
+    _sync_cards()
     player.position = Vector3(0, 0.06, 11)
     player.rotation = Vector3.ZERO
     camera.rotation = Vector3.ZERO
     message.text = ""
+    _mark_dirty()
     _refresh_hud()
+    _flush_save()
+
+func _mark_dirty() -> void:
+    if save_enabled:
+        save_dirty = true
+
+func _flush_save() -> void:
+    if not save_enabled or not save_dirty:
+        return
+    save_clock = 0.0
+    if SaveStore.save_state(state):
+        save_dirty = false
+        if is_instance_valid(save_status):
+            save_status.text = Loc.t("sorting.saved", self)
+    elif is_instance_valid(save_status):
+        save_status.text = Loc.t("sorting.save_failed", self)
+
+func _exit_tree() -> void:
+    _flush_save()
+
 
 func _next_shift() -> void:
     if not shop_open or not state.next_shift():
@@ -715,5 +995,6 @@ func _restart() -> void:
     _set_paused(false)
 
 func _return_to_menu() -> void:
+    _flush_save()
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
     get_tree().change_scene_to_file("res://ui/menu.tscn")

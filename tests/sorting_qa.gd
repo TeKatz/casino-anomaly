@@ -1,6 +1,7 @@
 extends SceneTree
 
 const State = preload("res://gameplay/sorting/state.gd")
+const SaveStore = preload("res://gameplay/sorting/save_store.gd")
 
 func _initialize() -> void:
     call_deferred("_run")
@@ -44,8 +45,8 @@ func _run() -> void:
         if not state.pick(i) or state.deposit(state.kind(i)).size() != 1 or state.pick(i):
             _fail("Chip lost or counted twice")
             return
-    if not state.is_complete() or state.counts != [20, 20, 20, 20, 20, 20]:
-        _fail("Expected exactly twenty chips per tray")
+    if not state.is_complete() or state.counts != [200, 200, 200, 200, 200, 200]:
+        _fail("Expected exactly 200 chips per tray")
         return
     if state.wallet != State.TOTAL * State.PAY + State.SHIFT_BONUS or state.completed_shifts != 1:
         _fail("Shift payout or completion bonus incorrect")
@@ -69,6 +70,39 @@ func _run() -> void:
         return
     if state.process_one() != 0 or state.process_one() != 1 or state.process_one() != 2 or state.process_one() != -1 or state.wallet != retained_wallet + 3 * State.PAY:
         _fail("Sorter must process each chip exactly once and pay once")
+        return
+    # A realistic economy, held chips, queued chips and optional cards
+    # survive round-trip JSON and disk backup recovery without double credit.
+    if not state.pick(3) or state.enqueue() != 1 or not state.pick(4) or not state.card_pick(0) or state.card_deposit(1) != -1 or state.card_deposit(0) != 0 or not state.card_pick(7):
+        _fail("Save fixture or suit sorting failed")
+        return
+    var snapshot: Dictionary = state.snapshot()
+    var restored := State.new()
+    if not restored.restore(JSON.parse_string(JSON.stringify(snapshot))) or restored.snapshot() != snapshot or restored.wallet != state.wallet:
+        _fail("JSON save round-trip failed")
+        return
+    var bad: Dictionary = snapshot.duplicate(true)
+    bad["held"] = [3]
+    if restored.restore(bad) or restored.snapshot() != snapshot:
+        _fail("Corrupt overlapping inventory accepted or mutated state")
+        return
+    var path := "user://sorting_qa_%d.json" % Time.get_ticks_usec()
+    if not SaveStore.save_state(state, path) or not SaveStore.save_state(state, path):
+        _fail("Independent disk save failed")
+        return
+    var file := FileAccess.open(path, FileAccess.WRITE)
+    if file == null:
+        _fail("Could not corrupt test save")
+        return
+    file.store_string("invalid json")
+    file.close()
+    var disk := State.new()
+    var recovered := SaveStore.load_state(disk, path)
+    for suffix in ["", ".bak", ".tmp"]:
+        if FileAccess.file_exists(path + suffix):
+            DirAccess.remove_absolute(ProjectSettings.globalize_path(path + suffix))
+    if not recovered or disk.snapshot() != snapshot or disk.wallet != state.wallet:
+        _fail("Backup recovery failed")
         return
     state.reset()
     if state.wallet != 0 or state.capacity() != State.CAPACITY or not state.upgrades.is_empty() or state.shift != 1 or not state.queued.is_empty():
@@ -95,14 +129,15 @@ func _run() -> void:
         return
     var chips: Array = scene.get("chips")
     var bins: Array = scene.get("bins")
-    var stacks: Array = scene.get("stacks")
-    if chips.size() != State.TOTAL or bins.size() != State.VALUES.size():
+    var field = scene.get("field")
+    var groups: Dictionary = scene.get("source_groups")
+    if chips.size() != State.TOTAL or bins.size() != State.VALUES.size() or field.batch_count != 24 or groups["floor"].size() != 840 or groups["crate_0"].size() != 60 or groups["table_0"].size() != 80:
         _fail("Physical chip/tray count wrong")
         return
     var first_kind: int = scene.get("state").kind(0)
     scene.call("_interact", chips[0])
     scene.call("_interact", bins[(first_kind + 1) % State.VALUES.size()])
-    if chips[0].visible or int(chips[0].collision_layer) != 0 or scene.get("state").held != [0]:
+    if chips[0].visible or field.is_chip_visible(0) or int(chips[0].collision_layer) != 0 or scene.get("state").held != [0]:
         _fail("Wrong physical tray must retain held chip")
         return
     var second_id := -1
@@ -115,7 +150,7 @@ func _run() -> void:
         return
     scene.call("_interact", chips[second_id])
     scene.call("_interact", bins[first_kind])
-    if scene.get("state").sorted.size() != 2 or stacks[first_kind].get_child_count() != 2:
+    if scene.get("state").sorted.size() != 2 or not field.is_chip_visible(0) or not field.is_chip_visible(second_id) or field.transforms[0].origin.distance_to(bins[first_kind].position) > 0.6:
         _fail("Physical batch sorting or visible stack failed")
         return
     var live = scene.get("state")
@@ -136,8 +171,22 @@ func _run() -> void:
     if live.sorted.size() != 3 or not live.queued.is_empty() or live.wallet != 100 - 90 + State.PAY:
         _fail("Physical sorter output or credit failed")
         return
+    var cards: Array = scene.get("cards")
+    var card_bins: Array = scene.get("card_bins")
+    if cards.size() != 16 or card_bins.size() != 4:
+        _fail("Missing physical card task")
+        return
+    scene.call("_interact", cards[0])
+    scene.call("_interact", card_bins[1])
+    if live.card_held != 0 or cards[0].visible:
+        _fail("Wrong card tray accepted")
+        return
+    scene.call("_interact", card_bins[0])
+    if not live.card_sorted.has(0) or not cards[0].visible or cards[0].collision_layer != 0:
+        _fail("Card deposit failed")
+        return
     scene.call("_restart")
-    if not chips[0].visible or not chips[second_id].visible or scene.get("state").sorted.size() != 0 or stacks[first_kind].get_child_count() != 0:
+    if not chips[0].visible or not chips[second_id].visible or scene.get("state").sorted.size() != 0 or not field.is_chip_visible(0) or field.transforms[0].origin != chips[0].position or not live.card_sorted.is_empty():
         _fail("Physical reset failed")
         return
     print("Casino Anomaly independent sorting QA PASS")
