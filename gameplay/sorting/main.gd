@@ -376,7 +376,7 @@ func _sync_special_marker(id: int, available: bool) -> void:
         special_labels[id] = marker
     if special_labels.has(id):
         var marker: Label3D = special_labels[id]
-        marker.text = condition_name
+        marker.text = {"Dirty": "D", "Suspect": "?", "Damaged": "!", "Foreign": "F", "VIP": "VIP", "Commemorative": "★"}.get(condition_name, condition_name)
         marker.modulate = Color("#ecc76f") if condition_name in ["VIP", "Commemorative"] else Color("#ffb992")
         marker.visible = available
 
@@ -735,9 +735,9 @@ func _build_shop(root: Control) -> void:
     var tabs := TabContainer.new()
     tabs.custom_minimum_size = Vector2(700, 420)
     stack.add_child(tabs)
-    for category in ["Transport", "Collection", "Automation", "Services", "Workspace"]:
+    for category in ["Transport", "Collection", "Automation", "Services", "Workspace", "Cosmetics"]:
         var scroll := ScrollContainer.new()
-        scroll.name = category
+        scroll.name = Loc.t("sorting.content.category." + category, self)
         scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
         tabs.add_child(scroll)
         var grid := GridContainer.new()
@@ -753,23 +753,23 @@ func _build_shop(root: Control) -> void:
             var card := UI.panel(grid, false, 8)
             card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
             var content := UI.column(card, 4)
-            UI.label(content, str(spec["name"]), 16)
-            var description := UI.label(content, str(spec["desc"]), 13, UI.MUTED)
+            UI.label(content, Loc.t("sorting.content.name." + str(id), self), 16)
+            var description := UI.label(content, Loc.t("sorting.content.desc." + str(id), self), 13, UI.MUTED)
             description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
             shop_status[id] = UI.label(content, "", 12, UI.MUTED)
             var button := UI.button(content, "", "install", _buy.bind(str(id)), "green")
             button.custom_minimum_size.y = 36
             shop_buttons[id] = button
     var jobs := UI.column(tabs, 12)
-    jobs.name = "Contracts"
-    UI.label(jobs, "Optional shift contracts — no time limit", 17, UI.GOLD)
+    jobs.name = Loc.t("sorting.content.contracts", self)
+    UI.label(jobs, Loc.t("sorting.content.contract.subtitle", self), 17, UI.GOLD)
     for index in range(State.CONTRACT_TARGETS.size()):
         var button := UI.button(jobs, "", "credits", _claim_contract.bind(index), "green")
         contract_buttons.append(button)
-    UI.label(jobs, "Claim completed contracts before starting the next shift.", 13, UI.MUTED)
+    UI.label(jobs, Loc.t("sorting.content.contract.footer", self), 13, UI.MUTED)
     var stats := UI.column(tabs, 12)
-    stats.name = "Milestones"
-    UI.label(stats, "Lifetime career statistics", 20, UI.GOLD)
+    stats.name = Loc.t("sorting.content.milestones", self)
+    UI.label(stats, Loc.t("sorting.content.stats.title", self), 20, UI.GOLD)
     milestone_label = UI.label(stats, "", 16)
     UI.divider(stack)
     var footer := UI.row(stack, 12)
@@ -787,20 +787,20 @@ func _claim_contract(index: int) -> void:
         _refresh_shop()
 
 func _refresh_shop() -> void:
-    shop_summary.text = "Lv %d · %s  |  %s  ·  %d chips" % [state.staff_level(), state.staff_rank(), state.shift_type(), state.shift_total()]
+    shop_summary.text = Loc.t("sorting.content.summary", self) % [state.staff_level(), Loc.t("sorting.content.rank." + state.staff_rank(), self), Loc.t("sorting.content.shift." + state.shift_type(), self), state.shift_total()]
     for index in range(contract_buttons.size()):
         var button := contract_buttons[index]
         var goal: int = state.contract_target(index)
         var done: int = state.contract_progress(index)
-        button.text = "%s   %d/%d   ·   %s" % [["Manual sorting", "25-value chips", "Complete card set", "Quality control", "Rack packaging", "Side workshop"][index], mini(done, goal), goal, "Claimed" if state.claimed.has(index) else ("+%d CR" % state.contract_reward(index) if state.contract_available(index) else "Locked")]
+        button.text = "%s   %d/%d   ·   %s" % [Loc.t("sorting.content.contract.%d" % index, self), mini(done, goal), goal, Loc.t("sorting.content.claimed", self) if state.claimed.has(index) else ("+%d CR" % state.contract_reward(index) if state.contract_available(index) else Loc.t("sorting.content.locked", self))]
         button.disabled = state.claimed.has(index) or done < goal or not state.contract_available(index)
     var total := state.manual_total + state.machine_total
-    var lines: Array[String] = ["Earned: %d CR   |   Shifts completed: %d" % [state.lifetime_earned, state.completed_shifts]]
-    lines.append("Manual: %d   |   Machine: %d   |   Cards: %d" % [state.manual_total, state.machine_total, state.cards_total])
-    lines.append("Racks: %d   |   Decks: %d   |   Dice: %d   |   Notes: %d" % [state.packed_total, state.decks_total, state.side_totals[0], state.side_totals[1]])
-    lines.append("Rejected: %d   |   VIP: %d   |   Collectibles: %d" % [state.rejected_total, state.vip_total, state.collectibles_total])
+    var lines: Array[String] = [Loc.t("sorting.content.stats.earned", self) % [state.lifetime_earned, state.completed_shifts]]
+    lines.append(Loc.t("sorting.content.stats.work", self) % [state.manual_total, state.machine_total, state.cards_total])
+    lines.append(Loc.t("sorting.content.stats.extra", self) % [state.packed_total, state.decks_total, state.side_totals[0], state.side_totals[1]])
+    lines.append(Loc.t("sorting.content.stats.quality", self) % [state.rejected_total, state.vip_total, state.collectibles_total])
     for milestone in [1000, 5000, 10000, 25000, 100000, 1000000]:
-        lines.append("%s   %d / %d chips" % ["COMPLETE" if total >= milestone else "IN PROGRESS", mini(total, milestone), milestone])
+        lines.append("%s   %d / %d chips" % [Loc.t("sorting.content.stats.complete" if total >= milestone else "sorting.content.stats.progress", self), mini(total, milestone), milestone])
     milestone_label.text = "\n".join(lines)
     shop_wallet.text = Loc.t("sorting.wallet", self) % state.wallet
     for id in State.UPGRADES:
@@ -815,10 +815,10 @@ func _refresh_shop() -> void:
             status.text = Loc.t("sorting.active", self)
             status.modulate = Color("#75c899")
         elif not requirement.is_empty() and not state.upgrades.has(requirement):
-            status.text = Loc.t("sorting.requires", self) % str(State.UPGRADES[requirement]["name"])
+            status.text = Loc.t("sorting.requires", self) % Loc.t("sorting.content.name." + requirement, self)
             status.modulate = Color("#f2ae70")
         elif state.shift < int(spec["shift"]):
-            status.text = "Unlocks in shift %d" % int(spec["shift"])
+            status.text = Loc.t("sorting.content.unlock", self) % int(spec["shift"])
             status.modulate = Color("#f2ae70")
         elif state.wallet < int(spec["cost"]):
             status.text = Loc.t("sorting.insufficient", self)
@@ -827,7 +827,7 @@ func _refresh_shop() -> void:
             status.text = Loc.t("sorting.available", self)
             status.modulate = Color("#75c899")
     next_button.disabled = not state.is_complete()
-    next_button.text = Loc.t("sorting.next", self) if state.wave == state.wave_count() else "Next delivery (%d/%d)" % [state.wave + 1, state.wave_count()]
+    next_button.text = Loc.t("sorting.next", self) if state.wave == state.wave_count() else Loc.t("sorting.content.next_delivery", self) % [state.wave + 1, state.wave_count()]
 
 func _set_shop(value: bool) -> void:
     shop_open = value
@@ -907,7 +907,7 @@ func _process(delta: float) -> void:
                 hint.text += "  ·  " + Loc.t("sorting.scoop_hint", self)
             var chip_id := int(focused.get_meta("sorting_chip"))
             if not state.condition_hint(chip_id).is_empty():
-                hint.text += "  ·  " + state.condition_hint(chip_id)
+                hint.text += "  ·  " + Loc.t("sorting.content.condition." + state.condition_hint(chip_id), self)
             actionable = state.held.size() < state.capacity()
         elif focused.has_meta("sorting_bin"):
             var k := int(focused.get_meta("sorting_bin"))
@@ -923,21 +923,21 @@ func _process(delta: float) -> void:
         elif focused.has_meta("sorting_side_item"):
             var job := int(focused.get_meta("sorting_side_job"))
             var id := int(focused.get_meta("sorting_side_item"))
-            hint.text = "Collect %s · %s" % [State.SIDE_NAMES[job], SideJobs.KIND_NAMES[job][state.side_kind(job, id)]]
+            hint.text = Loc.t("sorting.content.side_pick", self) % [Loc.t("sorting.content.side." + State.SIDE_NAMES[job], self), _side_kind_name(job, state.side_kind(job, id))]
             actionable = state.side_held.size() < state.side_capacity(job) and (state.side_held_job < 0 or state.side_held_job == job)
         elif focused.has_meta("sorting_side_bin"):
             var job := int(focused.get_meta("sorting_side_job"))
             var kind := int(focused.get_meta("sorting_side_bin"))
-            hint.text = "Sort %s · %s" % [State.SIDE_NAMES[job], SideJobs.KIND_NAMES[job][kind]]
+            hint.text = Loc.t("sorting.content.side_sort", self) % [Loc.t("sorting.content.side." + State.SIDE_NAMES[job], self), _side_kind_name(job, kind)]
             actionable = state.side_held_job == job and not state.side_held.is_empty()
         elif focused.has_meta("sorting_packaging"):
-            hint.text = "Pack racks · %d ready" % state.ready_racks()
+            hint.text = Loc.t("sorting.content.pack_prompt", self) % state.ready_racks()
             if state.can_package_deck():
-                hint.text += " · Deck ready"
+                hint.text += Loc.t("sorting.content.deck_ready", self)
             actionable = state.ready_racks() > 0 or state.can_package_deck()
         elif focused.has_meta("sorting_service"):
             var service := str(focused.get_meta("sorting_service"))
-            hint.text = "Clean dirty chips" if service == "Dirty" else ("Return damaged / foreign chips" if service == "Reject" else "Inspect suspect chips")
+            hint.text = Loc.t("sorting.content.clean_prompt" if service == "Dirty" else ("sorting.content.return_prompt" if service == "Reject" else "sorting.content.inspect_prompt"), self)
             actionable = not state.held.is_empty()
         elif focused.has_meta("sorting_shop"):
             hint.text = Loc.t("sorting.shop_open", self)
@@ -1092,7 +1092,7 @@ func _interact(target: StaticBody3D) -> void:
             sfx.play_event("pick")
             _refresh_hud()
         else:
-            _show_service_message("Side-job hand full or another item type held")
+            _show_service_message(Loc.t("sorting.content.side_full", self))
     elif target.has_meta("sorting_side_bin"):
         var amount := state.side_deposit(int(target.get_meta("sorting_side_job")), int(target.get_meta("sorting_side_bin")))
         if amount > 0:
@@ -1100,9 +1100,9 @@ func _interact(target: StaticBody3D) -> void:
             _mark_dirty()
             sfx.play_event("deposit")
             _refresh_hud()
-            _show_service_message("%d items sorted" % amount)
+            _show_service_message(Loc.t("sorting.content.side_result", self) % amount)
         else:
-            _show_service_message("No matching items held")
+            _show_service_message(Loc.t("sorting.content.side_wrong", self))
     elif target.has_meta("sorting_packaging"):
         var amount := state.package_racks()
         var deck := state.package_deck()
@@ -1110,9 +1110,9 @@ func _interact(target: StaticBody3D) -> void:
             _mark_dirty()
             sfx.play_event("deposit")
             _refresh_hud()
-            _show_service_message("%d racks packed%s" % [amount, " · Deck packed" if deck else ""])
+            _show_service_message(Loc.t("sorting.content.pack_result", self) % [amount, Loc.t("sorting.content.deck_packed", self) if deck else ""])
         else:
-            _show_service_message("Sort 100 chips of one denomination to pack a rack")
+            _show_service_message(Loc.t("sorting.content.pack_empty", self))
     elif target.has_meta("sorting_service"):
         var before := state.rejected_total
         if state.service_held(str(target.get_meta("sorting_service"))) > 0:
@@ -1124,9 +1124,9 @@ func _interact(target: StaticBody3D) -> void:
             if state.is_complete():
                 _delivery_feedback()
             else:
-                _show_service_message("Chips serviced · %d rejected" % (state.rejected_total - before))
+                _show_service_message(Loc.t("sorting.content.service_result", self) % (state.rejected_total - before))
         else:
-            _show_service_message("No dirty or suspect chips held")
+            _show_service_message(Loc.t("sorting.content.no_service", self))
     elif target.has_meta("sorting_shop"):
         _set_shop(true)
     elif target.has_meta("sorting_machine"):
@@ -1137,7 +1137,7 @@ func _interact(target: StaticBody3D) -> void:
         else:
             var count := state.enqueue()
             if count == 0:
-                _show_service_message("Buffer full or chips need service")
+                _show_service_message(Loc.t("sorting.content.buffer_full", self))
                 return
             _mark_dirty()
             sfx.play_event("deposit")
@@ -1161,7 +1161,7 @@ func _interact(target: StaticBody3D) -> void:
             var first := state.counts[k] - state.rejected_by_kind(k)
             var moved := state.deposit(k)
             if moved.is_empty():
-                _show_service_message("Wrong tray or chips need cleaning / inspection")
+                _show_service_message(Loc.t("sorting.content.wrong_tray", self))
                 return
             for i in range(moved.size()):
                 _stack_chip(moved[i], k, first + i)
@@ -1210,7 +1210,11 @@ func _delivery_feedback() -> void:
     if state.is_shift_complete():
         _feedback("sorting.complete")
     else:
-        _show_service_message("Delivery complete! Request the next delivery at equipment.")
+        _show_service_message(Loc.t("sorting.content.delivery_complete", self))
+
+func _side_kind_name(job: int, kind: int) -> String:
+    var name_value: String = SideJobs.KIND_NAMES[job][kind]
+    return Loc.t("sorting.content.kind." + name_value, self) if job == 0 else name_value
 
 func _show_service_message(value: String) -> void:
     message.text = value
@@ -1238,13 +1242,13 @@ func _refresh_hud() -> void:
     if state.wave_count() > 1:
         shift_label.text += " · %d/%d" % [state.wave, state.wave_count()]
     wallet_label.text = "%d CR" % state.wallet
-    economy_label.text = "Queue %d/%d" % [state.queued.size(), state.sorter_capacity()]
+    economy_label.text = Loc.t("sorting.content.queue", self) % [state.queued.size(), state.sorter_capacity()]
     queue_line.visible = not state.queued.is_empty()
     card_status.text = Loc.t("sorting.cards_progress", self) % [state.card_sorted.size(), state.card_count()]
     if state.card_held >= 0:
         card_status.text += "  ·  " + state.card_name(state.card_held)
     if state.side_held_job >= 0:
-        card_status.text += "  ·  %s %d/%d" % [State.SIDE_NAMES[state.side_held_job], state.side_held.size(), state.side_capacity(state.side_held_job)]
+        card_status.text += "  ·  %s %d/%d" % [Loc.t("sorting.content.side." + State.SIDE_NAMES[state.side_held_job], self), state.side_held.size(), state.side_capacity(state.side_held_job)]
     pack_label.text = "PACKING  ·  %d READY%s" % [state.ready_racks(), " + DECK" if state.can_package_deck() else ""]
     trophy_label.text = "COLLECTION · %d" % state.collectibles_total
     for i in range(trophy_chips.size()):
@@ -1333,7 +1337,7 @@ func _next_shift() -> void:
     _reset_board()
     _set_shop(false)
     if state.wave > 1:
-        _show_service_message("Delivery %d / %d ready" % [state.wave, state.wave_count()])
+        _show_service_message(Loc.t("sorting.content.delivery_ready", self) % [state.wave, state.wave_count()])
     else:
         _feedback("sorting.shift_started")
 
