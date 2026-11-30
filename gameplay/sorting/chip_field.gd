@@ -77,24 +77,24 @@ func set_chip(id: int, pose: Transform3D, shown: bool = true) -> void:
     visible_by_id[id] = 1 if shown else 0
     var transform := pose if shown else Transform3D(Basis.IDENTITY.scaled(Vector3.ONE * HIDDEN_SCALE), pose.origin)
     var batches: Array = groups[kind_by_id[id]]
+    # Compute once per chip, retain the readable denomination text.
+    var hint: String = source_state.call("condition_hint", id)
+    var untreated: bool = source_state.call("needs_service", id)
+    var tint := Color.WHITE
+    if untreated and hint == "Dirty":
+        tint = Color(0.64, 0.55, 0.43)
+    elif untreated and hint == "Suspect":
+        tint = Color(0.83, 0.83, 1.0)
+    elif untreated and hint in ["Damaged", "Foreign"]:
+        tint = Color(0.72, 0.72, 0.72)
+    elif hint == "VIP":
+        tint = Color(1.0, 0.94, 0.69)
+    elif hint == "Commemorative":
+        tint = Color(0.73, 1.0, 0.94)
     for j in range(batches.size()):
         var batch: MultiMesh = batches[j]
         batch.set_instance_transform(slot_by_id[id], transform * offsets[j])
         if j < 3:
-            # Keep denominations readable and never reveal hidden counterfeit status.
-            var hint: String = source_state.call("condition_hint", id)
-            var untreated: bool = source_state.call("needs_service", id)
-            var tint := Color.WHITE
-            if untreated and hint == "Dirty":
-                tint = Color(0.64, 0.55, 0.43)
-            elif untreated and hint == "Suspect":
-                tint = Color(0.83, 0.83, 1.0)
-            elif untreated and hint in ["Damaged", "Foreign"]:
-                tint = Color(0.72, 0.72, 0.72)
-            elif hint == "VIP":
-                tint = Color(1.0, 0.94, 0.69)
-            elif hint == "Commemorative":
-                tint = Color(0.73, 1.0, 0.94)
             batch.set_instance_color(slot_by_id[id], tint)
 
 func show_chip(id: int, shown: bool) -> void:

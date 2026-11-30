@@ -320,6 +320,32 @@ func _run() -> void:
     if not migration.restore(old_v3) or migration.snapshot()["schema"] != 4 or migration.expansion_after != 12:
         _fail("V3 expansion migration failed")
         return
+    # A real v3 late-career snapshot retains its old delivery size and IDs.
+    var old_late := State.new()
+    old_late.shift = 18
+    old_late.expansion_after = 18
+    old_late.manual_total = State._previous_work(18, 0, 18)
+    old_late.call("_reset_batch")
+    var old_late_data := old_late.snapshot()
+    old_late_data["schema"] = 3
+    old_late_data.erase("expansion_after")
+    if not migration.restore(old_late_data) or migration.kinds != old_late.kinds or migration.shift_total() != old_late.shift_total():
+        _fail("V3 late shift or chip IDs changed on migration")
+        return
+    expanded.shift = 30
+    expanded.upgrades = {"sorter":true, "turbo":true, "industrial_sorter":true, "dual_channel":true, "sorter_pro":true, "freight_cart_xl":true, "collector_pro":true}
+    if expanded.capacity() != 450 or not is_equal_approx(expanded.scoop_radius(), 2.4) or expanded.sorter_capacity() != 250 or not is_equal_approx(expanded.sorter_interval(), 1.0 / 12.0):
+        _fail("Advanced equipment values failed")
+        return
+    expanded.upgrades.clear()
+    expanded.shift = 2
+    expanded.call("_reset_batch")
+    for id in range(expanded.contract_target(6)):
+        expanded.pick(id)
+        expanded.deposit(expanded.kind(id))
+    if not expanded.claim_contract(6) or expanded.claim_contract(6):
+        _fail("New contract payout must be claimable exactly once")
+        return
     var restored := State.new()
     if not restored.restore(JSON.parse_string(JSON.stringify(snapshot))) or restored.snapshot() != snapshot or restored.wallet != state.wallet:
         _fail("JSON save round-trip failed")

@@ -63,7 +63,14 @@ const UPGRADES := {
     "dice_station": {"cost":1500,"requires":"","shift":4,"category":"Workspace","name":"Dice Workshop","desc":"Open a physical dice sorting station"},
     "dice_batch": {"cost":2800,"requires":"dice_station","shift":6,"category":"Services","name":"Dice Handling Kit","desc":"Carry up to 5 dice at once"},
     "cash_station": {"cost":4000,"requires":"","shift":7,"category":"Workspace","name":"Cash Processing","desc":"Open a physical banknote sorting station"},
-    "cash_batch": {"cost":7500,"requires":"cash_station","shift":10,"category":"Services","name":"Banknote Carrier","desc":"Carry up to 8 notes at once"}
+    "cash_batch": {"cost":7500,"requires":"cash_station","shift":10,"category":"Services","name":"Banknote Carrier","desc":"Carry up to 8 notes at once"},
+    "freight_cart_xl": {"cost":42000,"requires":"freight_cart","shift":24,"category":"Transport","name":"Freight Cart XL","desc":"Carry 450 chips"},
+    "collector_pro": {"cost":48000,"requires":"collector_max","shift":28,"category":"Collection","name":"Collector Pro","desc":"Collect within 2.40 m"},
+    "hopper_6": {"cost":14000,"requires":"hopper_5","shift":16,"category":"Automation","name":"Hopper Capacity 6","desc":"+20 buffer slots"},
+    "hopper_7": {"cost":24000,"requires":"hopper_6","shift":23,"category":"Automation","name":"Hopper Capacity 7","desc":"+20 buffer slots"},
+    "motor_6": {"cost":16000,"requires":"motor_5","shift":18,"category":"Automation","name":"Motor Speed 6","desc":"+0.35 chips/sec"},
+    "motor_7": {"cost":28000,"requires":"motor_6","shift":25,"category":"Automation","name":"Motor Speed 7","desc":"+0.35 chips/sec"},
+    "sorter_pro": {"cost":55000,"requires":"dual_channel","shift":30,"category":"Automation","name":"Executive Sorter","desc":"+100 buffer slots; +4 chips/sec"}
 }
 const RANKS := ["Trainee", "Casino Attendant", "Sorting Specialist", "Floor Supervisor", "Operations Manager", "Casino Director", "Senior Director", "Casino Executive", "Legend"]
 const CONTRACT_TARGETS := [200, 150, 16, 10, 3, 24, 600, 300, 24, 30, 1, 500, 6, 40]
@@ -123,13 +130,13 @@ func kind(id: int) -> int:
     return kinds[id] if id >= 0 and id < kinds.size() else -1
 
 func capacity() -> int:
-    for pair in [["freight_cart", 300], ["container_cart", 180], ["industrial_cart", 100], ["heavy_cart", 65], ["cart", 35], ["large_basket", 28], ["basket", 20], ["pouch", 10]]:
+    for pair in [["freight_cart_xl", 450], ["freight_cart", 300], ["container_cart", 180], ["industrial_cart", 100], ["heavy_cart", 65], ["cart", 35], ["large_basket", 28], ["basket", 20], ["pouch", 10]]:
         if upgrades.has(pair[0]):
             return int(pair[1])
     return CAPACITY
 
 func scoop_radius() -> float:
-    for pair in [["collector_max", 2.0], ["auto_collector", 1.65], ["industrial_vacuum", 1.30], ["vacuum_plus", 1.05], ["vacuum", 0.85], ["precision_grabber", 0.65], ["wide_scoop", 0.50], ["scoop", 0.30]]:
+    for pair in [["collector_pro", 2.4], ["collector_max", 2.0], ["auto_collector", 1.65], ["industrial_vacuum", 1.30], ["vacuum_plus", 1.05], ["vacuum", 0.85], ["precision_grabber", 0.65], ["wide_scoop", 0.50], ["scoop", 0.30]]:
         if upgrades.has(pair[0]):
             return float(pair[1])
     return 0.0
@@ -138,18 +145,22 @@ func sorter_capacity() -> int:
     if not upgrades.has("sorter"):
         return 0
     var limit := 150 if upgrades.has("industrial_sorter") else (60 if upgrades.has("turbo") else 20)
-    for i in range(1, 6):
+    for i in range(1, 8):
         if upgrades.has("hopper_%d" % i):
             limit += 20
+    if upgrades.has("sorter_pro"):
+        limit += 100
     return limit
 
 func sorter_interval() -> float:
     var rate := 5.0 if upgrades.has("industrial_sorter") else (2.5 if upgrades.has("turbo") else 1.0)
-    for i in range(1, 6):
+    for i in range(1, 8):
         if upgrades.has("motor_%d" % i):
             rate += 0.35
     if upgrades.has("dual_channel"):
         rate += 3.0
+    if upgrades.has("sorter_pro"):
+        rate += 4.0
     return 1.0 / rate
 
 func staff_level() -> int:
@@ -448,6 +459,8 @@ func contract_progress(index: int) -> int:
 
 func contract_reward(index: int) -> int:
     var scale_bonus := maxi(0, contract_target(index) - CONTRACT_TARGETS[index]) if index in [6, 7, 11, 12, 13] else 0
+    if index == 10:
+        scale_bonus = floori(float(shift_total()) * 0.12)
     return CONTRACT_REWARDS[index] + scale_bonus + (140 if index == 2 and card_count() > 16 else 0) + (50 if upgrades.has("contract_bonus") else 0) + (100 if upgrades.has("contract_bonus_plus") else 0)
 
 func contract_available(index: int) -> bool:
@@ -758,7 +771,7 @@ func restore(data: Variant) -> bool:
             clean.append(int(value))
         lists[key] = clean
     var limit := CAPACITY
-    for pair in [["pouch", 10], ["basket", 20], ["large_basket", 28], ["cart", 35], ["heavy_cart", 65], ["industrial_cart", 100], ["container_cart", 180], ["freight_cart", 300]]:
+    for pair in [["pouch", 10], ["basket", 20], ["large_basket", 28], ["cart", 35], ["heavy_cart", 65], ["industrial_cart", 100], ["container_cart", 180], ["freight_cart", 300], ["freight_cart_xl", 450]]:
         if next_upgrades.has(pair[0]):
             limit = maxi(limit, int(pair[1]))
     if lists["held"].size() > limit or (not lists["queued"].is_empty() and not next_upgrades.has("sorter")):

@@ -28,6 +28,9 @@ const QUESTS := [
     {"id":"quality_master", "target":5000, "route":"quality"},
     {"id":"collector_xl", "target":1, "route":"shop", "upgrade":"collector_max"},
     {"id":"machine_master", "target":25000, "route":"machine"},
+    {"id":"freight_xl", "target":1, "route":"shop", "upgrade":"freight_cart_xl"},
+    {"id":"collector_pro", "target":1, "route":"shop", "upgrade":"collector_pro"},
+    {"id":"sorter_pro", "target":1, "route":"shop", "upgrade":"sorter_pro"},
     {"id":"executive", "target":35, "route":"shift"},
     {"id":"chip_master", "target":150000, "route":"chips"},
     {"id":"legend", "target":50, "route":"shift"}

@@ -170,6 +170,7 @@ var machine_phase := 0.0
 var machine_visual_speed := 0.0
 var last_hand_counts: Array[int] = []
 var last_progress := -1
+var contract_ready: Dictionary = {}
 
 func _ready() -> void:
     save_enabled = DisplayServer.get_name() != "headless"
@@ -1012,7 +1013,7 @@ func _build_shop(root: Control) -> void:
         value.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
         stat_values.append(value)
     UI.divider(stats)
-    for target in [1000, 5000, 10000, 25000, 100000, 1000000]:
+    for target in [1000, 5000, 10000, 25000, 50000, 100000, 150000, 250000, 500000, 1000000, 2000000]:
         var column := UI.column(stats, 3)
         UI.label(column, Loc.t("sorting.ui.chip_goal", self) % target, 13, UI.MUTED)
         milestone_bars.append(UI.progress(column, target, Color("#77bfa0")))
@@ -1097,6 +1098,10 @@ func _refresh_shop() -> void:
         button.text = Loc.t("sorting.content.claimed", self) if state.claimed.has(index) else ("+%d CR" % state.contract_reward(index))
         contract_rows[index].visible = state.contract_available(index)
         button.disabled = state.claimed.has(index) or done < goal or not state.contract_available(index)
+        var ready := not button.disabled
+        if ready and not bool(contract_ready.get(index, false)):
+            Motion.pulse(contract_rows[index], Color(1.20, 1.40, 1.12), 0.55)
+        contract_ready[index] = ready
     var total := state.manual_total + state.machine_total
     var lines: Array[String] = [Loc.t("sorting.content.stats.earned", self) % [state.lifetime_earned, state.completed_shifts]]
     lines.append(Loc.t("sorting.content.stats.work", self) % [state.manual_total, state.machine_total, state.cards_total])
@@ -1227,7 +1232,7 @@ func _process(delta: float) -> void:
         _update_quest_marker()
     var reduced_motion := bool(Controls.pref(self, "reduced_menu_motion", false))
     var running := not state.queued.is_empty() and state.upgrades.has("sorter")
-    var desired_speed := (14.0 if state.upgrades.has("industrial_sorter") else (8.0 if state.upgrades.has("turbo") else 3.5)) if running else 0.0
+    var desired_speed := (18.0 if state.upgrades.has("sorter_pro") else (14.0 if state.upgrades.has("industrial_sorter") else (8.0 if state.upgrades.has("turbo") else 3.5))) if running else 0.0
     machine_visual_speed = lerpf(machine_visual_speed, desired_speed, 1.0 - exp(-delta * 6.0))
     if not reduced_motion:
         machine_rotor.rotate_y(delta * machine_visual_speed)
@@ -1675,7 +1680,7 @@ func _refresh_hud() -> void:
     for i in range(trophy_chips.size()):
         trophy_chips[i].visible = i < state.collectibles_total
     if state.upgrades.has("sorter"):
-        machine_label.text = "%s\n%d / %d" % [Loc.t("sorting.machine", self), state.queued.size(), state.sorter_capacity()]
+        machine_label.text = "%s\n%d / %d  ·  %.1f/s" % [Loc.t("sorting.machine", self), state.queued.size(), state.sorter_capacity(), 1.0 / state.sorter_interval()]
         machine_light.light_color = Color("#83e7a4") if state.queued.is_empty() else Color("#ffcf76")
         machine_light.light_energy = 0.65
     else:
@@ -1956,6 +1961,7 @@ func _reset_board() -> void:
     machine_phase = 0.0
     machine_visual_speed = 0.0
     last_hand_counts.clear()
+    contract_ready.clear()
     last_progress = -1
     bin_flash.fill(0.0)
     sorter_elapsed = 0.0
