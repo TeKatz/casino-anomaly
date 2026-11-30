@@ -345,6 +345,35 @@ func build_sorter(parent: Node3D) -> Dictionary:
     _box(model, Vector3(0.531, -0.432, 0), Vector3(0.012, 0.025, 0.20), light_green)
     return {"rotor": rotor, "status": status}
 
+# The top automation tier is a visible retrofit on the existing cabinet.
+func build_executive_module(parent: Node3D) -> Node3D:
+    var module := Node3D.new()
+    module.name = "ExecutiveDriveModule"
+    parent.add_child(module)
+    var turquoise := _emissive(Color("#63d6c6"), 0.9)
+    for side in [-1.0, 1.0]:
+        var z := side * 0.53
+        _bevel_case(module, Vector3(0.55, -0.02, z), Vector3(0.12, 0.28, 0.13), 0.025, dark)
+        _box(module, Vector3(0.616, -0.02, z), Vector3(0.013, 0.21, 0.095), brass)
+        for i in range(4):
+            _box(module, Vector3(0.628, -0.095 + float(i) * 0.05, z), Vector3(0.009, 0.017, 0.062), turquoise)
+    module.hide()
+    return module
+
+func packaging_details(parent: Node3D) -> StandardMaterial3D:
+    var frame := _material(Color("#243a36"), 0.42, 0.30)
+    var status := _emissive(Color("#75c899"), 0.18)
+    # A recessed-look facade assembled outside the original panel surface.
+    _bevel_case(parent, Vector3(0, -0.04, 0.382), Vector3(1.23, 0.43, 0.055), 0.035, frame)
+    for side in [-1.0, 1.0]:
+        _box(parent, Vector3(side * 0.55, -0.04, 0.419), Vector3(0.025, 0.34, 0.012), brass)
+    _box(parent, Vector3(0, 0.07, 0.418), Vector3(0.84, 0.032, 0.012), dark)
+    _box(parent, Vector3(0, 0.07, 0.428), Vector3(0.76, 0.014, 0.008), status)
+    for i in range(4):
+        var x := (float(i) - 1.5) * 0.28
+        _box(parent, Vector3(x, 0.598, 0.215), Vector3(0.16, 0.016, 0.019), status)
+    return status
+
 func decorate_workspace(parent: Node3D) -> void:
     # Wall-side dressing only. Keep the floor, interaction lanes and every
     # chip position clear; props are decoration, not collectible items.

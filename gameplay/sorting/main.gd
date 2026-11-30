@@ -171,6 +171,11 @@ var machine_visual_speed := 0.0
 var last_hand_counts: Array[int] = []
 var last_progress := -1
 var contract_ready: Dictionary = {}
+var executive_module: Node3D
+var hopper_samples: Array[Node3D] = []
+var packaging_samples: Array[Node3D] = []
+var packaging_status: StandardMaterial3D
+var packaging_remaining := 0.0
 
 func _ready() -> void:
     save_enabled = DisplayServer.get_name() != "headless"
@@ -540,6 +545,13 @@ func _build_equipment() -> void:
         _box(industrial_module, Vector3(0, 0.08, side * 0.665), Vector3(0.65, 0.43, 0.07), motor_mat)
         for i in range(5):
             _box(industrial_module, Vector3(0, -0.07 + float(i) * 0.07, side * 0.71), Vector3(0.55, 0.027, 0.025), gold)
+    executive_module = dressing.build_executive_module(machine)
+    for i in range(8):
+        var angle := float(i) * TAU / 8.0
+        var sample := visuals.build(machine_rotor, Vector3(cos(angle) * 0.23, 0.065, sin(angle) * 0.23), i, false)
+        sample.name = "HopperSample_%02d" % i
+        sample.hide()
+        hopper_samples.append(sample)
     machine_label = _plate(machine, Loc.t("sorting.machine", self), Vector3(0.625, 0.20, 0), PI / 2.0, Vector2(0.55, 0.18), Color("#75c899"), true)
     machine_light = OmniLight3D.new()
     machine_light.position = Vector3(0.65, 0.41, 0)
@@ -588,6 +600,16 @@ func _build_packaging() -> void:
         _box(pack_body, Vector3(x, 0.57, 0), Vector3(0.23, 0.045, 0.46), gold)
         for side in [-1.0, 1.0]:
             _box(pack_body, Vector3(x + side * 0.105, 0.61, 0), Vector3(0.022, 0.055, 0.46), PANEL)
+    packaging_status = dressing.packaging_details(pack_body)
+    for i in range(4):
+        var rack := Node3D.new()
+        rack.position = Vector3((float(i) - 1.5) * 0.28, 0.61, 0)
+        rack.name = "PackagingSample_%02d" % i
+        pack_body.add_child(rack)
+        for j in range(3):
+            visuals.build(rack, Vector3(0, 0.016 + float(j) * 0.021, 0), i, false)
+        rack.hide()
+        packaging_samples.append(rack)
     pack_label = _plate(pack_body, "", Vector3(0, 0.33, 0.364), 0.0, Vector2(1.22, 0.23), Color("#c5a16b"), true)
 
 func _build_returns() -> void:
@@ -1340,6 +1362,16 @@ func _update_station_fx(delta: float) -> void:
     var reduced := bool(Controls.pref(self, "reduced_menu_motion", false))
     plates.update(delta, quest_plate_target, focused, reduced)
     quality_fx.update(delta, reduced)
+    packaging_remaining = maxf(0.0, packaging_remaining - delta)
+    var packing := packaging_remaining > 0.0
+    var pack_phase := 1.0 - packaging_remaining / 0.9
+    for sample in packaging_samples:
+        if not packing:
+            sample.hide()
+        sample.position.y = 0.61 + (sin(pack_phase * PI) * 0.08 if packing and not reduced else 0.0)
+        sample.rotation.y = pack_phase * 0.65 if packing and not reduced else 0.0
+    var pack_energy := 1.5 if packing else (0.65 if state.ready_racks() > 0 else 0.18)
+    packaging_status.emission_energy_multiplier = lerpf(packaging_status.emission_energy_multiplier, pack_energy, 1.0 if reduced else 1.0 - exp(-delta * 9.0))
     for k in range(bin_flash.size()):
         bin_flash[k] = maxf(0.0, bin_flash[k] - delta)
         var base_color := Color("#66c9ca") if state.upgrades.has("premium_trim") else (Color("#edc46f") if state.upgrades.has("tray_trim") else Color("#bc9a64"))
@@ -1428,6 +1460,24 @@ func _animate_pickup(id: int) -> void:
         active_pickup_fx.erase(ghost)
         ghost.queue_free())
 
+# A small representative transfer, not a second physics object or payout.
+func _animate_deposit(id: int, k: int) -> void:
+    if not Motion.enabled(self) or active_pickup_fx.size() >= 9:
+        return
+    var origin := work.to_local(camera.global_position - camera.global_transform.basis.z * 0.45 - camera.global_transform.basis.y * 0.3)
+    var destination: Vector3 = field.transforms[id].origin
+    var ghost := visuals.build(work, origin, k, false)
+    active_pickup_fx.append(ghost)
+    var apex := origin.lerp(destination, 0.5) + Vector3.UP * 0.22
+    var tween := ghost.create_tween().set_parallel(true)
+    tween.tween_method(func(t: float) -> void:
+        ghost.position = origin.lerp(apex, t).lerp(apex.lerp(destination, t), t), 0.0, 1.0, 0.23).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+    tween.tween_property(ghost, "rotation:y", TAU * 0.5, 0.23)
+    tween.tween_property(ghost, "scale", Vector3.ONE * 0.25, 0.23)
+    tween.finished.connect(func() -> void:
+        active_pickup_fx.erase(ghost)
+        ghost.queue_free())
+
 func _interact(target: StaticBody3D) -> void:
     if target == null or target.collision_layer == 0:
         return
@@ -1470,6 +1520,9 @@ func _interact(target: StaticBody3D) -> void:
         var amount := state.package_racks()
         var deck := state.package_deck()
         if amount > 0 or deck:
+            packaging_remaining = 0.9
+            for i in range(packaging_samples.size()):
+                packaging_samples[i].visible = i < maxi(amount, 1)
             _mark_dirty()
             sfx.play_event("deposit")
             _refresh_hud()
@@ -1538,6 +1591,8 @@ func _interact(target: StaticBody3D) -> void:
                 return
             for i in range(moved.size()):
                 _stack_chip(moved[i], k, first + i)
+                if i < 3:
+                    _animate_deposit(moved[i], k)
             bin_flash[k] = 0.45
             _mark_dirty()
             sfx.play_event("deposit")
@@ -1682,13 +1737,19 @@ func _refresh_hud() -> void:
     if state.upgrades.has("sorter"):
         machine_label.text = "%s\n%d / %d  ·  %.1f/s" % [Loc.t("sorting.machine", self), state.queued.size(), state.sorter_capacity(), 1.0 / state.sorter_interval()]
         machine_light.light_color = Color("#83e7a4") if state.queued.is_empty() else Color("#ffcf76")
-        machine_light.light_energy = 0.65
     else:
         machine_label.text = Loc.t("sorting.machine", self)
         machine_light.light_color = Color("#d98272")
         machine_light.light_energy = 0.45
     commercial_module.visible = state.upgrades.has("turbo")
     industrial_module.visible = state.upgrades.has("industrial_sorter")
+    executive_module.visible = state.upgrades.has("sorter_pro")
+    for i in range(hopper_samples.size()):
+        var sample := hopper_samples[i]
+        sample.visible = i < state.queued.size()
+        if sample.visible:
+            var body_mesh := sample.get_child(0) as MeshInstance3D
+            body_mesh.material_override = visuals.colors[state.kind(state.queued[i])]
     for lamp in task_lights:
         lamp.light_energy = 1.45 if state.upgrades.has("work_lighting") else 1.10
         lamp.light_color = Color("#ffd199") if state.upgrades.has("luxury_lighting") else Color("#ffe4c5")
@@ -1960,6 +2021,11 @@ func _reset_board() -> void:
     quality_previous.clear()
     machine_phase = 0.0
     machine_visual_speed = 0.0
+    packaging_remaining = 0.0
+    for sample in packaging_samples:
+        sample.hide()
+        sample.position.y = 0.61
+        sample.rotation.y = 0.0
     last_hand_counts.clear()
     contract_ready.clear()
     last_progress = -1
