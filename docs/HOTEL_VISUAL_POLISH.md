@@ -1,0 +1,5 @@
+# Hotel Wing visual polish
+
+Authored Art Deco dressing pass: 18 stepped ceiling fittings with brass ribs, 14 framed coffers, 44 fine brass-inlaid walnut panels, warmer ivory plaster and differentiated dark timber/stone joinery, and four distinct woven alcove rug motifs. Corridor medallions are deliberately subdued. All existing collision, room bounds, doors, signs, gramophone, streaming, anomaly logic, direct lighting, source textures, and existing baked GI resource remain unchanged. Decorative trim is render-only and does not cast shadows; each rug is a material on the original floor mesh, not a coplanar overlay. Existing scene nodes remain editor-editable.
+
+Visual acceptance: walk both floors, inspect ceiling joints and panels at oblique angles, check each rug and the 206/606 plaque, and test the elevator handoff. Compare with VoxelGI on and off. Since authored surfaces changed, the offline Hotel Wing VoxelGI bake should be refreshed after visual approval using the existing bake target; this commit does not claim a fresh GPU bake or visual validation.

@@ -1,4 +1,4 @@
-[gd_scene load_steps=356 format=3]
+[gd_scene load_steps=375 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/quatrefoil_jacquard_fabric/quatrefoil_jacquard_fabric_diff_2k.jpg" id="Carpet"]
 [ext_resource type="Texture2D" path="res://assets/smoke_speckled_veneer/smoke_speckled_veneer_diff_2k.jpg" id="Wood"]
@@ -69,7 +69,7 @@
 [ext_resource type="Script" path="res://gameplay/hotel_wing/voxel_gi.gd" id="HW_VoxelPreview"]
 
 [sub_resource type="StandardMaterial3D" id="Wall"]
-albedo_color = Color(0.74, 0.65, 0.53, 1)
+albedo_color = Color(0.82, 0.75, 0.63, 1)
 roughness = 1.0
 albedo_texture = ExtResource("Plaster")
 uv1_triplanar = true
@@ -105,7 +105,7 @@ normal_scale = 0.38
 normal_texture = ExtResource("HWD_CarpetNormal")
 
 [sub_resource type="StandardMaterial3D" id="Ceiling"]
-albedo_color = Color(0.63, 0.57, 0.49, 1)
+albedo_color = Color(0.79, 0.73, 0.64, 1)
 roughness = 1.0
 albedo_texture = ExtResource("Plaster")
 uv1_triplanar = true
@@ -249,7 +249,7 @@ size = Vector3(0.86, 2.6, 0.24)
 
 
 [sub_resource type="StandardMaterial3D" id="DetailWalnut"]
-albedo_color = Color(0.78, 0.65, 0.53, 1)
+albedo_color = Color(0.72, 0.51, 0.36, 1)
 metallic = 0
 roughness = 1.0
 albedo_texture = ExtResource("Wood")
@@ -262,7 +262,7 @@ normal_scale = 0.28
 normal_texture = ExtResource("HWD_VeneerNormal")
 
 [sub_resource type="StandardMaterial3D" id="DetailDark"]
-albedo_color = Color(0.63, 0.52, 0.42, 1)
+albedo_color = Color(0.51, 0.39, 0.30, 1)
 metallic = 0
 roughness = 1.0
 albedo_texture = ExtResource("HWD_DarkColor")
@@ -275,7 +275,7 @@ normal_scale = 0.24
 normal_texture = ExtResource("HWD_DarkNormal")
 
 [sub_resource type="StandardMaterial3D" id="DetailRaised"]
-albedo_color = Color(0.95, 0.78, 0.62, 1)
+albedo_color = Color(0.91, 0.72, 0.49, 1)
 metallic = 0
 roughness = 1.0
 albedo_texture = ExtResource("Wood")
@@ -288,7 +288,7 @@ normal_scale = 0.28
 normal_texture = ExtResource("HWD_VeneerNormal")
 
 [sub_resource type="StandardMaterial3D" id="DetailBrass"]
-albedo_color = Color(0.65, 0.43, 0.2, 1)
+albedo_color = Color(0.76, 0.54, 0.29, 1)
 metallic = 0.68
 roughness = 0.37
 
@@ -311,7 +311,7 @@ normal_scale = 0.22
 normal_texture = ExtResource("HWD_PlasterNormal")
 
 [sub_resource type="StandardMaterial3D" id="DetailCoffer"]
-albedo_color = Color(0.73, 0.65, 0.55, 1)
+albedo_color = Color(0.84, 0.77, 0.66, 1)
 metallic = 0
 roughness = 1.0
 albedo_texture = ExtResource("Plaster")
@@ -841,7 +841,7 @@ normal_texture = ExtResource("HWD_TextileNormal")
 texture_filter = 5
 
 [sub_resource type="StandardMaterial3D" id="HW_Velvet"]
-albedo_color = Color(0.67, 0.27, 0.31, 1)
+albedo_color = Color(0.54, 0.19, 0.25, 1)
 roughness = 1.0
 metallic = 0
 albedo_texture = ExtResource("HWD_TextileColor")
@@ -1033,7 +1033,7 @@ size = Vector3(0.6, 0.1, 0.6)
 size = Vector3(0.018, 0.66, 0.035)
 
 [sub_resource type="StandardMaterial3D" id="HWD_WarmTextile"]
-albedo_color = Color(0.81, 0.71, 0.58, 1)
+albedo_color = Color(0.86, 0.76, 0.60, 1)
 albedo_texture = ExtResource("HWD_TextileColor")
 roughness = 1.0
 roughness_texture = ExtResource("HWD_TextileRough")
@@ -1045,7 +1045,7 @@ uv1_scale = Vector3(1.45, 1.45, 1.45)
 texture_filter = 5
 
 [sub_resource type="StandardMaterial3D" id="HWD_CoolTextile"]
-albedo_color = Color(0.56, 0.66, 0.61, 1)
+albedo_color = Color(0.59, 0.72, 0.65, 1)
 albedo_texture = ExtResource("HWD_TextileColor")
 roughness = 1.0
 roughness_texture = ExtResource("HWD_TextileRough")
@@ -1178,7 +1178,7 @@ size = Vector3(0.196, 0.023, 0.14)
 size = Vector3(0.016, 0.023, 0.15)
 
 [sub_resource type="StandardMaterial3D" id="HWF_DoorLeaf"]
-albedo_color = Color(0.64, 0.59, 0.52, 1)
+albedo_color = Color(0.50, 0.41, 0.32, 1)
 metallic = 0
 roughness = 1.0
 albedo_texture = ExtResource("HWD_DarkColor")
@@ -1191,7 +1191,7 @@ normal_scale = 0.24
 normal_texture = ExtResource("HWD_DarkNormal")
 
 [sub_resource type="StandardMaterial3D" id="HWF_DoorFrame"]
-albedo_color = Color(0.85, 0.79, 0.67, 1)
+albedo_color = Color(0.94, 0.86, 0.72, 1)
 roughness = 1.0
 metallic = 0
 albedo_texture = ExtResource("HWD_StoneColor")
@@ -1204,7 +1204,7 @@ normal_texture = ExtResource("HWD_StoneNormal")
 texture_filter = 5
 
 [sub_resource type="StandardMaterial3D" id="HWF_DoorPanel"]
-albedo_color = Color(0.91, 0.75, 0.56, 1)
+albedo_color = Color(0.91, 0.70, 0.45, 1)
 metallic = 0
 roughness = 1.0
 albedo_texture = ExtResource("Wood")
@@ -1217,7 +1217,7 @@ normal_scale = 0.28
 normal_texture = ExtResource("HWD_VeneerNormal")
 
 [sub_resource type="StandardMaterial3D" id="HWF_PierStone"]
-albedo_color = Color(0.64, 0.59, 0.51, 1)
+albedo_color = Color(0.77, 0.70, 0.58, 1)
 roughness = 1.0
 metallic = 0
 albedo_texture = ExtResource("HWD_StoneColor")
@@ -1358,6 +1358,100 @@ emission = Color(0, 0, 0, 1)
 height_falloff = 0.0
 edge_fade = 0.16
 
+[sub_resource type="BoxMesh" id="VP_Box_1"]
+size = Vector3(0.009, 0.009, 0.919)
+
+[sub_resource type="BoxMesh" id="VP_Box_2"]
+size = Vector3(0.009, 0.371, 0.009)
+
+[sub_resource type="BoxMesh" id="VP_Box_3"]
+size = Vector3(0.009, 0.009, 0.268)
+
+[sub_resource type="BoxMesh" id="VP_Box_4"]
+size = Vector3(0.009, 0.009, 1.119)
+
+[sub_resource type="BoxMesh" id="VP_Box_5"]
+size = Vector3(0.009, 0.009, 1.159)
+
+[sub_resource type="BoxMesh" id="VP_Box_6"]
+size = Vector3(0.009, 0.381, 0.009)
+
+[sub_resource type="BoxMesh" id="VP_Box_7"]
+size = Vector3(0.026, 0.018, 2.542)
+
+[sub_resource type="BoxMesh" id="VP_Box_8"]
+size = Vector3(3.389, 0.018, 0.026)
+
+[sub_resource type="BoxMesh" id="VP_Box_9"]
+size = Vector3(0.026, 0.018, 1.922)
+
+[sub_resource type="BoxMesh" id="VP_Box_10"]
+size = Vector3(0.026, 0.018, 2.842)
+
+[sub_resource type="BoxMesh" id="VP_Box_11"]
+size = Vector3(0.026, 0.018, 4.562)
+
+[sub_resource type="CylinderMesh" id="VP_CanopyPlate"]
+top_radius = 0.32
+bottom_radius = 0.32
+height = 0.055
+radial_segments = 48
+
+[sub_resource type="TorusMesh" id="VP_CanopyRing"]
+inner_radius = 0.284
+outer_radius = 0.318
+rings = 40
+ring_segments = 12
+
+[sub_resource type="BoxMesh" id="VP_Box_12"]
+size = Vector3(0.014, 0.102, 0.018)
+
+[sub_resource type="TorusMesh" id="VP_LowerBead"]
+inner_radius = 0.19
+outer_radius = 0.226
+rings = 40
+ring_segments = 12
+
+[sub_resource type="ShaderMaterial" id="VP_RugLounge"]
+shader = ExtResource("HWF_CarpetShader")
+shader_parameter/carpet_color = ExtResource("Carpet")
+shader_parameter/carpet_normal = ExtResource("HWD_CarpetNormal")
+shader_parameter/carpet_roughness = ExtResource("HWD_CarpetRough")
+shader_parameter/field_color = Color(0.38, 0.115, 0.15, 1)
+shader_parameter/edge_color = Color(0.16, 0.052, 0.075, 1)
+shader_parameter/gold_color = Color(0.73, 0.53, 0.29, 1)
+shader_parameter/alcove_style = 1
+
+[sub_resource type="ShaderMaterial" id="VP_RugConsole"]
+shader = ExtResource("HWF_CarpetShader")
+shader_parameter/carpet_color = ExtResource("Carpet")
+shader_parameter/carpet_normal = ExtResource("HWD_CarpetNormal")
+shader_parameter/carpet_roughness = ExtResource("HWD_CarpetRough")
+shader_parameter/field_color = Color(0.32, 0.23, 0.14, 1)
+shader_parameter/edge_color = Color(0.16, 0.10, 0.055, 1)
+shader_parameter/gold_color = Color(0.73, 0.53, 0.29, 1)
+shader_parameter/alcove_style = 2
+
+[sub_resource type="ShaderMaterial" id="VP_RugReading"]
+shader = ExtResource("HWF_CarpetShader")
+shader_parameter/carpet_color = ExtResource("Carpet")
+shader_parameter/carpet_normal = ExtResource("HWD_CarpetNormal")
+shader_parameter/carpet_roughness = ExtResource("HWD_CarpetRough")
+shader_parameter/field_color = Color(0.18, 0.29, 0.25, 1)
+shader_parameter/edge_color = Color(0.065, 0.13, 0.11, 1)
+shader_parameter/gold_color = Color(0.73, 0.53, 0.29, 1)
+shader_parameter/alcove_style = 3
+
+[sub_resource type="ShaderMaterial" id="VP_RugGallery"]
+shader = ExtResource("HWF_CarpetShader")
+shader_parameter/carpet_color = ExtResource("Carpet")
+shader_parameter/carpet_normal = ExtResource("HWD_CarpetNormal")
+shader_parameter/carpet_roughness = ExtResource("HWD_CarpetRough")
+shader_parameter/field_color = Color(0.18, 0.25, 0.34, 1)
+shader_parameter/edge_color = Color(0.07, 0.12, 0.19, 1)
+shader_parameter/gold_color = Color(0.73, 0.53, 0.29, 1)
+shader_parameter/alcove_style = 4
+
 [node name="HotelRoom" type="Node3D"]
 
 [node name="GroundFloor" type="Node3D" parent="."]
@@ -1481,7 +1575,7 @@ position = Vector3(0, -0.12, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="GroundFloor/WestAlcove/Floor" groups=["hall_carpet_surface"]]
 mesh = SubResource("HotelLayout_Mesh_7")
-material_override = SubResource("Carpet")
+material_override = SubResource("VP_RugLounge")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GroundFloor/WestAlcove/Floor"]
 shape = SubResource("HotelLayout_Shape_8")
@@ -1667,7 +1761,7 @@ position = Vector3(0, -0.12, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="GroundFloor/EastAlcove/Floor" groups=["hall_carpet_surface"]]
 mesh = SubResource("HotelLayout_Mesh_7")
-material_override = SubResource("Carpet")
+material_override = SubResource("VP_RugConsole")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GroundFloor/EastAlcove/Floor"]
 shape = SubResource("HotelLayout_Shape_8")
@@ -2002,7 +2096,7 @@ position = Vector3(0, -0.12, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="UpperFloor/WestAlcove/Floor" groups=["hall_carpet_surface"]]
 mesh = SubResource("HotelLayout_Mesh_7")
-material_override = SubResource("HWD_UpperCarpet")
+material_override = SubResource("VP_RugReading")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="UpperFloor/WestAlcove/Floor"]
 shape = SubResource("HotelLayout_Shape_8")
@@ -2188,7 +2282,7 @@ position = Vector3(0, -0.12, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="UpperFloor/EastAlcove/Floor" groups=["hall_carpet_surface"]]
 mesh = SubResource("HotelLayout_Mesh_7")
-material_override = SubResource("HWD_UpperCarpet")
+material_override = SubResource("VP_RugGallery")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="UpperFloor/EastAlcove/Floor"]
 shape = SubResource("HotelLayout_Shape_8")
@@ -11661,4 +11755,2727 @@ distance_fade_enabled = true
 distance_fade_begin = 13.0
 distance_fade_shadow = 8.0
 distance_fade_length = 5.0
+[node name="InlayTop" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/WestStairSideInset0"]
+position = Vector3(0.014, 0.19, 0)
+mesh = SubResource("VP_Box_1")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/WestStairSideInset0"]
+position = Vector3(0.014, -0.19, 0)
+mesh = SubResource("VP_Box_1")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/WestStairSideInset0"]
+position = Vector3(0.014, 0, -0.455)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/WestStairSideInset0"]
+position = Vector3(0.014, 0, 0.455)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayTop" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/WestStairSideInset1"]
+position = Vector3(0.014, 0.19, 0)
+mesh = SubResource("VP_Box_3")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/WestStairSideInset1"]
+position = Vector3(0.014, -0.19, 0)
+mesh = SubResource("VP_Box_3")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/WestStairSideInset1"]
+position = Vector3(0.014, 0, -0.1295)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/WestStairSideInset1"]
+position = Vector3(0.014, 0, 0.1295)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayTop" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/WestStairSideInset2"]
+position = Vector3(0.014, 0.19, 0)
+mesh = SubResource("VP_Box_3")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/WestStairSideInset2"]
+position = Vector3(0.014, -0.19, 0)
+mesh = SubResource("VP_Box_3")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/WestStairSideInset2"]
+position = Vector3(0.014, 0, -0.1295)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/WestStairSideInset2"]
+position = Vector3(0.014, 0, 0.1295)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayTop" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/WestStairSideInset3"]
+position = Vector3(0.014, 0.19, 0)
+mesh = SubResource("VP_Box_4")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/WestStairSideInset3"]
+position = Vector3(0.014, -0.19, 0)
+mesh = SubResource("VP_Box_4")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/WestStairSideInset3"]
+position = Vector3(0.014, 0, -0.555)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/WestStairSideInset3"]
+position = Vector3(0.014, 0, 0.555)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayTop" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/WestLobbySideInset0"]
+position = Vector3(0.014, 0.19, 0)
+mesh = SubResource("VP_Box_4")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/WestLobbySideInset0"]
+position = Vector3(0.014, -0.19, 0)
+mesh = SubResource("VP_Box_4")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/WestLobbySideInset0"]
+position = Vector3(0.014, 0, -0.555)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/WestLobbySideInset0"]
+position = Vector3(0.014, 0, 0.555)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayTop" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/WestLobbySideInset1"]
+position = Vector3(0.014, 0.19, 0)
+mesh = SubResource("VP_Box_3")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/WestLobbySideInset1"]
+position = Vector3(0.014, -0.19, 0)
+mesh = SubResource("VP_Box_3")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/WestLobbySideInset1"]
+position = Vector3(0.014, 0, -0.1295)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/WestLobbySideInset1"]
+position = Vector3(0.014, 0, 0.1295)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayTop" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/WestLobbySideInset2"]
+position = Vector3(0.014, 0.19, 0)
+mesh = SubResource("VP_Box_3")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/WestLobbySideInset2"]
+position = Vector3(0.014, -0.19, 0)
+mesh = SubResource("VP_Box_3")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/WestLobbySideInset2"]
+position = Vector3(0.014, 0, -0.1295)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/WestLobbySideInset2"]
+position = Vector3(0.014, 0, 0.1295)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayTop" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/WestLobbySideInset3"]
+position = Vector3(0.014, 0.19, 0)
+mesh = SubResource("VP_Box_1")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/WestLobbySideInset3"]
+position = Vector3(0.014, -0.19, 0)
+mesh = SubResource("VP_Box_1")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/WestLobbySideInset3"]
+position = Vector3(0.014, 0, -0.455)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/WestLobbySideInset3"]
+position = Vector3(0.014, 0, 0.455)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayTop" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails/LowerInset0"]
+position = Vector3(0.0105, 0.195, 0)
+mesh = SubResource("VP_Box_5")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails/LowerInset0"]
+position = Vector3(0.0105, -0.195, 0)
+mesh = SubResource("VP_Box_5")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails/LowerInset0"]
+position = Vector3(0.0105, 0, -0.575)
+mesh = SubResource("VP_Box_6")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails/LowerInset0"]
+position = Vector3(0.0105, 0, 0.575)
+mesh = SubResource("VP_Box_6")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayTop" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails/LowerInset1"]
+position = Vector3(0.0105, 0.195, 0)
+mesh = SubResource("VP_Box_5")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails/LowerInset1"]
+position = Vector3(0.0105, -0.195, 0)
+mesh = SubResource("VP_Box_5")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails/LowerInset1"]
+position = Vector3(0.0105, 0, -0.575)
+mesh = SubResource("VP_Box_6")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails/LowerInset1"]
+position = Vector3(0.0105, 0, 0.575)
+mesh = SubResource("VP_Box_6")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayTop" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails/LowerInset2"]
+position = Vector3(0.0105, 0.195, 0)
+mesh = SubResource("VP_Box_5")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails/LowerInset2"]
+position = Vector3(0.0105, -0.195, 0)
+mesh = SubResource("VP_Box_5")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails/LowerInset2"]
+position = Vector3(0.0105, 0, -0.575)
+mesh = SubResource("VP_Box_6")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails/LowerInset2"]
+position = Vector3(0.0105, 0, 0.575)
+mesh = SubResource("VP_Box_6")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayTop" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/EastStairSideInset0"]
+position = Vector3(-0.014, 0.19, 0)
+mesh = SubResource("VP_Box_1")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/EastStairSideInset0"]
+position = Vector3(-0.014, -0.19, 0)
+mesh = SubResource("VP_Box_1")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/EastStairSideInset0"]
+position = Vector3(-0.014, 0, -0.455)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/EastStairSideInset0"]
+position = Vector3(-0.014, 0, 0.455)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayTop" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/EastStairSideInset1"]
+position = Vector3(-0.014, 0.19, 0)
+mesh = SubResource("VP_Box_3")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/EastStairSideInset1"]
+position = Vector3(-0.014, -0.19, 0)
+mesh = SubResource("VP_Box_3")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/EastStairSideInset1"]
+position = Vector3(-0.014, 0, -0.1295)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/EastStairSideInset1"]
+position = Vector3(-0.014, 0, 0.1295)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayTop" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/EastStairSideInset2"]
+position = Vector3(-0.014, 0.19, 0)
+mesh = SubResource("VP_Box_3")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/EastStairSideInset2"]
+position = Vector3(-0.014, -0.19, 0)
+mesh = SubResource("VP_Box_3")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/EastStairSideInset2"]
+position = Vector3(-0.014, 0, -0.1295)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/EastStairSideInset2"]
+position = Vector3(-0.014, 0, 0.1295)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayTop" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/EastStairSideInset3"]
+position = Vector3(-0.014, 0.19, 0)
+mesh = SubResource("VP_Box_4")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/EastStairSideInset3"]
+position = Vector3(-0.014, -0.19, 0)
+mesh = SubResource("VP_Box_4")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/EastStairSideInset3"]
+position = Vector3(-0.014, 0, -0.555)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/EastStairSideInset3"]
+position = Vector3(-0.014, 0, 0.555)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayTop" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/EastLobbySideInset0"]
+position = Vector3(-0.014, 0.19, 0)
+mesh = SubResource("VP_Box_4")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/EastLobbySideInset0"]
+position = Vector3(-0.014, -0.19, 0)
+mesh = SubResource("VP_Box_4")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/EastLobbySideInset0"]
+position = Vector3(-0.014, 0, -0.555)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/EastLobbySideInset0"]
+position = Vector3(-0.014, 0, 0.555)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayTop" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/EastLobbySideInset1"]
+position = Vector3(-0.014, 0.19, 0)
+mesh = SubResource("VP_Box_3")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/EastLobbySideInset1"]
+position = Vector3(-0.014, -0.19, 0)
+mesh = SubResource("VP_Box_3")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/EastLobbySideInset1"]
+position = Vector3(-0.014, 0, -0.1295)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/EastLobbySideInset1"]
+position = Vector3(-0.014, 0, 0.1295)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayTop" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/EastLobbySideInset2"]
+position = Vector3(-0.014, 0.19, 0)
+mesh = SubResource("VP_Box_3")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/EastLobbySideInset2"]
+position = Vector3(-0.014, -0.19, 0)
+mesh = SubResource("VP_Box_3")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/EastLobbySideInset2"]
+position = Vector3(-0.014, 0, -0.1295)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/EastLobbySideInset2"]
+position = Vector3(-0.014, 0, 0.1295)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayTop" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/EastLobbySideInset3"]
+position = Vector3(-0.014, 0.19, 0)
+mesh = SubResource("VP_Box_1")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/EastLobbySideInset3"]
+position = Vector3(-0.014, -0.19, 0)
+mesh = SubResource("VP_Box_1")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/EastLobbySideInset3"]
+position = Vector3(-0.014, 0, -0.455)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery/EastLobbySideInset3"]
+position = Vector3(-0.014, 0, 0.455)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayTop" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails/LowerInset0"]
+position = Vector3(-0.0105, 0.195, 0)
+mesh = SubResource("VP_Box_5")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails/LowerInset0"]
+position = Vector3(-0.0105, -0.195, 0)
+mesh = SubResource("VP_Box_5")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails/LowerInset0"]
+position = Vector3(-0.0105, 0, -0.575)
+mesh = SubResource("VP_Box_6")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails/LowerInset0"]
+position = Vector3(-0.0105, 0, 0.575)
+mesh = SubResource("VP_Box_6")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayTop" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails/LowerInset1"]
+position = Vector3(-0.0105, 0.195, 0)
+mesh = SubResource("VP_Box_5")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails/LowerInset1"]
+position = Vector3(-0.0105, -0.195, 0)
+mesh = SubResource("VP_Box_5")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails/LowerInset1"]
+position = Vector3(-0.0105, 0, -0.575)
+mesh = SubResource("VP_Box_6")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails/LowerInset1"]
+position = Vector3(-0.0105, 0, 0.575)
+mesh = SubResource("VP_Box_6")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayTop" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails/LowerInset2"]
+position = Vector3(-0.0105, 0.195, 0)
+mesh = SubResource("VP_Box_5")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails/LowerInset2"]
+position = Vector3(-0.0105, -0.195, 0)
+mesh = SubResource("VP_Box_5")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails/LowerInset2"]
+position = Vector3(-0.0105, 0, -0.575)
+mesh = SubResource("VP_Box_6")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails/LowerInset2"]
+position = Vector3(-0.0105, 0, 0.575)
+mesh = SubResource("VP_Box_6")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="BrassBorderWest" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/Coffer0"]
+position = Vector3(-1.7075, -0.021, 0)
+mesh = SubResource("VP_Box_7")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderNorth" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/Coffer0"]
+position = Vector3(0, -0.021, -1.258)
+mesh = SubResource("VP_Box_8")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderEast" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/Coffer0"]
+position = Vector3(1.7075, -0.021, 0)
+mesh = SubResource("VP_Box_7")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderSouth" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/Coffer0"]
+position = Vector3(0, -0.021, 1.258)
+mesh = SubResource("VP_Box_8")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderWest" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/Coffer1"]
+position = Vector3(-1.7075, -0.021, 0)
+mesh = SubResource("VP_Box_9")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderNorth" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/Coffer1"]
+position = Vector3(0, -0.021, -0.948)
+mesh = SubResource("VP_Box_8")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderEast" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/Coffer1"]
+position = Vector3(1.7075, -0.021, 0)
+mesh = SubResource("VP_Box_9")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderSouth" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/Coffer1"]
+position = Vector3(0, -0.021, 0.948)
+mesh = SubResource("VP_Box_8")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderWest" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/Coffer2"]
+position = Vector3(-1.7075, -0.021, 0)
+mesh = SubResource("VP_Box_10")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderNorth" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/Coffer2"]
+position = Vector3(0, -0.021, -1.408)
+mesh = SubResource("VP_Box_8")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderEast" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/Coffer2"]
+position = Vector3(1.7075, -0.021, 0)
+mesh = SubResource("VP_Box_10")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderSouth" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/Coffer2"]
+position = Vector3(0, -0.021, 1.408)
+mesh = SubResource("VP_Box_8")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderWest" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/Coffer3"]
+position = Vector3(-1.7075, -0.021, 0)
+mesh = SubResource("VP_Box_11")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderNorth" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/Coffer3"]
+position = Vector3(0, -0.021, -2.268)
+mesh = SubResource("VP_Box_8")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderEast" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/Coffer3"]
+position = Vector3(1.7075, -0.021, 0)
+mesh = SubResource("VP_Box_11")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderSouth" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/Coffer3"]
+position = Vector3(0, -0.021, 2.268)
+mesh = SubResource("VP_Box_8")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderWest" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/Coffer4"]
+position = Vector3(-1.7075, -0.021, 0)
+mesh = SubResource("VP_Box_10")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderNorth" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/Coffer4"]
+position = Vector3(0, -0.021, -1.408)
+mesh = SubResource("VP_Box_8")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderEast" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/Coffer4"]
+position = Vector3(1.7075, -0.021, 0)
+mesh = SubResource("VP_Box_10")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderSouth" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/Coffer4"]
+position = Vector3(0, -0.021, 1.408)
+mesh = SubResource("VP_Box_8")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderWest" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/Coffer5"]
+position = Vector3(-1.7075, -0.021, 0)
+mesh = SubResource("VP_Box_9")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderNorth" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/Coffer5"]
+position = Vector3(0, -0.021, -0.948)
+mesh = SubResource("VP_Box_8")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderEast" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/Coffer5"]
+position = Vector3(1.7075, -0.021, 0)
+mesh = SubResource("VP_Box_9")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderSouth" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/Coffer5"]
+position = Vector3(0, -0.021, 0.948)
+mesh = SubResource("VP_Box_8")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderWest" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/Coffer6"]
+position = Vector3(-1.7075, -0.021, 0)
+mesh = SubResource("VP_Box_7")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderNorth" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/Coffer6"]
+position = Vector3(0, -0.021, -1.258)
+mesh = SubResource("VP_Box_8")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderEast" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/Coffer6"]
+position = Vector3(1.7075, -0.021, 0)
+mesh = SubResource("VP_Box_7")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderSouth" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/Coffer6"]
+position = Vector3(0, -0.021, 1.258)
+mesh = SubResource("VP_Box_8")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="InlayTop" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/WestStairSideInset0"]
+position = Vector3(0.014, 0.19, 0)
+mesh = SubResource("VP_Box_1")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/WestStairSideInset0"]
+position = Vector3(0.014, -0.19, 0)
+mesh = SubResource("VP_Box_1")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/WestStairSideInset0"]
+position = Vector3(0.014, 0, -0.455)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/WestStairSideInset0"]
+position = Vector3(0.014, 0, 0.455)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayTop" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/WestStairSideInset1"]
+position = Vector3(0.014, 0.19, 0)
+mesh = SubResource("VP_Box_3")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/WestStairSideInset1"]
+position = Vector3(0.014, -0.19, 0)
+mesh = SubResource("VP_Box_3")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/WestStairSideInset1"]
+position = Vector3(0.014, 0, -0.1295)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/WestStairSideInset1"]
+position = Vector3(0.014, 0, 0.1295)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayTop" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/WestStairSideInset2"]
+position = Vector3(0.014, 0.19, 0)
+mesh = SubResource("VP_Box_3")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/WestStairSideInset2"]
+position = Vector3(0.014, -0.19, 0)
+mesh = SubResource("VP_Box_3")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/WestStairSideInset2"]
+position = Vector3(0.014, 0, -0.1295)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/WestStairSideInset2"]
+position = Vector3(0.014, 0, 0.1295)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayTop" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/WestStairSideInset3"]
+position = Vector3(0.014, 0.19, 0)
+mesh = SubResource("VP_Box_4")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/WestStairSideInset3"]
+position = Vector3(0.014, -0.19, 0)
+mesh = SubResource("VP_Box_4")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/WestStairSideInset3"]
+position = Vector3(0.014, 0, -0.555)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/WestStairSideInset3"]
+position = Vector3(0.014, 0, 0.555)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayTop" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/WestLobbySideInset0"]
+position = Vector3(0.014, 0.19, 0)
+mesh = SubResource("VP_Box_4")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/WestLobbySideInset0"]
+position = Vector3(0.014, -0.19, 0)
+mesh = SubResource("VP_Box_4")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/WestLobbySideInset0"]
+position = Vector3(0.014, 0, -0.555)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/WestLobbySideInset0"]
+position = Vector3(0.014, 0, 0.555)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayTop" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/WestLobbySideInset1"]
+position = Vector3(0.014, 0.19, 0)
+mesh = SubResource("VP_Box_3")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/WestLobbySideInset1"]
+position = Vector3(0.014, -0.19, 0)
+mesh = SubResource("VP_Box_3")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/WestLobbySideInset1"]
+position = Vector3(0.014, 0, -0.1295)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/WestLobbySideInset1"]
+position = Vector3(0.014, 0, 0.1295)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayTop" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/WestLobbySideInset2"]
+position = Vector3(0.014, 0.19, 0)
+mesh = SubResource("VP_Box_3")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/WestLobbySideInset2"]
+position = Vector3(0.014, -0.19, 0)
+mesh = SubResource("VP_Box_3")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/WestLobbySideInset2"]
+position = Vector3(0.014, 0, -0.1295)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/WestLobbySideInset2"]
+position = Vector3(0.014, 0, 0.1295)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayTop" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/WestLobbySideInset3"]
+position = Vector3(0.014, 0.19, 0)
+mesh = SubResource("VP_Box_1")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/WestLobbySideInset3"]
+position = Vector3(0.014, -0.19, 0)
+mesh = SubResource("VP_Box_1")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/WestLobbySideInset3"]
+position = Vector3(0.014, 0, -0.455)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/WestLobbySideInset3"]
+position = Vector3(0.014, 0, 0.455)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayTop" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails/LowerInset0"]
+position = Vector3(0.0105, 0.195, 0)
+mesh = SubResource("VP_Box_5")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails/LowerInset0"]
+position = Vector3(0.0105, -0.195, 0)
+mesh = SubResource("VP_Box_5")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails/LowerInset0"]
+position = Vector3(0.0105, 0, -0.575)
+mesh = SubResource("VP_Box_6")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails/LowerInset0"]
+position = Vector3(0.0105, 0, 0.575)
+mesh = SubResource("VP_Box_6")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayTop" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails/LowerInset1"]
+position = Vector3(0.0105, 0.195, 0)
+mesh = SubResource("VP_Box_5")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails/LowerInset1"]
+position = Vector3(0.0105, -0.195, 0)
+mesh = SubResource("VP_Box_5")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails/LowerInset1"]
+position = Vector3(0.0105, 0, -0.575)
+mesh = SubResource("VP_Box_6")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails/LowerInset1"]
+position = Vector3(0.0105, 0, 0.575)
+mesh = SubResource("VP_Box_6")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayTop" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails/LowerInset2"]
+position = Vector3(0.0105, 0.195, 0)
+mesh = SubResource("VP_Box_5")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails/LowerInset2"]
+position = Vector3(0.0105, -0.195, 0)
+mesh = SubResource("VP_Box_5")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails/LowerInset2"]
+position = Vector3(0.0105, 0, -0.575)
+mesh = SubResource("VP_Box_6")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails/LowerInset2"]
+position = Vector3(0.0105, 0, 0.575)
+mesh = SubResource("VP_Box_6")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayTop" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/EastStairSideInset0"]
+position = Vector3(-0.014, 0.19, 0)
+mesh = SubResource("VP_Box_1")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/EastStairSideInset0"]
+position = Vector3(-0.014, -0.19, 0)
+mesh = SubResource("VP_Box_1")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/EastStairSideInset0"]
+position = Vector3(-0.014, 0, -0.455)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/EastStairSideInset0"]
+position = Vector3(-0.014, 0, 0.455)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayTop" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/EastStairSideInset1"]
+position = Vector3(-0.014, 0.19, 0)
+mesh = SubResource("VP_Box_3")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/EastStairSideInset1"]
+position = Vector3(-0.014, -0.19, 0)
+mesh = SubResource("VP_Box_3")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/EastStairSideInset1"]
+position = Vector3(-0.014, 0, -0.1295)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/EastStairSideInset1"]
+position = Vector3(-0.014, 0, 0.1295)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayTop" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/EastStairSideInset2"]
+position = Vector3(-0.014, 0.19, 0)
+mesh = SubResource("VP_Box_3")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/EastStairSideInset2"]
+position = Vector3(-0.014, -0.19, 0)
+mesh = SubResource("VP_Box_3")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/EastStairSideInset2"]
+position = Vector3(-0.014, 0, -0.1295)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/EastStairSideInset2"]
+position = Vector3(-0.014, 0, 0.1295)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayTop" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/EastStairSideInset3"]
+position = Vector3(-0.014, 0.19, 0)
+mesh = SubResource("VP_Box_4")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/EastStairSideInset3"]
+position = Vector3(-0.014, -0.19, 0)
+mesh = SubResource("VP_Box_4")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/EastStairSideInset3"]
+position = Vector3(-0.014, 0, -0.555)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/EastStairSideInset3"]
+position = Vector3(-0.014, 0, 0.555)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayTop" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/EastLobbySideInset0"]
+position = Vector3(-0.014, 0.19, 0)
+mesh = SubResource("VP_Box_4")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/EastLobbySideInset0"]
+position = Vector3(-0.014, -0.19, 0)
+mesh = SubResource("VP_Box_4")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/EastLobbySideInset0"]
+position = Vector3(-0.014, 0, -0.555)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/EastLobbySideInset0"]
+position = Vector3(-0.014, 0, 0.555)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayTop" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/EastLobbySideInset1"]
+position = Vector3(-0.014, 0.19, 0)
+mesh = SubResource("VP_Box_3")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/EastLobbySideInset1"]
+position = Vector3(-0.014, -0.19, 0)
+mesh = SubResource("VP_Box_3")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/EastLobbySideInset1"]
+position = Vector3(-0.014, 0, -0.1295)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/EastLobbySideInset1"]
+position = Vector3(-0.014, 0, 0.1295)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayTop" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/EastLobbySideInset2"]
+position = Vector3(-0.014, 0.19, 0)
+mesh = SubResource("VP_Box_3")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/EastLobbySideInset2"]
+position = Vector3(-0.014, -0.19, 0)
+mesh = SubResource("VP_Box_3")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/EastLobbySideInset2"]
+position = Vector3(-0.014, 0, -0.1295)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/EastLobbySideInset2"]
+position = Vector3(-0.014, 0, 0.1295)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayTop" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/EastLobbySideInset3"]
+position = Vector3(-0.014, 0.19, 0)
+mesh = SubResource("VP_Box_1")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/EastLobbySideInset3"]
+position = Vector3(-0.014, -0.19, 0)
+mesh = SubResource("VP_Box_1")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/EastLobbySideInset3"]
+position = Vector3(-0.014, 0, -0.455)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/WallJoinery/EastLobbySideInset3"]
+position = Vector3(-0.014, 0, 0.455)
+mesh = SubResource("VP_Box_2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayTop" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails/LowerInset0"]
+position = Vector3(-0.0105, 0.195, 0)
+mesh = SubResource("VP_Box_5")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails/LowerInset0"]
+position = Vector3(-0.0105, -0.195, 0)
+mesh = SubResource("VP_Box_5")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails/LowerInset0"]
+position = Vector3(-0.0105, 0, -0.575)
+mesh = SubResource("VP_Box_6")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails/LowerInset0"]
+position = Vector3(-0.0105, 0, 0.575)
+mesh = SubResource("VP_Box_6")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayTop" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails/LowerInset1"]
+position = Vector3(-0.0105, 0.195, 0)
+mesh = SubResource("VP_Box_5")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails/LowerInset1"]
+position = Vector3(-0.0105, -0.195, 0)
+mesh = SubResource("VP_Box_5")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails/LowerInset1"]
+position = Vector3(-0.0105, 0, -0.575)
+mesh = SubResource("VP_Box_6")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails/LowerInset1"]
+position = Vector3(-0.0105, 0, 0.575)
+mesh = SubResource("VP_Box_6")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayTop" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails/LowerInset2"]
+position = Vector3(-0.0105, 0.195, 0)
+mesh = SubResource("VP_Box_5")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayBottom" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails/LowerInset2"]
+position = Vector3(-0.0105, -0.195, 0)
+mesh = SubResource("VP_Box_5")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayLeft" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails/LowerInset2"]
+position = Vector3(-0.0105, 0, -0.575)
+mesh = SubResource("VP_Box_6")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InlayRight" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails/LowerInset2"]
+position = Vector3(-0.0105, 0, 0.575)
+mesh = SubResource("VP_Box_6")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="BrassBorderWest" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/Coffer0"]
+position = Vector3(-1.7075, -0.021, 0)
+mesh = SubResource("VP_Box_7")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderNorth" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/Coffer0"]
+position = Vector3(0, -0.021, -1.258)
+mesh = SubResource("VP_Box_8")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderEast" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/Coffer0"]
+position = Vector3(1.7075, -0.021, 0)
+mesh = SubResource("VP_Box_7")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderSouth" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/Coffer0"]
+position = Vector3(0, -0.021, 1.258)
+mesh = SubResource("VP_Box_8")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderWest" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/Coffer1"]
+position = Vector3(-1.7075, -0.021, 0)
+mesh = SubResource("VP_Box_9")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderNorth" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/Coffer1"]
+position = Vector3(0, -0.021, -0.948)
+mesh = SubResource("VP_Box_8")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderEast" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/Coffer1"]
+position = Vector3(1.7075, -0.021, 0)
+mesh = SubResource("VP_Box_9")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderSouth" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/Coffer1"]
+position = Vector3(0, -0.021, 0.948)
+mesh = SubResource("VP_Box_8")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderWest" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/Coffer2"]
+position = Vector3(-1.7075, -0.021, 0)
+mesh = SubResource("VP_Box_10")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderNorth" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/Coffer2"]
+position = Vector3(0, -0.021, -1.408)
+mesh = SubResource("VP_Box_8")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderEast" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/Coffer2"]
+position = Vector3(1.7075, -0.021, 0)
+mesh = SubResource("VP_Box_10")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderSouth" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/Coffer2"]
+position = Vector3(0, -0.021, 1.408)
+mesh = SubResource("VP_Box_8")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderWest" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/Coffer3"]
+position = Vector3(-1.7075, -0.021, 0)
+mesh = SubResource("VP_Box_11")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderNorth" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/Coffer3"]
+position = Vector3(0, -0.021, -2.268)
+mesh = SubResource("VP_Box_8")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderEast" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/Coffer3"]
+position = Vector3(1.7075, -0.021, 0)
+mesh = SubResource("VP_Box_11")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderSouth" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/Coffer3"]
+position = Vector3(0, -0.021, 2.268)
+mesh = SubResource("VP_Box_8")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderWest" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/Coffer4"]
+position = Vector3(-1.7075, -0.021, 0)
+mesh = SubResource("VP_Box_10")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderNorth" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/Coffer4"]
+position = Vector3(0, -0.021, -1.408)
+mesh = SubResource("VP_Box_8")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderEast" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/Coffer4"]
+position = Vector3(1.7075, -0.021, 0)
+mesh = SubResource("VP_Box_10")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderSouth" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/Coffer4"]
+position = Vector3(0, -0.021, 1.408)
+mesh = SubResource("VP_Box_8")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderWest" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/Coffer5"]
+position = Vector3(-1.7075, -0.021, 0)
+mesh = SubResource("VP_Box_9")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderNorth" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/Coffer5"]
+position = Vector3(0, -0.021, -0.948)
+mesh = SubResource("VP_Box_8")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderEast" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/Coffer5"]
+position = Vector3(1.7075, -0.021, 0)
+mesh = SubResource("VP_Box_9")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderSouth" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/Coffer5"]
+position = Vector3(0, -0.021, 0.948)
+mesh = SubResource("VP_Box_8")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderWest" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/Coffer6"]
+position = Vector3(-1.7075, -0.021, 0)
+mesh = SubResource("VP_Box_7")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderNorth" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/Coffer6"]
+position = Vector3(0, -0.021, -1.258)
+mesh = SubResource("VP_Box_8")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderEast" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/Coffer6"]
+position = Vector3(1.7075, -0.021, 0)
+mesh = SubResource("VP_Box_7")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="BrassBorderSouth" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/Coffer6"]
+position = Vector3(0, -0.021, 1.258)
+mesh = SubResource("VP_Box_8")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="DecoCanopyPlate" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(0, 0.016, 0)
+mesh = SubResource("VP_CanopyPlate")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="DecoCanopyBead" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(0, -0.013, 0)
+mesh = SubResource("VP_CanopyRing")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoLowerBead" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(0, -0.122, 0)
+mesh = SubResource("VP_LowerBead")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib0" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(0, -0.065, 0.204)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib1" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(0.14425, -0.065, 0.14425)
+rotation = Vector3(0, 0.785398, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib2" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(0.204, -0.065, 0)
+rotation = Vector3(0, 1.570796, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib3" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(0.14425, -0.065, -0.14425)
+rotation = Vector3(0, 2.356194, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib4" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(0, -0.065, -0.204)
+rotation = Vector3(0, 3.141593, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib5" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(-0.14425, -0.065, -0.14425)
+rotation = Vector3(0, 3.926991, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib6" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(-0.204, -0.065, 0)
+rotation = Vector3(0, 4.712389, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib7" type="MeshInstance3D" parent="GroundFloor/WestAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(-0.14425, -0.065, 0.14425)
+rotation = Vector3(0, 5.497787, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoCanopyPlate" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(0, 0.016, 0)
+mesh = SubResource("VP_CanopyPlate")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="DecoCanopyBead" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(0, -0.013, 0)
+mesh = SubResource("VP_CanopyRing")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoLowerBead" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(0, -0.122, 0)
+mesh = SubResource("VP_LowerBead")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib0" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(0, -0.065, 0.204)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib1" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(0.14425, -0.065, 0.14425)
+rotation = Vector3(0, 0.785398, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib2" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(0.204, -0.065, 0)
+rotation = Vector3(0, 1.570796, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib3" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(0.14425, -0.065, -0.14425)
+rotation = Vector3(0, 2.356194, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib4" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(0, -0.065, -0.204)
+rotation = Vector3(0, 3.141593, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib5" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(-0.14425, -0.065, -0.14425)
+rotation = Vector3(0, 3.926991, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib6" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(-0.204, -0.065, 0)
+rotation = Vector3(0, 4.712389, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib7" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(-0.14425, -0.065, 0.14425)
+rotation = Vector3(0, 5.497787, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoCanopyPlate" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture1"]
+position = Vector3(0, 0.016, 0)
+mesh = SubResource("VP_CanopyPlate")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="DecoCanopyBead" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture1"]
+position = Vector3(0, -0.013, 0)
+mesh = SubResource("VP_CanopyRing")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoLowerBead" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture1"]
+position = Vector3(0, -0.122, 0)
+mesh = SubResource("VP_LowerBead")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture1"]
+position = Vector3(0, -0.065, 0.204)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture1"]
+position = Vector3(0.14425, -0.065, 0.14425)
+rotation = Vector3(0, 0.785398, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib2" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture1"]
+position = Vector3(0.204, -0.065, 0)
+rotation = Vector3(0, 1.570796, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib3" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture1"]
+position = Vector3(0.14425, -0.065, -0.14425)
+rotation = Vector3(0, 2.356194, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib4" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture1"]
+position = Vector3(0, -0.065, -0.204)
+rotation = Vector3(0, 3.141593, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib5" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture1"]
+position = Vector3(-0.14425, -0.065, -0.14425)
+rotation = Vector3(0, 3.926991, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib6" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture1"]
+position = Vector3(-0.204, -0.065, 0)
+rotation = Vector3(0, 4.712389, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib7" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture1"]
+position = Vector3(-0.14425, -0.065, 0.14425)
+rotation = Vector3(0, 5.497787, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoCanopyPlate" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture2"]
+position = Vector3(0, 0.016, 0)
+mesh = SubResource("VP_CanopyPlate")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="DecoCanopyBead" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture2"]
+position = Vector3(0, -0.013, 0)
+mesh = SubResource("VP_CanopyRing")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoLowerBead" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture2"]
+position = Vector3(0, -0.122, 0)
+mesh = SubResource("VP_LowerBead")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture2"]
+position = Vector3(0, -0.065, 0.204)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture2"]
+position = Vector3(0.14425, -0.065, 0.14425)
+rotation = Vector3(0, 0.785398, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib2" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture2"]
+position = Vector3(0.204, -0.065, 0)
+rotation = Vector3(0, 1.570796, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib3" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture2"]
+position = Vector3(0.14425, -0.065, -0.14425)
+rotation = Vector3(0, 2.356194, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib4" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture2"]
+position = Vector3(0, -0.065, -0.204)
+rotation = Vector3(0, 3.141593, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib5" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture2"]
+position = Vector3(-0.14425, -0.065, -0.14425)
+rotation = Vector3(0, 3.926991, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib6" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture2"]
+position = Vector3(-0.204, -0.065, 0)
+rotation = Vector3(0, 4.712389, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib7" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture2"]
+position = Vector3(-0.14425, -0.065, 0.14425)
+rotation = Vector3(0, 5.497787, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoCanopyPlate" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture3"]
+position = Vector3(0, 0.016, 0)
+mesh = SubResource("VP_CanopyPlate")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="DecoCanopyBead" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture3"]
+position = Vector3(0, -0.013, 0)
+mesh = SubResource("VP_CanopyRing")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoLowerBead" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture3"]
+position = Vector3(0, -0.122, 0)
+mesh = SubResource("VP_LowerBead")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture3"]
+position = Vector3(0, -0.065, 0.204)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture3"]
+position = Vector3(0.14425, -0.065, 0.14425)
+rotation = Vector3(0, 0.785398, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib2" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture3"]
+position = Vector3(0.204, -0.065, 0)
+rotation = Vector3(0, 1.570796, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib3" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture3"]
+position = Vector3(0.14425, -0.065, -0.14425)
+rotation = Vector3(0, 2.356194, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib4" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture3"]
+position = Vector3(0, -0.065, -0.204)
+rotation = Vector3(0, 3.141593, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib5" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture3"]
+position = Vector3(-0.14425, -0.065, -0.14425)
+rotation = Vector3(0, 3.926991, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib6" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture3"]
+position = Vector3(-0.204, -0.065, 0)
+rotation = Vector3(0, 4.712389, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib7" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture3"]
+position = Vector3(-0.14425, -0.065, 0.14425)
+rotation = Vector3(0, 5.497787, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoCanopyPlate" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture4"]
+position = Vector3(0, 0.016, 0)
+mesh = SubResource("VP_CanopyPlate")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="DecoCanopyBead" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture4"]
+position = Vector3(0, -0.013, 0)
+mesh = SubResource("VP_CanopyRing")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoLowerBead" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture4"]
+position = Vector3(0, -0.122, 0)
+mesh = SubResource("VP_LowerBead")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture4"]
+position = Vector3(0, -0.065, 0.204)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture4"]
+position = Vector3(0.14425, -0.065, 0.14425)
+rotation = Vector3(0, 0.785398, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib2" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture4"]
+position = Vector3(0.204, -0.065, 0)
+rotation = Vector3(0, 1.570796, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib3" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture4"]
+position = Vector3(0.14425, -0.065, -0.14425)
+rotation = Vector3(0, 2.356194, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib4" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture4"]
+position = Vector3(0, -0.065, -0.204)
+rotation = Vector3(0, 3.141593, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib5" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture4"]
+position = Vector3(-0.14425, -0.065, -0.14425)
+rotation = Vector3(0, 3.926991, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib6" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture4"]
+position = Vector3(-0.204, -0.065, 0)
+rotation = Vector3(0, 4.712389, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib7" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture4"]
+position = Vector3(-0.14425, -0.065, 0.14425)
+rotation = Vector3(0, 5.497787, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoCanopyPlate" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture5"]
+position = Vector3(0, 0.016, 0)
+mesh = SubResource("VP_CanopyPlate")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="DecoCanopyBead" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture5"]
+position = Vector3(0, -0.013, 0)
+mesh = SubResource("VP_CanopyRing")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoLowerBead" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture5"]
+position = Vector3(0, -0.122, 0)
+mesh = SubResource("VP_LowerBead")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture5"]
+position = Vector3(0, -0.065, 0.204)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture5"]
+position = Vector3(0.14425, -0.065, 0.14425)
+rotation = Vector3(0, 0.785398, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib2" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture5"]
+position = Vector3(0.204, -0.065, 0)
+rotation = Vector3(0, 1.570796, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib3" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture5"]
+position = Vector3(0.14425, -0.065, -0.14425)
+rotation = Vector3(0, 2.356194, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib4" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture5"]
+position = Vector3(0, -0.065, -0.204)
+rotation = Vector3(0, 3.141593, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib5" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture5"]
+position = Vector3(-0.14425, -0.065, -0.14425)
+rotation = Vector3(0, 3.926991, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib6" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture5"]
+position = Vector3(-0.204, -0.065, 0)
+rotation = Vector3(0, 4.712389, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib7" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture5"]
+position = Vector3(-0.14425, -0.065, 0.14425)
+rotation = Vector3(0, 5.497787, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoCanopyPlate" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture6"]
+position = Vector3(0, 0.016, 0)
+mesh = SubResource("VP_CanopyPlate")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="DecoCanopyBead" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture6"]
+position = Vector3(0, -0.013, 0)
+mesh = SubResource("VP_CanopyRing")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoLowerBead" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture6"]
+position = Vector3(0, -0.122, 0)
+mesh = SubResource("VP_LowerBead")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture6"]
+position = Vector3(0, -0.065, 0.204)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture6"]
+position = Vector3(0.14425, -0.065, 0.14425)
+rotation = Vector3(0, 0.785398, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib2" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture6"]
+position = Vector3(0.204, -0.065, 0)
+rotation = Vector3(0, 1.570796, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib3" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture6"]
+position = Vector3(0.14425, -0.065, -0.14425)
+rotation = Vector3(0, 2.356194, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib4" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture6"]
+position = Vector3(0, -0.065, -0.204)
+rotation = Vector3(0, 3.141593, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib5" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture6"]
+position = Vector3(-0.14425, -0.065, -0.14425)
+rotation = Vector3(0, 3.926991, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib6" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture6"]
+position = Vector3(-0.204, -0.065, 0)
+rotation = Vector3(0, 4.712389, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib7" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture6"]
+position = Vector3(-0.14425, -0.065, 0.14425)
+rotation = Vector3(0, 5.497787, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoCanopyPlate" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture7"]
+position = Vector3(0, 0.016, 0)
+mesh = SubResource("VP_CanopyPlate")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="DecoCanopyBead" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture7"]
+position = Vector3(0, -0.013, 0)
+mesh = SubResource("VP_CanopyRing")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoLowerBead" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture7"]
+position = Vector3(0, -0.122, 0)
+mesh = SubResource("VP_LowerBead")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib0" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture7"]
+position = Vector3(0, -0.065, 0.204)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture7"]
+position = Vector3(0.14425, -0.065, 0.14425)
+rotation = Vector3(0, 0.785398, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib2" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture7"]
+position = Vector3(0.204, -0.065, 0)
+rotation = Vector3(0, 1.570796, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib3" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture7"]
+position = Vector3(0.14425, -0.065, -0.14425)
+rotation = Vector3(0, 2.356194, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib4" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture7"]
+position = Vector3(0, -0.065, -0.204)
+rotation = Vector3(0, 3.141593, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib5" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture7"]
+position = Vector3(-0.14425, -0.065, -0.14425)
+rotation = Vector3(0, 3.926991, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib6" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture7"]
+position = Vector3(-0.204, -0.065, 0)
+rotation = Vector3(0, 4.712389, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib7" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture7"]
+position = Vector3(-0.14425, -0.065, 0.14425)
+rotation = Vector3(0, 5.497787, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoCanopyPlate" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(0, 0.016, 0)
+mesh = SubResource("VP_CanopyPlate")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="DecoCanopyBead" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(0, -0.013, 0)
+mesh = SubResource("VP_CanopyRing")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoLowerBead" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(0, -0.122, 0)
+mesh = SubResource("VP_LowerBead")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib0" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(0, -0.065, 0.204)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib1" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(0.14425, -0.065, 0.14425)
+rotation = Vector3(0, 0.785398, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib2" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(0.204, -0.065, 0)
+rotation = Vector3(0, 1.570796, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib3" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(0.14425, -0.065, -0.14425)
+rotation = Vector3(0, 2.356194, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib4" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(0, -0.065, -0.204)
+rotation = Vector3(0, 3.141593, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib5" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(-0.14425, -0.065, -0.14425)
+rotation = Vector3(0, 3.926991, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib6" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(-0.204, -0.065, 0)
+rotation = Vector3(0, 4.712389, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib7" type="MeshInstance3D" parent="UpperFloor/WestAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(-0.14425, -0.065, 0.14425)
+rotation = Vector3(0, 5.497787, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoCanopyPlate" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(0, 0.016, 0)
+mesh = SubResource("VP_CanopyPlate")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="DecoCanopyBead" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(0, -0.013, 0)
+mesh = SubResource("VP_CanopyRing")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoLowerBead" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(0, -0.122, 0)
+mesh = SubResource("VP_LowerBead")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib0" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(0, -0.065, 0.204)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib1" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(0.14425, -0.065, 0.14425)
+rotation = Vector3(0, 0.785398, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib2" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(0.204, -0.065, 0)
+rotation = Vector3(0, 1.570796, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib3" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(0.14425, -0.065, -0.14425)
+rotation = Vector3(0, 2.356194, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib4" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(0, -0.065, -0.204)
+rotation = Vector3(0, 3.141593, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib5" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(-0.14425, -0.065, -0.14425)
+rotation = Vector3(0, 3.926991, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib6" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(-0.204, -0.065, 0)
+rotation = Vector3(0, 4.712389, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib7" type="MeshInstance3D" parent="UpperFloor/EastAlcove/ArchitecturalDetails/CeilingFixture"]
+position = Vector3(-0.14425, -0.065, 0.14425)
+rotation = Vector3(0, 5.497787, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoCanopyPlate" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture1"]
+position = Vector3(0, 0.016, 0)
+mesh = SubResource("VP_CanopyPlate")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="DecoCanopyBead" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture1"]
+position = Vector3(0, -0.013, 0)
+mesh = SubResource("VP_CanopyRing")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoLowerBead" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture1"]
+position = Vector3(0, -0.122, 0)
+mesh = SubResource("VP_LowerBead")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture1"]
+position = Vector3(0, -0.065, 0.204)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture1"]
+position = Vector3(0.14425, -0.065, 0.14425)
+rotation = Vector3(0, 0.785398, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib2" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture1"]
+position = Vector3(0.204, -0.065, 0)
+rotation = Vector3(0, 1.570796, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib3" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture1"]
+position = Vector3(0.14425, -0.065, -0.14425)
+rotation = Vector3(0, 2.356194, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib4" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture1"]
+position = Vector3(0, -0.065, -0.204)
+rotation = Vector3(0, 3.141593, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib5" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture1"]
+position = Vector3(-0.14425, -0.065, -0.14425)
+rotation = Vector3(0, 3.926991, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib6" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture1"]
+position = Vector3(-0.204, -0.065, 0)
+rotation = Vector3(0, 4.712389, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib7" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture1"]
+position = Vector3(-0.14425, -0.065, 0.14425)
+rotation = Vector3(0, 5.497787, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoCanopyPlate" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture2"]
+position = Vector3(0, 0.016, 0)
+mesh = SubResource("VP_CanopyPlate")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="DecoCanopyBead" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture2"]
+position = Vector3(0, -0.013, 0)
+mesh = SubResource("VP_CanopyRing")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoLowerBead" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture2"]
+position = Vector3(0, -0.122, 0)
+mesh = SubResource("VP_LowerBead")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture2"]
+position = Vector3(0, -0.065, 0.204)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture2"]
+position = Vector3(0.14425, -0.065, 0.14425)
+rotation = Vector3(0, 0.785398, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib2" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture2"]
+position = Vector3(0.204, -0.065, 0)
+rotation = Vector3(0, 1.570796, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib3" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture2"]
+position = Vector3(0.14425, -0.065, -0.14425)
+rotation = Vector3(0, 2.356194, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib4" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture2"]
+position = Vector3(0, -0.065, -0.204)
+rotation = Vector3(0, 3.141593, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib5" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture2"]
+position = Vector3(-0.14425, -0.065, -0.14425)
+rotation = Vector3(0, 3.926991, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib6" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture2"]
+position = Vector3(-0.204, -0.065, 0)
+rotation = Vector3(0, 4.712389, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib7" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture2"]
+position = Vector3(-0.14425, -0.065, 0.14425)
+rotation = Vector3(0, 5.497787, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoCanopyPlate" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture3"]
+position = Vector3(0, 0.016, 0)
+mesh = SubResource("VP_CanopyPlate")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="DecoCanopyBead" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture3"]
+position = Vector3(0, -0.013, 0)
+mesh = SubResource("VP_CanopyRing")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoLowerBead" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture3"]
+position = Vector3(0, -0.122, 0)
+mesh = SubResource("VP_LowerBead")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture3"]
+position = Vector3(0, -0.065, 0.204)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture3"]
+position = Vector3(0.14425, -0.065, 0.14425)
+rotation = Vector3(0, 0.785398, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib2" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture3"]
+position = Vector3(0.204, -0.065, 0)
+rotation = Vector3(0, 1.570796, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib3" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture3"]
+position = Vector3(0.14425, -0.065, -0.14425)
+rotation = Vector3(0, 2.356194, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib4" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture3"]
+position = Vector3(0, -0.065, -0.204)
+rotation = Vector3(0, 3.141593, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib5" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture3"]
+position = Vector3(-0.14425, -0.065, -0.14425)
+rotation = Vector3(0, 3.926991, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib6" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture3"]
+position = Vector3(-0.204, -0.065, 0)
+rotation = Vector3(0, 4.712389, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib7" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture3"]
+position = Vector3(-0.14425, -0.065, 0.14425)
+rotation = Vector3(0, 5.497787, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoCanopyPlate" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture4"]
+position = Vector3(0, 0.016, 0)
+mesh = SubResource("VP_CanopyPlate")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="DecoCanopyBead" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture4"]
+position = Vector3(0, -0.013, 0)
+mesh = SubResource("VP_CanopyRing")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoLowerBead" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture4"]
+position = Vector3(0, -0.122, 0)
+mesh = SubResource("VP_LowerBead")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture4"]
+position = Vector3(0, -0.065, 0.204)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture4"]
+position = Vector3(0.14425, -0.065, 0.14425)
+rotation = Vector3(0, 0.785398, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib2" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture4"]
+position = Vector3(0.204, -0.065, 0)
+rotation = Vector3(0, 1.570796, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib3" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture4"]
+position = Vector3(0.14425, -0.065, -0.14425)
+rotation = Vector3(0, 2.356194, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib4" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture4"]
+position = Vector3(0, -0.065, -0.204)
+rotation = Vector3(0, 3.141593, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib5" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture4"]
+position = Vector3(-0.14425, -0.065, -0.14425)
+rotation = Vector3(0, 3.926991, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib6" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture4"]
+position = Vector3(-0.204, -0.065, 0)
+rotation = Vector3(0, 4.712389, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib7" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture4"]
+position = Vector3(-0.14425, -0.065, 0.14425)
+rotation = Vector3(0, 5.497787, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoCanopyPlate" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture5"]
+position = Vector3(0, 0.016, 0)
+mesh = SubResource("VP_CanopyPlate")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="DecoCanopyBead" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture5"]
+position = Vector3(0, -0.013, 0)
+mesh = SubResource("VP_CanopyRing")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoLowerBead" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture5"]
+position = Vector3(0, -0.122, 0)
+mesh = SubResource("VP_LowerBead")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture5"]
+position = Vector3(0, -0.065, 0.204)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture5"]
+position = Vector3(0.14425, -0.065, 0.14425)
+rotation = Vector3(0, 0.785398, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib2" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture5"]
+position = Vector3(0.204, -0.065, 0)
+rotation = Vector3(0, 1.570796, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib3" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture5"]
+position = Vector3(0.14425, -0.065, -0.14425)
+rotation = Vector3(0, 2.356194, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib4" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture5"]
+position = Vector3(0, -0.065, -0.204)
+rotation = Vector3(0, 3.141593, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib5" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture5"]
+position = Vector3(-0.14425, -0.065, -0.14425)
+rotation = Vector3(0, 3.926991, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib6" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture5"]
+position = Vector3(-0.204, -0.065, 0)
+rotation = Vector3(0, 4.712389, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib7" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture5"]
+position = Vector3(-0.14425, -0.065, 0.14425)
+rotation = Vector3(0, 5.497787, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoCanopyPlate" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture6"]
+position = Vector3(0, 0.016, 0)
+mesh = SubResource("VP_CanopyPlate")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="DecoCanopyBead" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture6"]
+position = Vector3(0, -0.013, 0)
+mesh = SubResource("VP_CanopyRing")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoLowerBead" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture6"]
+position = Vector3(0, -0.122, 0)
+mesh = SubResource("VP_LowerBead")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture6"]
+position = Vector3(0, -0.065, 0.204)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture6"]
+position = Vector3(0.14425, -0.065, 0.14425)
+rotation = Vector3(0, 0.785398, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib2" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture6"]
+position = Vector3(0.204, -0.065, 0)
+rotation = Vector3(0, 1.570796, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib3" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture6"]
+position = Vector3(0.14425, -0.065, -0.14425)
+rotation = Vector3(0, 2.356194, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib4" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture6"]
+position = Vector3(0, -0.065, -0.204)
+rotation = Vector3(0, 3.141593, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib5" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture6"]
+position = Vector3(-0.14425, -0.065, -0.14425)
+rotation = Vector3(0, 3.926991, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib6" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture6"]
+position = Vector3(-0.204, -0.065, 0)
+rotation = Vector3(0, 4.712389, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib7" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture6"]
+position = Vector3(-0.14425, -0.065, 0.14425)
+rotation = Vector3(0, 5.497787, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoCanopyPlate" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture7"]
+position = Vector3(0, 0.016, 0)
+mesh = SubResource("VP_CanopyPlate")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="DecoCanopyBead" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture7"]
+position = Vector3(0, -0.013, 0)
+mesh = SubResource("VP_CanopyRing")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoLowerBead" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture7"]
+position = Vector3(0, -0.122, 0)
+mesh = SubResource("VP_LowerBead")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib0" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture7"]
+position = Vector3(0, -0.065, 0.204)
+rotation = Vector3(0, 0, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib1" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture7"]
+position = Vector3(0.14425, -0.065, 0.14425)
+rotation = Vector3(0, 0.785398, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib2" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture7"]
+position = Vector3(0.204, -0.065, 0)
+rotation = Vector3(0, 1.570796, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib3" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture7"]
+position = Vector3(0.14425, -0.065, -0.14425)
+rotation = Vector3(0, 2.356194, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib4" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture7"]
+position = Vector3(0, -0.065, -0.204)
+rotation = Vector3(0, 3.141593, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib5" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture7"]
+position = Vector3(-0.14425, -0.065, -0.14425)
+rotation = Vector3(0, 3.926991, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib6" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture7"]
+position = Vector3(-0.204, -0.065, 0)
+rotation = Vector3(0, 4.712389, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="DecoShadeRib7" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/CeilingJoinery/CeilingFixture7"]
+position = Vector3(-0.14425, -0.065, 0.14425)
+rotation = Vector3(0, 5.497787, 0)
+mesh = SubResource("VP_Box_12")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
 

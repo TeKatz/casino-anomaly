@@ -379,6 +379,33 @@ func _run() -> void:
         if runner == null or runner.shader == null or runner.shader.resource_path != "res://gameplay/hotel_wing/carpet_runner.gdshader":
             _fail("Missing single-surface hotel carpet runner")
             return
+        if int(runner.get_shader_parameter("alcove_style")) != 0:
+            _fail("Corridor runner must retain corridor layout")
+            return
+        for side_index in range(2):
+            var side: String = ["WestAlcove", "EastAlcove"][side_index]
+            var alcove := room.get_node(floor_name + "/" + side)
+            var carpet_mesh := alcove.get_node("Floor/Mesh") as MeshInstance3D
+            var rug := carpet_mesh.material_override as ShaderMaterial
+            var style: int = side_index + (1 if floor_name == "GroundFloor" else 3)
+            if rug == null or rug.shader != runner.shader or int(rug.get_shader_parameter("alcove_style")) != style:
+                _fail("Alcove rug has wrong authored style")
+                return
+            if not carpet_mesh.is_in_group("hall_carpet_surface") or not alcove.has_node("Floor/CollisionShape3D"):
+                _fail("Alcove rug changed the existing floor contract")
+                return
+            if not alcove.has_node("ArchitecturalDetails/CeilingFixture/DecoCanopyBead") or not alcove.has_node("ArchitecturalDetails/LowerInset0/InlayTop"):
+                _fail("Missing alcove decorative joinery")
+                return
+        for fixture_index in range(1, 8):
+            var fixture := room.get_node(floor_name + "/ArchitecturalDetails/CeilingJoinery/CeilingFixture" + str(fixture_index))
+            if not fixture.has_node("DecoCanopyPlate") or not fixture.has_node("DecoShadeRib7") or not fixture.find_children("*", "CollisionObject3D", true, false).is_empty():
+                _fail("Ceiling fixture ornament must remain render-only")
+                return
+        for coffer_index in range(7):
+            if not room.has_node(floor_name + "/ArchitecturalDetails/CeilingJoinery/Coffer" + str(coffer_index) + "/BrassBorderEast"):
+                _fail("Missing coffer border")
+                return
         for index in range(portals.get_child_count()):
             var portal := portals.get_child(index) as Node3D
             if absf(portal.position.z - expected_portal_z[index]) > 0.002:
