@@ -47,7 +47,33 @@ func _run() -> void:
     if not state.is_complete() or state.counts != [20, 20, 20, 20, 20, 20]:
         _fail("Expected exactly twenty chips per tray")
         return
+    if state.wallet != State.TOTAL * State.PAY + State.SHIFT_BONUS or state.completed_shifts != 1:
+        _fail("Shift payout or completion bonus incorrect")
+        return
+    if state.buy("cart") or not state.buy("pouch") or state.buy("pouch") or not state.buy("basket") or not state.buy("scoop") or not state.buy("sorter"):
+        _fail("Upgrade requirements, duplicate purchase or wallet failed")
+        return
+    if state.capacity() != 20 or state.scoop_radius() <= 0.0 or state.wallet != State.TOTAL * State.PAY + State.SHIFT_BONUS - 18 - 45 - 30 - 90:
+        _fail("Upgrade effects or cost incorrect")
+        return
+    var retained_wallet := state.wallet
+    if not state.next_shift() or state.shift != 2 or state.wallet != retained_wallet or state.capacity() != 20 or state.kinds == original or state.next_shift():
+        _fail("Next shift must retain upgrades and wallet, change batch and require completion")
+        return
+    for i in range(3):
+        if not state.pick(i):
+            _fail("Upgraded hand rejected chip")
+            return
+    if state.enqueue() != 3 or not state.held.is_empty() or state.pick(0):
+        _fail("Automatic sorter queue failed")
+        return
+    if state.process_one() != 0 or state.process_one() != 1 or state.process_one() != 2 or state.process_one() != -1 or state.wallet != retained_wallet + 3 * State.PAY:
+        _fail("Sorter must process each chip exactly once and pay once")
+        return
     state.reset()
+    if state.wallet != 0 or state.capacity() != State.CAPACITY or not state.upgrades.is_empty() or state.shift != 1 or not state.queued.is_empty():
+        _fail("Session reset must clear progression")
+        return
     if state.is_complete() or not state.held.is_empty() or state.sorted.size() != 0:
         _fail("Session reset failed")
         return
@@ -91,6 +117,24 @@ func _run() -> void:
     scene.call("_interact", bins[first_kind])
     if scene.get("state").sorted.size() != 2 or stacks[first_kind].get_child_count() != 2:
         _fail("Physical batch sorting or visible stack failed")
+        return
+    var live = scene.get("state")
+    if live.wallet != 2 * State.PAY or hall.get_node_or_null("SortingWorkspace/EquipmentDesk") == null or hall.get_node_or_null("SortingWorkspace/AutomaticSorter") == null:
+        _fail("Missing physical equipment or manual rewards")
+        return
+    live.wallet = 100
+    scene.call("_set_shop", true)
+    scene.call("_buy", "sorter")
+    scene.call("_set_shop", false)
+    var third := 1 if second_id != 1 else 2
+    scene.call("_interact", chips[third])
+    scene.call("_interact", scene.get("sorter_body"))
+    if live.queued.size() != 1 or not live.held.is_empty():
+        _fail("Physical sorter intake failed")
+        return
+    scene.call("_sort_one")
+    if live.sorted.size() != 3 or not live.queued.is_empty() or live.wallet != 100 - 90 + State.PAY:
+        _fail("Physical sorter output or credit failed")
         return
     scene.call("_restart")
     if not chips[0].visible or not chips[second_id].visible or scene.get("state").sorted.size() != 0 or stacks[first_kind].get_child_count() != 0:

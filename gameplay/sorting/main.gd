@@ -41,6 +41,18 @@ var message: Label
 var pause_overlay: Control
 var paused_for_sorting := false
 var message_until := 0
+var economy_label: Label
+var machine_label: Label3D
+var machine_light: OmniLight3D
+var machine_rotor: Node3D
+var shop_overlay: Control
+var shop_open := false
+var shop_wallet: Label
+var shop_buttons: Dictionary = {}
+var next_button: Button
+var sorter_elapsed := 0.0
+var shop_body: StaticBody3D
+var sorter_body: StaticBody3D
 
 func _ready() -> void:
     hall = HallScene.instantiate() as Node3D
@@ -72,6 +84,7 @@ func _ready() -> void:
     felt = _material(Color("#244839"), 0.95)
     _build_partition()
     _build_stations()
+    _build_equipment()
     _build_player()
     _build_hud()
     _refresh_hud()
@@ -223,13 +236,55 @@ func _stack_chip(k: int, index: int) -> void:
                 child.hide()
     visual.rotation.y = float(index % 3) * 0.1
 
+func _build_equipment() -> void:
+    var shop := _body(work, Vector3(3.55, 0.61, 0.75), Vector3(1.05, 1.22, 1.24), 3)
+    shop.name = "EquipmentDesk"
+    shop.set_meta("sorting_shop", true)
+    shop_body = shop
+    _box(shop, Vector3.ZERO, Vector3(1.05, 1.16, 1.24), PANEL)
+    _box(shop, Vector3(0, 0.58, 0), Vector3(1.12, 0.08, 1.30), WOOD)
+    _box(shop, Vector3(-0.02, 0.78, 0), Vector3(0.52, 0.36, 0.84), gold)
+    _box(shop, Vector3(-0.29, 0.78, 0), Vector3(0.025, 0.31, 0.77), felt)
+    _sign(shop, Loc.t("sorting.shop", self), Vector3(-0.31, 0.78, 0), -PI / 2.0, 0.002)
+    _station_sign(Loc.t("sorting.shop", self), Vector3(4.10, 1.93, 0.75), -PI / 2.0)
+    var machine := _body(work, Vector3(-3.55, 0.66, 0.62), Vector3(1.10, 1.32, 1.40), 3)
+    machine.name = "AutomaticSorter"
+    machine.set_meta("sorting_machine", true)
+    sorter_body = machine
+    var metal := _material(Color("#30343b"), 0.35, 0.62)
+    var dark := _material(Color("#14191c"), 0.7)
+    _box(machine, Vector3(0, -0.035, 0), Vector3(1.07, 1.25, 1.37), metal)
+    _box(machine, Vector3(0, -0.54, 0), Vector3(1.12, 0.12, 1.40), gold)
+    _box(machine, Vector3(0.56, 0.05, 0), Vector3(0.035, 0.72, 1.13), gold)
+    _box(machine, Vector3(0.59, 0.05, 0), Vector3(0.035, 0.64, 1.05), dark)
+    _box(machine, Vector3(0, 0.62, 0), Vector3(0.96, 0.09, 1.22), gold)
+    _box(machine, Vector3(0, 0.68, 0), Vector3(0.80, 0.06, 1.06), dark)
+    for side in [-1.0, 1.0]:
+        _box(machine, Vector3(side * 0.43, 0.76, 0), Vector3(0.09, 0.19, 1.13), metal)
+        _box(machine, Vector3(0, 0.76, side * 0.55), Vector3(0.86, 0.19, 0.09), metal)
+    machine_rotor = Node3D.new()
+    machine_rotor.position = Vector3(0, 0.73, 0)
+    machine.add_child(machine_rotor)
+    for i in range(4):
+        var angle := float(i) * TAU / 4.0
+        var blade := _box(machine_rotor, Vector3(cos(angle) * 0.16, 0, sin(angle) * 0.16), Vector3(0.28, 0.045, 0.05), gold)
+        blade.rotation.y = -angle
+    machine_label = _sign(machine, "", Vector3(0.62, 0.08, 0), PI / 2.0, 0.0024)
+    machine_light = OmniLight3D.new()
+    machine_light.position = Vector3(0.64, 0.50, 0)
+    machine_light.omni_range = 1.5
+    machine.add_child(machine_light)
+    _station_sign(Loc.t("sorting.machine", self), Vector3(-4.11, 1.93, 0.62), PI / 2.0)
+    _work_light(3.55, 0.75)
+    _work_light(-3.55, 0.62)
+
 func _refresh_held_preview() -> void:
     if not is_instance_valid(held_preview):
         return
     for child in held_preview.get_children():
         held_preview.remove_child(child)
         child.queue_free()
-    for i in range(state.held.size()):
+    for i in range(mini(state.held.size(), 5)):
         var visual := visuals.build(held_preview, Vector3(float(i) * 0.035, float(i) * 0.024, -float(i) * 0.005), state.kind(state.held[i]))
         visual.rotation.y = float(i) * 0.24
 
@@ -313,6 +368,7 @@ func _build_hud() -> void:
     progress_bar.add_theme_stylebox_override("fill", fill)
     top.add_child(progress_bar)
     hand = _label(top, "", 16)
+    economy_label = _label(top, "", 16)
     var center := CenterContainer.new()
     center.mouse_filter = Control.MOUSE_FILTER_IGNORE
     root.add_child(center)
@@ -345,9 +401,76 @@ func _build_hud() -> void:
     var title := _label(menu, Loc.t("sorting.pause", self), 26)
     title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
     _pause_button(menu, "sorting.resume", _set_paused.bind(false))
-    _pause_button(menu, "sorting.restart", _restart)
+    _pause_button(menu, "sorting.restart_session", _restart)
     _pause_button(menu, "sorting.menu", _return_to_menu)
     pause_overlay.hide()
+    _build_shop(root)
+
+func _build_shop(root: Control) -> void:
+    shop_overlay = ColorRect.new()
+    (shop_overlay as ColorRect).color = Color("#101319", 0.94)
+    root.add_child(shop_overlay)
+    shop_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    var scroll := ScrollContainer.new()
+    shop_overlay.add_child(scroll)
+    scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    scroll.offset_left = 36
+    scroll.offset_right = -36
+    scroll.offset_top = 30
+    scroll.offset_bottom = -30
+    var center := CenterContainer.new()
+    center.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    center.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    scroll.add_child(center)
+    var stack := VBoxContainer.new()
+    stack.custom_minimum_size.x = 480
+    stack.add_theme_constant_override("separation", 6)
+    center.add_child(stack)
+    _label(stack, Loc.t("sorting.shop", self), 26)
+    shop_wallet = _label(stack, "", 20)
+    for id in State.UPGRADES:
+        var button := ButtonSkin.new() as Button
+        button.custom_minimum_size.y = 36
+        stack.add_child(button)
+        button.pressed.connect(_buy.bind(str(id)))
+        shop_buttons[id] = button
+    next_button = ButtonSkin.new() as Button
+    next_button.text = Loc.t("sorting.next", self)
+    next_button.custom_minimum_size.y = 40
+    stack.add_child(next_button)
+    next_button.pressed.connect(_next_shift)
+    _pause_button(stack, "sorting.resume", _set_shop.bind(false))
+    shop_overlay.hide()
+
+func _refresh_shop() -> void:
+    shop_wallet.text = Loc.t("sorting.wallet", self) % state.wallet
+    for id in State.UPGRADES:
+        var button: Button = shop_buttons[id]
+        var spec: Dictionary = State.UPGRADES[id]
+        var requirement: String = spec["requires"]
+        var status := "%d" % int(spec["cost"])
+        if state.upgrades.has(id):
+            status = Loc.t("sorting.owned", self)
+        elif not requirement.is_empty() and not state.upgrades.has(requirement):
+            status = Loc.t("sorting.requires", self) % Loc.t("sorting.upgrade." + requirement, self)
+        button.text = "%s  |  %s" % [Loc.t("sorting.upgrade." + str(id), self), status]
+        button.disabled = not state.can_buy(str(id))
+    next_button.disabled = not state.is_complete()
+
+func _set_shop(value: bool) -> void:
+    shop_open = value
+    pending_interact = false
+    shop_overlay.visible = value
+    player.call("set_interaction_locked", value)
+    held_preview.visible = not value
+    Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if value else Input.MOUSE_MODE_CAPTURED
+    if value:
+        _refresh_shop()
+
+func _buy(id: String) -> void:
+    if shop_open and state.buy(id):
+        _refresh_hud()
+        _refresh_shop()
 
 func _pause_button(parent: Control, key: String, action: Callable) -> void:
     var button := ButtonSkin.new() as Button
@@ -356,33 +479,55 @@ func _pause_button(parent: Control, key: String, action: Callable) -> void:
     parent.add_child(button)
     button.pressed.connect(action)
 
-func _physics_process(_delta: float) -> void:
-    if paused_for_sorting or not is_instance_valid(camera):
+func _physics_process(delta: float) -> void:
+    if paused_for_sorting or shop_open or not is_instance_valid(camera):
         focused = null
         pending_interact = false
+        return
+    var loader := get_node_or_null("/root/SceneLoader")
+    if loader != null and bool(loader.get("active")):
         return
     focused = _target()
     if pending_interact:
         pending_interact = false
         _interact(focused)
-
-func _process(_delta: float) -> void:
-    if paused_for_sorting or not is_instance_valid(camera):
+    if shop_open:
         return
+    if not state.queued.is_empty():
+        sorter_elapsed += delta
+        if sorter_elapsed >= state.sorter_interval():
+            sorter_elapsed -= state.sorter_interval()
+            _sort_one()
+    else:
+        sorter_elapsed = 0.0
+
+func _process(delta: float) -> void:
+    if paused_for_sorting or shop_open or not is_instance_valid(camera):
+        return
+    if not state.queued.is_empty():
+        machine_rotor.rotate_y(delta * (8.0 if state.upgrades.has("turbo") else 3.5))
     hint.text = ""
     var actionable := false
     if is_instance_valid(focused):
         if focused.has_meta("sorting_chip") and focused.collision_layer != 0:
             hint.text = Loc.t("sorting.pick", self) % State.VALUES[state.kind(int(focused.get_meta("sorting_chip")))]
-            actionable = state.held.size() < State.CAPACITY
+            if state.scoop_radius() > 0.0:
+                hint.text += "  ·  " + Loc.t("sorting.scoop_hint", self)
+            actionable = state.held.size() < state.capacity()
         elif focused.has_meta("sorting_bin"):
             var k := int(focused.get_meta("sorting_bin"))
             hint.text = Loc.t("sorting.bin", self) % State.VALUES[k]
             actionable = state.matching(k) > 0
+        elif focused.has_meta("sorting_shop"):
+            hint.text = Loc.t("sorting.shop_open", self)
+            actionable = true
+        elif focused.has_meta("sorting_machine"):
+            var unlocked := state.upgrades.has("sorter")
+            hint.text = Loc.t("sorting.machine_feed" if unlocked else "sorting.machine_locked", self)
+            actionable = unlocked and not state.held.is_empty()
     crosshair.modulate = Color("#89e4a5") if actionable else Color.WHITE
     if not state.is_complete() and Time.get_ticks_msec() > message_until:
         message.text = ""
-
 
 func _target() -> StaticBody3D:
     var from := camera.global_position
@@ -397,8 +542,11 @@ func _unhandled_input(event: InputEvent) -> void:
     if loader != null and bool(loader.get("active")):
         return
     if Controls.pressed(event, "pause"):
-        _set_paused(not paused_for_sorting)
-    elif paused_for_sorting:
+        if shop_open:
+            _set_shop(false)
+        else:
+            _set_paused(not paused_for_sorting)
+    elif paused_for_sorting or shop_open:
         return
     elif Controls.pressed(event, "interact"):
         pending_interact = true
@@ -408,17 +556,55 @@ func _unhandled_input(event: InputEvent) -> void:
         return
     get_viewport().set_input_as_handled()
 
+func _pick_one(id: int) -> bool:
+    if not state.pick(id):
+        return false
+    chips[id].hide()
+    chips[id].collision_layer = 0
+    return true
+
+func _collect(id: int) -> int:
+    if not _pick_one(id):
+        return 0
+    var picked := 1
+    var radius := state.scoop_radius()
+    if radius <= 0.0:
+        return picked
+    var center := chips[id].position
+    var candidates: Array[int] = []
+    for other in range(chips.size()):
+        if chips[other].collision_layer == 2 and chips[other].position.distance_to(center) <= radius:
+            candidates.append(other)
+    candidates.sort_custom(func(a: int, b: int) -> bool:
+        return chips[a].position.distance_squared_to(center) < chips[b].position.distance_squared_to(center))
+    for other in candidates:
+        if state.held.size() >= state.capacity():
+            break
+        if _pick_one(other):
+            picked += 1
+    return picked
+
 func _interact(target: StaticBody3D) -> void:
     if target == null:
         return
-    if target.has_meta("sorting_chip"):
-        var id := int(target.get_meta("sorting_chip"))
-        if state.pick(id):
-            chips[id].hide()
-            chips[id].collision_layer = 0
+    if target.has_meta("sorting_shop"):
+        _set_shop(true)
+    elif target.has_meta("sorting_machine"):
+        if not state.upgrades.has("sorter"):
+            _feedback("sorting.machine_locked")
+        elif state.held.is_empty():
+            _feedback("sorting.need_chip")
+        else:
+            var count := state.enqueue()
             _refresh_hud()
-            _feedback("sorting.picked")
-        elif state.held.size() >= State.CAPACITY:
+            _feedback("sorting.queued", count)
+    elif target.has_meta("sorting_chip"):
+        var id := int(target.get_meta("sorting_chip"))
+        var count := _collect(id)
+        if count > 0:
+            _refresh_hud()
+            _feedback("sorting.collected", count)
+        elif state.held.size() >= state.capacity():
             _feedback("sorting.full_hand")
     elif target.has_meta("sorting_bin"):
         var k := int(target.get_meta("sorting_bin"))
@@ -434,6 +620,16 @@ func _interact(target: StaticBody3D) -> void:
                 _stack_chip(k, first + i)
             _refresh_hud()
             _feedback("sorting.complete" if state.is_complete() else "sorting.batch", moved.size())
+
+func _sort_one() -> void:
+    var id := state.process_one()
+    if id < 0:
+        return
+    var k := state.kind(id)
+    _stack_chip(k, state.counts[k] - 1)
+    _refresh_hud()
+    if state.is_complete():
+        _feedback("sorting.complete")
 
 func _return_chip() -> void:
     var ids := state.return_held()
@@ -452,17 +648,26 @@ func _refresh_hud() -> void:
         var count := state.matching(k)
         if count > 0:
             values.append("%s×%d" % [State.VALUES[k], count])
-    hand.text = Loc.t("sorting.capacity", self) % [state.held.size(), State.CAPACITY]
+    hand.text = Loc.t("sorting.capacity", self) % [state.held.size(), state.capacity()]
     if not values.is_empty():
         hand.text += "\n" + "  ·  ".join(values)
     for k in range(bins.size()):
         bin_labels[k].text = "%s  |  %d / %d" % [State.VALUES[k], state.counts[k], State.PER_KIND]
         bin_labels[k].modulate = Color("#8be4a5") if state.counts[k] == State.PER_KIND else Color("#f5e3b9")
+    economy_label.text = Loc.t("sorting.economy", self) % [state.shift, state.wallet, state.queued.size()]
+    if state.upgrades.has("sorter"):
+        machine_label.text = Loc.t("sorting.machine_count", self) % state.queued.size()
+        machine_light.light_color = Color("#83e7a4") if state.queued.is_empty() else Color("#ffcf76")
+        machine_light.light_energy = 0.65
+    else:
+        machine_label.text = Loc.t("sorting.locked", self)
+        machine_light.light_color = Color("#d98272")
+        machine_light.light_energy = 0.45
     _refresh_held_preview()
 
 func _feedback(key: String, count: int = 0) -> void:
-    message.text = Loc.t(key, self) % count if key == "sorting.batch" else Loc.t(key, self)
-    message.modulate = Color("#f3aa97") if key in ["sorting.wrong", "sorting.full_hand", "sorting.need_chip"] else Color("#a5e8b3")
+    message.text = Loc.t(key, self) % count if key in ["sorting.batch", "sorting.collected", "sorting.queued"] else Loc.t(key, self)
+    message.modulate = Color("#f3aa97") if key in ["sorting.wrong", "sorting.full_hand", "sorting.need_chip", "sorting.machine_locked"] else Color("#a5e8b3")
     message_until = Time.get_ticks_msec() + 2600
 
 
@@ -475,9 +680,16 @@ func _set_paused(value: bool) -> void:
     pause_overlay.visible = value
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if value else Input.MOUSE_MODE_CAPTURED
 
-func _restart() -> void:
-    state.reset()
-    for chip in chips:
+func _reset_board() -> void:
+    sorter_elapsed = 0.0
+    for id in range(chips.size()):
+        var chip := chips[id]
+        for child in chip.get_children():
+            if child is Node3D and not child is CollisionShape3D:
+                chip.remove_child(child)
+                child.queue_free()
+        var visual := visuals.build(chip, Vector3.ZERO, state.kind(id))
+        visual.rotation.y = float(id % 19) * 0.33
         chip.show()
         chip.collision_layer = 2
     for pile in stacks:
@@ -489,6 +701,17 @@ func _restart() -> void:
     camera.rotation = Vector3.ZERO
     message.text = ""
     _refresh_hud()
+
+func _next_shift() -> void:
+    if not shop_open or not state.next_shift():
+        return
+    _reset_board()
+    _set_shop(false)
+    _feedback("sorting.shift_started")
+
+func _restart() -> void:
+    state.reset()
+    _reset_board()
     _set_paused(false)
 
 func _return_to_menu() -> void:
