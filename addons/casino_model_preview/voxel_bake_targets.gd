@@ -5,6 +5,9 @@ extends RefCounted
 const CASINO_SCENE := "res://gameplay/casino/main.tscn"
 const BACKROOMS_SCENE := "res://backrooms/backrooms_labyrinth.tscn"
 const BACKROOMS_OUTPUT := "res://backrooms/backrooms_voxel_gi.res"
+const HOTEL_SCENE := "res://gameplay/hotel_wing/main.tscn"
+const HOTEL_ROOM := "res://gameplay/hotel_wing/room.tscn"
+const HOTEL_OUTPUT := "res://lighting/hotel_wing.res"
 
 static func for_scene(scene_path: String) -> Dictionary:
     match scene_path:
@@ -19,6 +22,12 @@ static func for_scene(scene_path: String) -> Dictionary:
                 "label": "Backrooms-Labyrinth",
                 "script": "res://tools/bake_backrooms_voxel_gi.gd",
                 "output": BACKROOMS_OUTPUT,
+            }
+        HOTEL_SCENE, HOTEL_ROOM:
+            return {
+                "label": "Hotel Wing",
+                "script": "res://tools/bake_hotel_voxel_gi.gd",
+                "output": HOTEL_OUTPUT,
             }
         _:
             return {}

@@ -575,10 +575,14 @@ material_override = SubResource("CabinGlow")
 [node name="Light" type="OmniLight3D" parent="."]
 position = Vector3(0, 2.21, 1.65)
 light_color = Color(1, 0.78, 0.52, 1)
-light_energy = 0.9
-omni_range = 4.1
+light_energy = 0.82
+omni_range = 3.4
 shadow_enabled = true
-
+light_indirect_energy = 0.7
+light_volumetric_fog_energy = 0.0
+light_bake_mode = 1
+shadow_bias = 0.085
+shadow_normal_bias = 0.55
 
 [node name="HallPanel" type="Node3D" parent="."]
 position = Vector3(0, 2.425, -0.281)

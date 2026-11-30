@@ -9,6 +9,7 @@ const RoomAssembly = preload("res://gameplay/room_assembly.gd")
 const RoomDisposal = preload("res://gameplay/room_disposal.gd")
 const State = preload("res://gameplay/hotel_wing/hotel_loop_state.gd")
 const ROOM = preload("res://gameplay/hotel_wing/room.tscn")
+const HOTEL_GI_PATH := "res://lighting/hotel_wing.res"
 const LOBBY := "res://gameplay/tutorial.tscn"
 const GRAMOPHONE_TRACK := "res://audio/night_in_venice_gramophone.ogg"
 const GRAMOPHONE_ANCHOR := "UpperFloor/WestAlcove/ReadingFurnishings/ReadingTable/Gramophone/SoundOrigin"
@@ -44,6 +45,7 @@ var choice_taken := false
 var _return_requested := false
 var _stage_requested := false
 var gramophone_player: AudioStreamPlayer3D
+var hotel_gi_data: VoxelGIData
 
 func _ready() -> void:
     prompt = DoorPrompt.new()
@@ -51,6 +53,10 @@ func _ready() -> void:
     var dev := DevMenu.new()
     dev.name = "AnomalyDevMenu"
     player.add_child(dev)
+    if ResourceLoader.exists(HOTEL_GI_PATH, "VoxelGIData"):
+        var baked := load(HOTEL_GI_PATH) as VoxelGIData
+        if RuntimeCache.valid_gi(baked):
+            hotel_gi_data = baked
     _configure_room(room, true)
     _setup_gramophone()
     var settings := get_node_or_null("/root/GameSettings")
@@ -121,7 +127,15 @@ func _configure_room(target: Node3D, first: bool) -> void:
 
 func _sync_gi(target: Node3D) -> void:
     var probe := target.get_node("HotelVoxelGI") as VoxelGI
-    probe.visible = target == room and RuntimeCache.valid_gi(probe.data) and bool(Controls.pref(self, "voxel_gi", true))
+    # Only the active streamed room owns a live probe; share the offline
+    # binary across handoffs without baking or allocating standby volumes.
+    probe.visible = false
+    if target != room:
+        probe.data = null
+        return
+    if probe.data != hotel_gi_data:
+        probe.data = hotel_gi_data
+    probe.visible = RuntimeCache.valid_gi(hotel_gi_data) and bool(Controls.pref(self, "voxel_gi", true))
 
 func _on_settings_changed(key: String) -> void:
     if key == "voxel_gi":

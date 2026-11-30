@@ -114,3 +114,21 @@ subsequent bakes preserve previous probe data settings. Commit the separate
 and Forward+; CI does not generate voxel data.
 
 Console: `Godot_v4.5.1-stable_win64_console.exe --path . --rendering-method forward_plus --script res://tools/bake_backrooms_voxel_gi.gd`.
+
+
+## Hotel Wing
+
+Open `gameplay/hotel_wing/main.tscn` or `gameplay/hotel_wing/room.tscn` and use
+**Project → Tools → Casino: VoxelGI neu backen...**. The target reads the saved
+room only and writes `lighting/hotel_wing.res` (256 subdivisions, one interior
+probe). Reopen the scene after the bake to preview it. Console fallback:
+
+`Godot_v4.5.1-stable_win64_console.exe --path . --rendering-method forward_plus --script res://tools/bake_hotel_voxel_gi.gd`
+
+The GPU bake excludes the exterior city, preserves authored GI flags, and
+uses the open elevator configuration. The binary is optional until the first
+successful local bake; do not commit an empty substitute. Without valid
+voxel data the hotel retains its authored direct lighting, optional SSIL,
+SSAO and subtle local volumetric haze. The existing graphics settings control
+GI, fog, SSIL and shadows. Only the active room gets a live VoxelGI probe;
+there is no runtime bake. Commit the verified binary after visual inspection.

@@ -67,7 +67,7 @@ func _ask_voxel_bake() -> void:
     var scene_path := root.scene_file_path if root != null else ""
     var target := VoxelTargets.for_scene(scene_path)
     if target.is_empty():
-        _voxel_message("Öffne gameplay/casino/main.tscn oder backrooms/backrooms_labyrinth.tscn im Godot-Editor.")
+        _voxel_message("Öffne gameplay/casino/main.tscn, gameplay/hotel_wing/main.tscn, gameplay/hotel_wing/room.tscn oder backrooms/backrooms_labyrinth.tscn im Godot-Editor.")
         return
     _voxel_confirm_scene = scene_path
     _voxel_confirm.dialog_text = ("Alle offenen Szenen speichern und VoxelGI für " +

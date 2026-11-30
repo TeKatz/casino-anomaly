@@ -89,6 +89,30 @@ func _run() -> void:
     if probe.visible and probe.data == null:
         _fail("Empty VoxelGI probe is active")
         return
+    if probe.subdiv != VoxelGI.SUBDIV_256:
+        _fail("Hotel GI volume must use 256 subdivisions")
+        return
+    var targets = preload("res://addons/casino_model_preview/voxel_bake_targets.gd")
+    for path in [targets.HOTEL_SCENE, targets.HOTEL_ROOM]:
+        var target: Dictionary = targets.for_scene(path)
+        if target.get("script") != "res://tools/bake_hotel_voxel_gi.gd" or target.get("output") != "res://lighting/hotel_wing.res":
+            _fail("Hotel GI offline bake target missing")
+            return
+    var environment := (hotel.get_node("WorldEnvironment") as WorldEnvironment).environment
+    var base: Dictionary = environment.get_meta("_quality_base", {})
+    if environment.ambient_light_energy >= 0.29 or environment.volumetric_fog_density != 0.0 or not bool(base.get("fog", environment.volumetric_fog_enabled)) or not bool(base.get("ssil", environment.ssil_enabled)):
+        _fail("Hotel lighting needs reduced fill, local haze and screen-space bounce")
+        return
+    for floor_name: String in ["GroundFloor", "UpperFloor"]:
+        var haze := room.get_node_or_null(floor_name + "/CorridorHaze") as FogVolume
+        if haze == null or not (haze.material is FogMaterial) or (haze.material as FogMaterial).density <= 0.0 or (haze.material as FogMaterial).density > 0.02:
+            _fail("Hotel haze missing or too dense")
+            return
+        for index in [2, 4, 6]:
+            var downlight := room.get_node_or_null(floor_name + "/WarmLight" + str(index)) as SpotLight3D
+            if downlight == null or downlight.light_bake_mode != Light3D.BAKE_STATIC or not downlight.distance_fade_enabled:
+                _fail("Missing authored hotel downlight with bake/shadow fade")
+                return
     var exclude: Array[RID] = [player.get_rid()]
     var space := hotel.get_world_3d().direct_space_state
     for floor_name: String in ["GroundFloor", "UpperFloor"]:
@@ -505,6 +529,14 @@ func _run() -> void:
     var next_anchor := second.get_node("UpperFloor/WestAlcove/ReadingFurnishings/ReadingTable/Gramophone/SoundOrigin") as Marker3D
     if next_music == null or next_music.get_instance_id() != music_id or next_music.stream != track or not next_music.global_position.is_equal_approx(next_anchor.global_position):
         _fail("Gramophone voice was replaced or left behind during hotel handoff")
+        return
+    var next_probe := second.get_node("HotelVoxelGI") as VoxelGI
+    if next_probe.visible and next_probe.data == null:
+        _fail("Hotel handoff activated an empty VoxelGI probe")
+        return
+    var next_haze := second.get_node_or_null("GroundFloor/CorridorHaze") as FogVolume
+    if next_haze == null or not next_haze.is_visible_in_tree():
+        _fail("Hotel local haze did not survive streaming")
         return
     var next_city := second.get_node_or_null("CityExterior") as Node3D
     if next_city == null or not next_city.is_visible_in_tree() or not next_city.has_node("Near/WestResidential/MainMass") or not next_city.has_node("Far/NorthCenter/MainMass") or not next_city.has_node("LateralDistricts/East/Tower10/MainMass"):
