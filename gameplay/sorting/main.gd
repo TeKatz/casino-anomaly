@@ -15,6 +15,7 @@ const MenuStyle = preload("res://ui/menu_style.gd")
 const Dressing = preload("res://gameplay/sorting/workspace_dressing.gd")
 const SideJobs = preload("res://gameplay/sorting/side_jobs.gd")
 const Career = preload("res://gameplay/sorting/career.gd")
+const Motion = preload("res://gameplay/sorting/ui_motion.gd")
 const WOOD = preload("res://assets/materials/bar_top_material.tres")
 const PANEL = preload("res://assets/materials/lower_wall_material.tres")
 const WALL = preload("res://assets/materials/upper_wall_material.tres")
@@ -124,6 +125,15 @@ var shop_cards: Dictionary = {}
 var shop_category_tabs: Dictionary = {}
 var shop_jobs_tab: Control
 var shop_stats_tab: Control
+var quest_block: Control
+var quest_notice: PanelContainer
+var quest_notice_title: Label
+var quest_notice_detail: Label
+var quest_notice_until := 0
+var last_wallet := -1
+var last_shift := -1
+var last_wave := -1
+var motion_ready := false
 var hud_root: Control
 var focus_marker: MeshInstance3D
 var focus_material: StandardMaterial3D
@@ -203,6 +213,10 @@ func _ready() -> void:
     _build_hud()
     _build_quest_marker()
     _refresh_hud()
+    motion_ready = true
+    var settings := get_node_or_null("/root/GameSettings")
+    if settings != null:
+        settings.connect("options_changed", _on_sorting_motion_option)
     if state.is_complete():
         _delivery_feedback()
 
@@ -697,13 +711,15 @@ func _build_hud() -> void:
     progress_bar.custom_minimum_size.y = 5
     card_status = UI.label(top, "", 12, UI.MUTED)
     UI.divider(top)
-    quest_title = UI.label(top, "", 13, UI.GOLD)
-    quest_detail = UI.label(top, "", 12, UI.PALE)
+    quest_block = UI.column(top, 4)
+    quest_block.name = "CurrentAssignment"
+    quest_title = UI.icon_label(quest_block, "info", "", 13, UI.GOLD)
+    quest_detail = UI.label(quest_block, "", 12, UI.PALE)
     quest_detail.custom_minimum_size.x = 220
     quest_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-    quest_bar = UI.progress(top, 1, Color("#77bfa0"))
+    quest_bar = UI.progress(quest_block, 1, Color("#77bfa0"))
     quest_bar.custom_minimum_size.y = 4
-    quest_distance = UI.label(top, "", 11, UI.MUTED)
+    quest_distance = UI.label(quest_block, "", 11, UI.MUTED)
     queue_line = UI.row(top, 5)
     UI.icon(queue_line, "settings", UI.MUTED, 13)
     economy_label = UI.label(queue_line, "", 12, UI.MUTED)
@@ -775,6 +791,22 @@ func _build_hud() -> void:
     prompt_key = UI.label(key_panel, Controls.hint(self), 12, UI.GOLD)
     hint = UI.label(prompt, "", 14)
     prompt_panel.hide()
+    var notice_anchor := CenterContainer.new()
+    notice_anchor.mouse_filter = Control.MOUSE_FILTER_IGNORE
+    hud_root.add_child(notice_anchor)
+    notice_anchor.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+    notice_anchor.offset_left = -210
+    notice_anchor.offset_right = 210
+    notice_anchor.offset_top = 18
+    notice_anchor.offset_bottom = 90
+    quest_notice = UI.hud_panel(notice_anchor, 12)
+    quest_notice.name = "CareerNotification"
+    var notice_column := UI.column(quest_notice, 5)
+    quest_notice_title = UI.icon_label(notice_column, "new", "", 16, Color("#a5e8b3"))
+    quest_notice_detail = UI.label(notice_column, "", 13, UI.PALE)
+    quest_notice_detail.custom_minimum_size.x = 245
+    quest_notice_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    quest_notice.hide()
     # Full key guide lives in pause menu instead of covering the play view.
 
     pause_overlay = UI.overlay(root, Color("#101116", 0.86))
@@ -813,7 +845,8 @@ func _layout_compact_hud() -> void:
     inventory_panel.offset_right = 14.0 + needed.x
 
 func _confirm_reset() -> void:
-    reset_dialog.popup_centered()
+    if paused_for_sorting:
+        reset_dialog.popup_centered()
 
 func _build_shop(root: Control) -> void:
     shop_overlay = UI.overlay(root, Color("#101319", 0.93))
@@ -944,12 +977,17 @@ func _refresh_shop() -> void:
     next_button.text = Loc.t("sorting.next", self) if state.wave == state.wave_count() else Loc.t("sorting.content.next_delivery", self) % [state.wave + 1, state.wave_count()]
 
 func _set_shop(value: bool) -> void:
+    if value and paused_for_sorting:
+        return
     shop_open = value
     if is_instance_valid(quest_marker):
         quest_marker.visible = not value and not paused_for_sorting
     pending_interact = false
-    shop_overlay.visible = value
-    hud_root.visible = not value
+    if not value:
+        _release_menu_focus(shop_overlay)
+    shop_overlay.mouse_filter = Control.MOUSE_FILTER_STOP if value else Control.MOUSE_FILTER_IGNORE
+    Motion.fade(shop_overlay, value, 0.22 if value else 0.18)
+    Motion.fade(hud_root, not value, 0.18)
     focus_marker.hide()
     player.call("set_interaction_locked", value)
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if value else Input.MOUSE_MODE_CAPTURED
@@ -1009,6 +1047,8 @@ func _process(delta: float) -> void:
         save_clock += delta
         if save_clock >= 1.0:
             _flush_save()
+    if is_instance_valid(quest_notice) and Time.get_ticks_msec() >= quest_notice_until:
+        Motion.fade(quest_notice, false, 0.24)
     if paused_for_sorting or shop_open or not is_instance_valid(camera):
         return
     quest_clock += delta
@@ -1068,13 +1108,12 @@ func _process(delta: float) -> void:
                 hint.text += "  %d/%d" % [state.queued.size(), state.sorter_capacity()]
             actionable = unlocked and not state.held.is_empty() and state.queued.size() < state.sorter_capacity()
     crosshair.modulate = Color("#89e4a5") if actionable else Color.WHITE
-    prompt_panel.visible = not hint.text.is_empty()
+    Motion.fade(prompt_panel, not hint.text.is_empty(), 0.12)
     prompt_key.modulate = Color("#89e4a5") if actionable else UI.GOLD
     _update_focus(actionable)
     _update_station_fx(delta)
     if Time.get_ticks_msec() > message_until:
-        message.text = ""
-        toast_panel.hide()
+        Motion.fade(toast_panel, false, 0.20)
 
 func _build_focus_marker() -> void:
     focus_material = _material(Color("#dabd84"), 0.4)
@@ -1340,21 +1379,22 @@ func _show_service_message(value: String) -> void:
     message.modulate = Color("#f5e3b9")
     toast_icon.modulate = message.modulate
     message_until = Time.get_ticks_msec() + 2000
-    toast_panel.show()
+    Motion.fade(toast_panel, true, 0.15)
 
 func _refresh_hud() -> void:
     _sync_career_world()
     _refresh_quest_hud()
     progress.text = Loc.t("sorting.progress", self) % [state.shift_done(), state.shift_total()]
-    progress_bar.max_value = state.shift_total()
-    progress_bar.value = state.shift_done()
-    capacity_bar.max_value = state.capacity()
-    capacity_bar.value = state.held.size()
+    var new_delivery := last_shift != state.shift or last_wave != state.wave
+    Motion.range_to(progress_bar, state.shift_total(), state.shift_done(), new_delivery or not motion_ready)
+    Motion.range_to(capacity_bar, state.capacity(), state.held.size(), not motion_ready)
+    last_shift = state.shift
+    last_wave = state.wave
     for k in range(State.VALUES.size()):
         var count := state.matching(k)
         denomination_counts[k].text = "%s × %d" % [State.VALUES[k], count]
-        denomination_panels[k].visible = count > 0
-    inventory_grid.visible = not state.held.is_empty()
+        Motion.fade(denomination_panels[k], count > 0, 0.12)
+    Motion.fade(inventory_grid, not state.held.is_empty(), 0.14)
     hand.text = Loc.t("sorting.capacity", self) % [state.held.size(), state.capacity()]
     for k in range(bins.size()):
         bin_labels[k].text = "%s  |  LOCKED" % State.VALUES[k] if state.quota(k) == 0 else "%s  |  %d / %d" % [State.VALUES[k], state.counts[k], state.quota(k)]
@@ -1362,10 +1402,13 @@ func _refresh_hud() -> void:
     shift_label.text = Loc.t("sorting.shift_label", self) % state.shift
     if state.wave_count() > 1:
         shift_label.text += " · %d/%d" % [state.wave, state.wave_count()]
-    wallet_label.text = "%d CR" % state.wallet
+    Motion.counter(wallet_label, state.wallet, not motion_ready)
+    if last_wallet >= 0 and state.wallet > last_wallet:
+        Motion.pulse(wallet_label, Color(1.15, 1.35, 1.10), 0.30)
+    last_wallet = state.wallet
     economy_label.text = Loc.t("sorting.content.queue", self) % [state.queued.size(), state.sorter_capacity()]
-    queue_line.visible = not state.queued.is_empty()
-    card_status.visible = state.station_open("cards") or state.side_held_job >= 0
+    Motion.fade(queue_line, not state.queued.is_empty(), 0.15)
+    Motion.fade(card_status, state.station_open("cards") or state.side_held_job >= 0, 0.15)
     card_status.text = Loc.t("sorting.cards_progress", self) % [state.card_sorted.size(), state.card_count()]
     if state.card_held >= 0:
         card_status.text += "  ·  " + state.card_name(state.card_held)
@@ -1399,7 +1442,8 @@ func _quest_text(quest: Dictionary) -> String:
 
 func _refresh_quest_hud() -> void:
     var index := Career.current(state)
-    var changed := career_index >= 0 and index > career_index
+    var previous := career_index
+    var changed := previous >= 0 and index > previous
     career_index = index
     if index >= Career.QUESTS.size():
         quest_title.text = Loc.t("sorting.career.complete", self)
@@ -1412,14 +1456,13 @@ func _refresh_quest_hud() -> void:
         var done := mini(goal, Career.progress(state, quest))
         quest_title.text = "%02d/%02d  ·  %s" % [index + 1, Career.QUESTS.size(), Loc.t(_quest_key(quest, "title"), self)]
         quest_detail.text = _quest_text(quest)
-        quest_bar.max_value = goal
-        quest_bar.value = done
+        Motion.range_to(quest_bar, goal, done, previous != index)
         quest_bar.show()
         quest_distance.show()
     if changed:
-        quest_title.modulate = Color("#a5e8b3")
-    else:
-        quest_title.modulate = UI.GOLD
+        Motion.reveal(quest_block, 0.30)
+        Motion.pulse(quest_title, Color(1.15, 1.30, 1.08), 0.55)
+        _announce_career(previous, index)
     _update_quest_marker()
 
 func _refresh_career_shop() -> void:
@@ -1542,18 +1585,60 @@ func _feedback(key: String, count: int = 0) -> void:
     message.text = Loc.t(key, self) % count if key in ["sorting.batch", "sorting.collected", "sorting.queued"] else Loc.t(key, self)
     message.modulate = Color("#f3aa97") if key in ["sorting.wrong", "sorting.full_hand", "sorting.need_chip", "sorting.machine_locked", "sorting.card_wrong", "sorting.card_hand_full"] else Color("#a5e8b3")
     toast_icon.modulate = message.modulate
-    toast_panel.show()
+    Motion.fade(toast_panel, true, 0.15)
     message_until = Time.get_ticks_msec() + (6500 if key == "sorting.complete" else 2600)
 
 
 func _set_paused(value: bool) -> void:
+    if value and shop_open:
+        return
     paused_for_sorting = value
     pending_interact = false
     player.call("set_interaction_locked", value)
-    pause_overlay.visible = value
-    hud_root.visible = not value
+    if not value:
+        _release_menu_focus(pause_overlay)
+    pause_overlay.mouse_filter = Control.MOUSE_FILTER_STOP if value else Control.MOUSE_FILTER_IGNORE
+    Motion.fade(pause_overlay, value, 0.22 if value else 0.18)
+    Motion.fade(hud_root, not value, 0.18)
+    if is_instance_valid(quest_marker):
+        quest_marker.visible = not value and not shop_open and career_index < Career.QUESTS.size()
     focus_marker.hide()
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if value else Input.MOUSE_MODE_CAPTURED
+
+func _release_menu_focus(overlay: Control) -> void:
+    var owner := get_viewport().gui_get_focus_owner()
+    if owner != null and overlay.is_ancestor_of(owner):
+        owner.release_focus()
+
+func _announce_career(previous: int, next: int) -> void:
+    var completed: Dictionary = Career.QUESTS[previous]
+    quest_notice_title.text = Loc.t("sorting.ui.quest_complete", self)
+    quest_notice_detail.text = Loc.t(_quest_key(completed, "title"), self)
+    if next - previous > 1:
+        quest_notice_detail.text += "  ·  " + Loc.t("sorting.ui.more_completed", self) % (next - previous - 1)
+    if next < Career.QUESTS.size():
+        quest_notice_detail.text += "\n" + Loc.t("sorting.ui.next_assignment", self) % Loc.t(_quest_key(Career.QUESTS[next], "title"), self)
+    else:
+        quest_notice_detail.text += "\n" + Loc.t("sorting.career.complete", self)
+    quest_notice_until = Time.get_ticks_msec() + 4400
+    Motion.reveal(quest_notice, 0.26)
+
+func _on_sorting_motion_option(key: String) -> void:
+    if key != "reduced_menu_motion" or not bool(Controls.pref(self, key, false)):
+        return
+    for node in [hud_root, shop_overlay, pause_overlay, prompt_panel, toast_panel, quest_notice, inventory_grid, queue_line, save_line, card_status, quest_block]:
+        Motion.fade(node, bool(node.get_meta("_sorting_fade_target", node.visible)), 0.0, true)
+    for tile in denomination_panels:
+        Motion.fade(tile, bool(tile.get_meta("_sorting_fade_target", tile.visible)), 0.0, true)
+    for node in [quest_title, wallet_label, shop_wallet]:
+        Motion.cancel(node, "pulse")
+        node.self_modulate = Color.WHITE
+    Motion.range_to(progress_bar, state.shift_total(), state.shift_done(), true)
+    Motion.range_to(capacity_bar, state.capacity(), state.held.size(), true)
+    Motion.counter(wallet_label, state.wallet, true)
+    _refresh_quest_hud()
+    if shop_open:
+        _refresh_shop()
 
 func _reset_board() -> void:
     sorter_elapsed = 0.0
@@ -1568,7 +1653,13 @@ func _reset_board() -> void:
     player.rotation = Vector3.ZERO
     camera.rotation = Vector3.ZERO
     message.text = ""
-    toast_panel.hide()
+    Motion.fade(toast_panel, false, 0.0, true)
+    Motion.fade(quest_notice, false, 0.0, true)
+    quest_notice_until = 0
+    last_shift = -1
+    last_wave = -1
+    last_wallet = -1
+    Motion.counter(wallet_label, state.wallet, true)
     _mark_dirty()
     _refresh_hud()
     _flush_save()
@@ -1576,7 +1667,7 @@ func _reset_board() -> void:
 func _mark_dirty() -> void:
     if save_enabled:
         if not save_dirty and is_instance_valid(save_status):
-            save_line.show()
+            Motion.fade(save_line, true, 0.15)
             save_status.text = Loc.t("sorting.save_pending", self)
             save_icon.modulate = Color("#f2ae70")
         save_dirty = true
@@ -1588,11 +1679,11 @@ func _flush_save() -> void:
     if SaveStore.save_state(state):
         save_dirty = false
         if is_instance_valid(save_status):
-            save_line.hide()
+            Motion.fade(save_line, false, 0.20)
             save_status.text = Loc.t("sorting.saved", self)
             save_icon.modulate = Color("#75c899")
     elif is_instance_valid(save_status):
-        save_line.show()
+        Motion.fade(save_line, true, 0.15)
         save_status.text = Loc.t("sorting.save_failed", self)
         save_icon.modulate = Color("#df8490")
 
@@ -1611,11 +1702,14 @@ func _next_shift() -> void:
         _feedback("sorting.shift_started")
 
 func _restart() -> void:
+    career_index = -1
     state.reset()
     _reset_board()
     _set_paused(false)
 
 func _return_to_menu() -> void:
+    if not paused_for_sorting:
+        return
     _flush_save()
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
     get_tree().change_scene_to_file("res://ui/menu.tscn")
