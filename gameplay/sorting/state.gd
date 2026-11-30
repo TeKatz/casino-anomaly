@@ -602,14 +602,17 @@ func _integer(value: Variant, low: int, high: int) -> bool:
 func restore(data: Variant) -> bool:
     if not data is Dictionary:
         return false
-    if data.get("schema") not in [1, 2, 3] or data.get("total") != TOTAL or not _integer(data.get("shift"), 1, 100000):
+    # Godot JSON decodes numbers as floats; normalize only after checking
+    # integrality. Array membership on Variant values is type-sensitive.
+    if not _integer(data.get("schema"), 1, 3) or not _integer(data.get("total"), TOTAL, TOTAL) or not _integer(data.get("shift"), 1, 100000):
         return false
+    var schema_version := int(data["schema"])
     var next_upgrades: Dictionary = {}
     var saved_upgrades: Variant = data.get("upgrades")
     if not saved_upgrades is Array or saved_upgrades.size() > UPGRADES.size():
         return false
-    var legacy: bool = int(data.get("schema", 0)) == 1
-    var old_schedule: bool = int(data.get("schema", 0)) != 3
+    var legacy := schema_version == 1
+    var old_schedule := schema_version != 3
     var next_shift_number := int(data["shift"])
     var cutoff: Variant = next_shift_number if old_schedule else data.get("legacy_until")
     if not _integer(cutoff, 0, next_shift_number):

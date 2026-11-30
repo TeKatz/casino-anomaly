@@ -93,8 +93,22 @@ func _run() -> void:
         _fail("Legacy price migration failed")
         return
     var migrated := State.new()
-    if not migrated.restore(JSON.parse_string(JSON.stringify(legacy.snapshot()))) or migrated.wallet != 30:
-        _fail("Migrated snapshot failed to reload")
+    var migrated_snapshot: Dictionary = legacy.snapshot()
+    if not migrated.restore(migrated_snapshot) or migrated.wallet != 30:
+        _fail("Migrated native snapshot failed to reload")
+        return
+    var migrated_json: Variant = JSON.parse_string(JSON.stringify(migrated_snapshot))
+    if not migrated.restore(migrated_json) or migrated.wallet != 30 or migrated.snapshot() != migrated_snapshot:
+        _fail("Migrated JSON snapshot failed to reload without changes")
+        return
+    var fractional_schema: Dictionary = migrated_snapshot.duplicate(true)
+    fractional_schema["schema"] = 2.5
+    if migrated.restore(fractional_schema) or migrated.snapshot() != migrated_snapshot:
+        _fail("Fractional schema accepted or valid state overwritten")
+        return
+    var legacy_json := State.new()
+    if not legacy_json.restore(JSON.parse_string(JSON.stringify(old))) or legacy_json.wallet != 30 or legacy_json.snapshot() != migrated_snapshot:
+        _fail("Original v1 JSON save migration failed")
         return
     var advanced := State.new()
     advanced.shift = 8
