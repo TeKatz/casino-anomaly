@@ -71,7 +71,7 @@ size = Vector3(2.8, 0.24, 3.1)
 size = Vector3(2.8, 0.24, 3.1)
 
 [sub_resource type="BoxMesh" id="Lift_2"]
-size = Vector3(3.04, 0.24, 3.1)
+size = Vector3(3.04, 0.24, 3.084)
 
 [sub_resource type="BoxShape3D" id="Lift_3"]
 size = Vector3(3.04, 0.24, 3.1)
@@ -366,7 +366,7 @@ size = Vector3(0.014, 2.1, 0.014)
 size = Vector3(0.28, 0.18, 0.05)
 
 [sub_resource type="BoxMesh" id="PortalMesh_8"]
-size = Vector3(2.46, 0.36, 0.23)
+size = Vector3(2.46, 0.36, 0.214)
 
 [sub_resource type="BoxMesh" id="PortalMesh_9"]
 size = Vector3(2.4, 0.285, 0.035)
@@ -403,6 +403,7 @@ shape = SubResource("Lift_1")
 position = Vector3(0, 2.52, 1.55)
 
 [node name="Mesh" type="MeshInstance3D" parent="Ceiling"]
+position = Vector3(0, 0, 0.008)
 mesh = SubResource("Lift_2")
 material_override = SubResource("CabinWood")
 
@@ -1134,7 +1135,7 @@ mesh = SubResource("PortalMesh_7")
 material_override = SubResource("PolishBrass")
 
 [node name="PortalHeader" type="MeshInstance3D" parent="CabinFinishing"]
-position = Vector3(0, 2.42, -0.115)
+position = Vector3(0, 2.42, -0.123)
 mesh = SubResource("PortalMesh_8")
 material_override = SubResource("PolishDarkWood")
 

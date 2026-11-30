@@ -204,3 +204,10 @@ Changes: mono conversion, high/low-pass filtering, level adjustment, trimming
 and crossfade for looping, and Ogg Vorbis encoding. No claim of ownership of
 original music. The Vintage Gramophone by Maxim Mavrichev remains CC BY 4.0
 as previously documented.
+
+### Hotel Wing gallery additions (CC0)
+
+- [antique_ceramic_vase_01](https://polyhaven.com/a/antique_ceramic_vase_01) — James Ray Cock.
+- [hanging_picture_frame_02](https://polyhaven.com/a/hanging_picture_frame_02) — James Ray Cock.
+- [hanging_picture_frame_03](https://polyhaven.com/a/hanging_picture_frame_03) — James Ray Cock.
+- Metropolis print and dynamic clock — original project artwork.

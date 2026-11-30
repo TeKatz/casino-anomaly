@@ -98,6 +98,21 @@
       "id": "cigarette_pack",
       "role": "waiting lounge tabletop detail",
       "resolution": "1k"
+    },
+    {
+      "id": "antique_ceramic_vase_01",
+      "role": "Hotel Wing gallery ceramic exhibit",
+      "resolution": "2k"
+    },
+    {
+      "id": "hanging_picture_frame_02",
+      "role": "Hotel Wing gallery landscape",
+      "resolution": "2k"
+    },
+    {
+      "id": "hanging_picture_frame_03",
+      "role": "Hotel Wing gallery oval portrait",
+      "resolution": "2k"
     }
   ]
 }

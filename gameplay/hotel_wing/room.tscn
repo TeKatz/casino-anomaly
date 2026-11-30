@@ -1,4 +1,4 @@
-[gd_scene load_steps=375 format=3]
+[gd_scene load_steps=406 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/quatrefoil_jacquard_fabric/quatrefoil_jacquard_fabric_diff_2k.jpg" id="Carpet"]
 [ext_resource type="Texture2D" path="res://assets/smoke_speckled_veneer/smoke_speckled_veneer_diff_2k.jpg" id="Wood"]
@@ -67,6 +67,18 @@
 [ext_resource type="PackedScene" path="res://models/tutorial_user/vintage_gramophone/scene.gltf" id="HWA_Gramophone"]
 
 [ext_resource type="Script" path="res://gameplay/hotel_wing/voxel_gi.gd" id="HW_VoxelPreview"]
+
+[ext_resource type="Script" path="res://gameplay/hotel_wing/hotel_clock.gd" id="HP_Clock"]
+
+[ext_resource type="Texture2D" path="res://assets/hotel_wing/art/deco_metropolis.svg" id="HP_Art"]
+
+[ext_resource type="Script" path="res://gameplay/hotel_wing/gallery_asset_mount.gd" id="HP_Fit"]
+
+[ext_resource type="PackedScene" path="res://models/antique_ceramic_vase_01/antique_ceramic_vase_01_2k.gltf" id="HP_Vase"]
+
+[ext_resource type="PackedScene" path="res://models/hanging_picture_frame_02/hanging_picture_frame_02_2k.gltf" id="HP_Frame02"]
+
+[ext_resource type="PackedScene" path="res://models/hanging_picture_frame_03/hanging_picture_frame_03_2k.gltf" id="HP_Frame03"]
 
 [sub_resource type="StandardMaterial3D" id="Wall"]
 albedo_color = Color(0.82, 0.75, 0.63, 1)
@@ -1454,6 +1466,91 @@ shader_parameter/edge_color = Color(0.07, 0.12, 0.19, 1)
 shader_parameter/gold_color = Color(0.73, 0.53, 0.29, 1)
 shader_parameter/alcove_style = 4
 
+[sub_resource type="StandardMaterial3D" id="HP_ClockDark"]
+albedo_color = Color(0.055, 0.045, 0.032, 1)
+roughness = 0.48
+metallic = 0.25
+
+[sub_resource type="StandardMaterial3D" id="HP_ClockRed"]
+albedo_color = Color(0.48, 0.12, 0.075, 1)
+roughness = 0.45
+
+[sub_resource type="BoxMesh" id="HP_Box1"]
+size = Vector3(0.018, 0.115, 0.005)
+
+[sub_resource type="BoxMesh" id="HP_Box2"]
+size = Vector3(0.012, 0.177, 0.005)
+
+[sub_resource type="BoxMesh" id="HP_Box3"]
+size = Vector3(0.005, 0.191, 0.005)
+
+[sub_resource type="BoxMesh" id="HP_Box4"]
+size = Vector3(0.027, 0.027, 0.009)
+
+[sub_resource type="StandardMaterial3D" id="HP_PageEdges"]
+albedo_color = Color(0.77, 0.68, 0.52, 1)
+roughness = 0.94
+
+[sub_resource type="StandardMaterial3D" id="HP_Leather"]
+albedo_color = Color(0.19, 0.08, 0.055, 1)
+roughness = 0.83
+albedo_texture = ExtResource("HWD_TextileColor")
+normal_enabled = true
+normal_texture = ExtResource("HWD_TextileNormal")
+normal_scale = 0.22
+
+[sub_resource type="BoxMesh" id="HP_Box5"]
+size = Vector3(0.26, 0.005, 0.19)
+
+[sub_resource type="BoxMesh" id="HP_Box6"]
+size = Vector3(0.243, 0.034, 0.176)
+
+[sub_resource type="BoxMesh" id="HP_Box7"]
+size = Vector3(0.012, 0.044, 0.19)
+
+[sub_resource type="BoxMesh" id="HP_Box8"]
+size = Vector3(0.003, 0.032, 0.008)
+
+[sub_resource type="BoxMesh" id="HP_Box9"]
+size = Vector3(0.227, 0.001, 0.0015)
+
+[sub_resource type="BoxMesh" id="HP_Box10"]
+size = Vector3(0.23, 0.005, 0.17)
+
+[sub_resource type="BoxMesh" id="HP_Box11"]
+size = Vector3(0.213, 0.028, 0.156)
+
+[sub_resource type="BoxMesh" id="HP_Box12"]
+size = Vector3(0.012, 0.038, 0.17)
+
+[sub_resource type="BoxMesh" id="HP_Box13"]
+size = Vector3(0.003, 0.026, 0.008)
+
+[sub_resource type="BoxMesh" id="HP_Box14"]
+size = Vector3(0.197, 0.001, 0.0015)
+
+[sub_resource type="BoxMesh" id="HP_Box15"]
+size = Vector3(0.205, 0.005, 0.155)
+
+[sub_resource type="BoxMesh" id="HP_Box16"]
+size = Vector3(0.188, 0.023, 0.141)
+
+[sub_resource type="BoxMesh" id="HP_Box17"]
+size = Vector3(0.012, 0.033, 0.155)
+
+[sub_resource type="BoxMesh" id="HP_Box18"]
+size = Vector3(0.003, 0.021, 0.008)
+
+[sub_resource type="BoxMesh" id="HP_Box19"]
+size = Vector3(0.172, 0.001, 0.0015)
+
+[sub_resource type="StandardMaterial3D" id="HP_Print"]
+albedo_texture = ExtResource("HP_Art")
+roughness = 0.78
+
+[sub_resource type="QuadMesh" id="HP_PrintMesh"]
+size = Vector2(1.055, 1.025)
+
 [node name="HotelRoom" type="Node3D"]
 
 [node name="GroundFloor" type="Node3D" parent="."]
@@ -1484,7 +1581,7 @@ position = Vector3(-2.92, 1.3, 4.8)
 
 [node name="Mesh" type="MeshInstance3D" parent="GroundFloor/WestWallStairSide"]
 mesh = SubResource("HotelLayout_Mesh_2")
-material_override = SubResource("Wall")
+material_override = SubResource("DetailWalnut")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GroundFloor/WestWallStairSide"]
 shape = SubResource("HotelLayout_Shape_3")
@@ -1499,7 +1596,7 @@ position = Vector3(-2.92, 1.3, 19.2)
 
 [node name="Mesh" type="MeshInstance3D" parent="GroundFloor/WestWallLobbySide"]
 mesh = SubResource("HotelLayout_Mesh_2")
-material_override = SubResource("Wall")
+material_override = SubResource("DetailWalnut")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GroundFloor/WestWallLobbySide"]
 shape = SubResource("HotelLayout_Shape_3")
@@ -1597,7 +1694,7 @@ position = Vector3(-1.22, 1.3, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="GroundFloor/WestAlcove/BackWall"]
 mesh = SubResource("HotelLayout_Mesh_9")
-material_override = SubResource("Wall")
+material_override = SubResource("DetailWalnut")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GroundFloor/WestAlcove/BackWall"]
 shape = SubResource("HotelLayout_Shape_10")
@@ -1670,7 +1767,7 @@ position = Vector3(2.92, 1.3, 4.8)
 
 [node name="Mesh" type="MeshInstance3D" parent="GroundFloor/EastWallStairSide"]
 mesh = SubResource("HotelLayout_Mesh_2")
-material_override = SubResource("Wall")
+material_override = SubResource("DetailWalnut")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GroundFloor/EastWallStairSide"]
 shape = SubResource("HotelLayout_Shape_3")
@@ -1685,7 +1782,7 @@ position = Vector3(2.92, 1.3, 19.2)
 
 [node name="Mesh" type="MeshInstance3D" parent="GroundFloor/EastWallLobbySide"]
 mesh = SubResource("HotelLayout_Mesh_2")
-material_override = SubResource("Wall")
+material_override = SubResource("DetailWalnut")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GroundFloor/EastWallLobbySide"]
 shape = SubResource("HotelLayout_Shape_3")
@@ -1783,7 +1880,7 @@ position = Vector3(1.22, 1.3, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="GroundFloor/EastAlcove/BackWall"]
 mesh = SubResource("HotelLayout_Mesh_9")
-material_override = SubResource("Wall")
+material_override = SubResource("DetailWalnut")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="GroundFloor/EastAlcove/BackWall"]
 shape = SubResource("HotelLayout_Shape_10")
@@ -2005,7 +2102,7 @@ position = Vector3(-2.92, 4.5, 4.8)
 
 [node name="Mesh" type="MeshInstance3D" parent="UpperFloor/WestWallStairSide"]
 mesh = SubResource("HotelLayout_Mesh_2")
-material_override = SubResource("Wall")
+material_override = SubResource("DetailWalnut")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="UpperFloor/WestWallStairSide"]
 shape = SubResource("HotelLayout_Shape_3")
@@ -2020,7 +2117,7 @@ position = Vector3(-2.92, 4.5, 19.2)
 
 [node name="Mesh" type="MeshInstance3D" parent="UpperFloor/WestWallLobbySide"]
 mesh = SubResource("HotelLayout_Mesh_2")
-material_override = SubResource("Wall")
+material_override = SubResource("DetailWalnut")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="UpperFloor/WestWallLobbySide"]
 shape = SubResource("HotelLayout_Shape_3")
@@ -2118,7 +2215,7 @@ position = Vector3(-1.22, 1.3, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="UpperFloor/WestAlcove/BackWall"]
 mesh = SubResource("HotelLayout_Mesh_9")
-material_override = SubResource("Wall")
+material_override = SubResource("DetailWalnut")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="UpperFloor/WestAlcove/BackWall"]
 shape = SubResource("HotelLayout_Shape_10")
@@ -2191,7 +2288,7 @@ position = Vector3(2.92, 4.5, 4.8)
 
 [node name="Mesh" type="MeshInstance3D" parent="UpperFloor/EastWallStairSide"]
 mesh = SubResource("HotelLayout_Mesh_2")
-material_override = SubResource("Wall")
+material_override = SubResource("DetailWalnut")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="UpperFloor/EastWallStairSide"]
 shape = SubResource("HotelLayout_Shape_3")
@@ -2206,7 +2303,7 @@ position = Vector3(2.92, 4.5, 19.2)
 
 [node name="Mesh" type="MeshInstance3D" parent="UpperFloor/EastWallLobbySide"]
 mesh = SubResource("HotelLayout_Mesh_2")
-material_override = SubResource("Wall")
+material_override = SubResource("DetailWalnut")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="UpperFloor/EastWallLobbySide"]
 shape = SubResource("HotelLayout_Shape_3")
@@ -2304,7 +2401,7 @@ position = Vector3(1.22, 1.3, 0)
 
 [node name="Mesh" type="MeshInstance3D" parent="UpperFloor/EastAlcove/BackWall"]
 mesh = SubResource("HotelLayout_Mesh_9")
-material_override = SubResource("Wall")
+material_override = SubResource("DetailWalnut")
 
 [node name="CollisionShape3D" type="CollisionShape3D" parent="UpperFloor/EastAlcove/BackWall"]
 shape = SubResource("HotelLayout_Shape_10")
@@ -3767,11 +3864,6 @@ position = Vector3(-2.74, 2.3575, 23.33)
 mesh = SubResource("ConnectedMesh_6")
 material_override = SubResource("DetailWalnut")
 
-[node name="WestRunnerBorder" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/FloorTrim"]
-position = Vector3(-1.77, 0.005, 12)
-mesh = SubResource("DetailMesh_36")
-material_override = SubResource("DetailBrass")
-
 [node name="WestPortal0Pilaster" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/AlcoveJoinery"]
 position = Vector3(-2.83, 1.28, 9.545)
 mesh = SubResource("JointFixMesh_15")
@@ -4975,11 +5067,6 @@ material_override = SubResource("DetailWalnut")
 position = Vector3(2.74, 2.3575, 23.33)
 mesh = SubResource("ConnectedMesh_6")
 material_override = SubResource("DetailWalnut")
-
-[node name="EastRunnerBorder" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/FloorTrim"]
-position = Vector3(1.77, 0.005, 12)
-mesh = SubResource("DetailMesh_36")
-material_override = SubResource("DetailBrass")
 
 [node name="EastPortal0Pilaster" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/AlcoveJoinery"]
 position = Vector3(2.83, 1.28, 9.545)
@@ -6461,11 +6548,6 @@ position = Vector3(-2.74, 5.5575, 23.33)
 mesh = SubResource("ConnectedMesh_6")
 material_override = SubResource("DetailWalnut")
 
-[node name="WestRunnerBorder" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/FloorTrim"]
-position = Vector3(-1.77, 3.205, 12)
-mesh = SubResource("DetailMesh_36")
-material_override = SubResource("DetailBrass")
-
 [node name="WestPortal0Pilaster" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/AlcoveJoinery"]
 position = Vector3(-2.83, 4.48, 9.545)
 mesh = SubResource("JointFixMesh_15")
@@ -7669,11 +7751,6 @@ material_override = SubResource("DetailWalnut")
 position = Vector3(2.74, 5.5575, 23.33)
 mesh = SubResource("ConnectedMesh_6")
 material_override = SubResource("DetailWalnut")
-
-[node name="EastRunnerBorder" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/FloorTrim"]
-position = Vector3(1.77, 3.205, 12)
-mesh = SubResource("DetailMesh_36")
-material_override = SubResource("DetailBrass")
 
 [node name="EastPortal0Pilaster" type="MeshInstance3D" parent="UpperFloor/ArchitecturalDetails/AlcoveJoinery"]
 position = Vector3(2.83, 4.48, 9.545)
@@ -9529,31 +9606,6 @@ position = Vector3(0, 0.545, 0.045)
 mesh = SubResource("HW_Mesh_21")
 material_override = SubResource("DetailBrass")
 
-[node name="DecoBar0" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/GeometricWallRelief"]
-position = Vector3(-0.3, -0.255, 0.065)
-mesh = SubResource("HW_Mesh_22")
-material_override = SubResource("DetailRaised")
-
-[node name="DecoBar1" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/GeometricWallRelief"]
-position = Vector3(-0.15, -0.195, 0.065)
-mesh = SubResource("HW_Mesh_23")
-material_override = SubResource("DetailRaised")
-
-[node name="DecoBar2" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/GeometricWallRelief"]
-position = Vector3(0, -0.135, 0.065)
-mesh = SubResource("HW_Mesh_24")
-material_override = SubResource("DetailRaised")
-
-[node name="DecoBar3" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/GeometricWallRelief"]
-position = Vector3(0.15, -0.075, 0.065)
-mesh = SubResource("HW_Mesh_25")
-material_override = SubResource("DetailRaised")
-
-[node name="DecoBar4" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/GeometricWallRelief"]
-position = Vector3(0.3, -0.015, 0.065)
-mesh = SubResource("HW_Mesh_26")
-material_override = SubResource("DetailRaised")
-
 [node name="ReadingFurnishings" type="Node3D" parent="UpperFloor/WestAlcove"]
 
 [node name="Armchair0" type="StaticBody3D" parent="UpperFloor/WestAlcove/ReadingFurnishings"]
@@ -9692,36 +9744,6 @@ position = Vector3(0, 0.001, 0)
 rotation = Vector3(0, 0, 0)
 scale = Vector3(0.43, 0.43, 0.43)
 
-[node name="Book0" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/Console"]
-position = Vector3(0, 0.87288, 0)
-mesh = SubResource("HWD_Box_16")
-material_override = SubResource("HW_BookGreen")
-
-[node name="Pages0" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/Console"]
-position = Vector3(0.008, 0.88738, 0)
-mesh = SubResource("HWD_Box_17")
-material_override = SubResource("HW_Paper")
-
-[node name="Book1" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/Console"]
-position = Vector3(0, 0.90788, 0)
-mesh = SubResource("HWD_Box_16")
-material_override = SubResource("HW_BookRed")
-
-[node name="Pages1" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/Console"]
-position = Vector3(0.008, 0.92238, 0)
-mesh = SubResource("HWD_Box_17")
-material_override = SubResource("HW_Paper")
-
-[node name="Book2" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/Console"]
-position = Vector3(0, 0.94288, 0)
-mesh = SubResource("HWD_Box_16")
-material_override = SubResource("HW_BookBlue")
-
-[node name="Pages2" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/Console"]
-position = Vector3(0.008, 0.95738, 0)
-mesh = SubResource("HWD_Box_17")
-material_override = SubResource("HW_Paper")
-
 [node name="FramedArtwork" parent="UpperFloor/WestAlcove/ReadingFurnishings" instance=ExtResource("HW_Painting")]
 position = Vector3(-1.065, 1.86, 0)
 rotation = Vector3(0, 1.570796, 0)
@@ -9761,15 +9783,10 @@ position = Vector3(-0.23, 0.51, 0.15)
 mesh = SubResource("HW_Mesh_38")
 material_override = SubResource("DetailBrass")
 
-[node name="PortraitBust" parent="UpperFloor/EastAlcove/GalleryFurnishings/PortraitPedestal" instance=ExtResource("HW_Bust")]
-position = Vector3(0, 1, 0)
-rotation = Vector3(0, -1.570796, 0)
-scale = Vector3(1.28, 1.28, 1.28)
-
 [node name="FramedArtwork" parent="UpperFloor/EastAlcove/GalleryFurnishings" instance=ExtResource("HW_Painting")]
-position = Vector3(1.065, 2, 0)
+position = Vector3(1.065, 1.81, -1.55)
 rotation = Vector3(0, -1.570796, 0)
-scale = Vector3(0.95, 0.95, 0.95)
+scale = Vector3(1.1, 1.1, 1.1)
 
 [node name="RearTrim" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/SpatialPortals/Portal0/Transom"]
 position = Vector3(0, -0.103, -0.181)
@@ -10140,20 +10157,10 @@ position = Vector3(0, 0, 0.003)
 rotation = Vector3(0, 0, 0)
 scale = Vector3(1.2, 1.2, 1.2)
 
-[node name="Caption" type="Label3D" parent="GroundFloor/ArchitecturalDetails/HotelDressing/EastWall/FireAlarm"]
-position = Vector3(0, 0.16, 0.012)
-text = "FIRE ALARM"
-font_size = 32
-pixel_size = 0.00095
-modulate = Color(0.94, 0.84, 0.62, 1)
-outline_size = 1
-outline_modulate = Color(0.10, 0.08, 0.06, 1)
-no_depth_test = false
-double_sided = false
-
 [node name="HotelClock" type="Node3D" parent="GroundFloor/EastAlcove"]
-position = Vector3(1.065, 2.14, -1.55)
+position = Vector3(1.065, 1.725, 1.55)
 rotation = Vector3(0, -1.570796, 0)
+script = ExtResource("HP_Clock")
 
 [node name="Case" type="MeshInstance3D" parent="GroundFloor/EastAlcove/HotelClock"]
 position = Vector3(0, 0, 0.0275)
@@ -10535,17 +10542,6 @@ position = Vector3(0, 0, 0.003)
 rotation = Vector3(0, 0, 0)
 scale = Vector3(1.2, 1.2, 1.2)
 
-[node name="Caption" type="Label3D" parent="UpperFloor/ArchitecturalDetails/HotelDressing/EastWall/FireAlarm"]
-position = Vector3(0, 0.16, 0.012)
-text = "FIRE ALARM"
-font_size = 32
-pixel_size = 0.00095
-modulate = Color(0.94, 0.84, 0.62, 1)
-outline_size = 1
-outline_modulate = Color(0.10, 0.08, 0.06, 1)
-no_depth_test = false
-double_sided = false
-
 [node name="ReadingRoomPlaque" type="Node3D" parent="UpperFloor/WestAlcove"]
 position = Vector3(-1.065, 1.75, -1.55)
 rotation = Vector3(0, 1.570796, 0)
@@ -10603,7 +10599,7 @@ no_depth_test = false
 double_sided = false
 
 [node name="GalleryPlaque" type="Node3D" parent="UpperFloor/EastAlcove"]
-position = Vector3(1.065, 1.75, 1.55)
+position = Vector3(1.065, 1.26, 1.55)
 rotation = Vector3(0, -1.570796, 0)
 
 [node name="Backing" type="MeshInstance3D" parent="UpperFloor/EastAlcove/GalleryPlaque"]
@@ -10662,36 +10658,6 @@ double_sided = false
 position = Vector3(0, 0.475, 0)
 rotation = Vector3(0, 0, 0)
 scale = Vector3(0.95, 0.95, 0.95)
-
-[node name="BookTop0" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/Console"]
-position = Vector3(0, 0.90188, 0)
-mesh = SubResource("HWD_Box_16")
-material_override = SubResource("HW_BookGreen")
-
-[node name="BookSpine0" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/Console"]
-position = Vector3(-0.102, 0.88738, 0)
-mesh = SubResource("HWD_Box_18")
-material_override = SubResource("HW_BookGreen")
-
-[node name="BookTop1" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/Console"]
-position = Vector3(0, 0.93688, 0)
-mesh = SubResource("HWD_Box_16")
-material_override = SubResource("HW_BookRed")
-
-[node name="BookSpine1" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/Console"]
-position = Vector3(-0.102, 0.92238, 0)
-mesh = SubResource("HWD_Box_18")
-material_override = SubResource("HW_BookRed")
-
-[node name="BookTop2" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/Console"]
-position = Vector3(0, 0.97188, 0)
-mesh = SubResource("HWD_Box_16")
-material_override = SubResource("HW_BookBlue")
-
-[node name="BookSpine2" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/Console"]
-position = Vector3(-0.102, 0.95738, 0)
-mesh = SubResource("HWD_Box_18")
-material_override = SubResource("HW_BookBlue")
 
 [node name="WestStairSideCrown_Split1" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/WallJoinery"]
 position = Vector3(-2.75, 2.53, 4.7)
@@ -14480,4 +14446,245 @@ rotation = Vector3(0, 5.497787, 0)
 mesh = SubResource("VP_Box_12")
 material_override = SubResource("DetailBrass")
 cast_shadow = 0
+[node name="HourHand" type="Node3D" parent="GroundFloor/EastAlcove/HotelClock"]
+position = Vector3(0, 0, 0.064)
+
+
+[node name="Needle" type="MeshInstance3D" parent="GroundFloor/EastAlcove/HotelClock/HourHand"]
+position = Vector3(0, 0.0455, 0)
+mesh = SubResource("HP_Box1")
+material_override = SubResource("HP_ClockDark")
+cast_shadow = 0
+
+[node name="MinuteHand" type="Node3D" parent="GroundFloor/EastAlcove/HotelClock"]
+position = Vector3(0, 0, 0.072)
+
+
+[node name="Needle" type="MeshInstance3D" parent="GroundFloor/EastAlcove/HotelClock/MinuteHand"]
+position = Vector3(0, 0.0765, 0)
+mesh = SubResource("HP_Box2")
+material_override = SubResource("HP_ClockDark")
+cast_shadow = 0
+
+[node name="SecondHand" type="Node3D" parent="GroundFloor/EastAlcove/HotelClock"]
+position = Vector3(0, 0, 0.08)
+
+
+[node name="Needle" type="MeshInstance3D" parent="GroundFloor/EastAlcove/HotelClock/SecondHand"]
+position = Vector3(0, 0.0835, 0)
+mesh = SubResource("HP_Box3")
+material_override = SubResource("HP_ClockRed")
+cast_shadow = 0
+
+[node name="Hub" type="MeshInstance3D" parent="GroundFloor/EastAlcove/HotelClock"]
+position = Vector3(0, 0, 0.088)
+mesh = SubResource("HP_Box4")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="BoundVolume0" type="Node3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/Console"]
+position = Vector3(0, 0.87, -0.025)
+rotation = Vector3(0, 0.09, 0)
+
+[node name="LowerCover" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/Console/BoundVolume0"]
+position = Vector3(0, 0.0025, 0)
+mesh = SubResource("HP_Box5")
+material_override = SubResource("HW_BookGreen")
+cast_shadow = 0
+
+[node name="UpperCover" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/Console/BoundVolume0"]
+position = Vector3(0, 0.0415, 0)
+mesh = SubResource("HP_Box5")
+material_override = SubResource("HW_BookGreen")
+cast_shadow = 0
+
+[node name="PageBlock" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/Console/BoundVolume0"]
+position = Vector3(0.004, 0.022, 0)
+mesh = SubResource("HP_Box6")
+material_override = SubResource("HP_PageEdges")
+cast_shadow = 0
+
+[node name="LeatherSpine" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/Console/BoundVolume0"]
+position = Vector3(-0.124, 0.022, 0)
+mesh = SubResource("HP_Box7")
+material_override = SubResource("HW_BookGreen")
+cast_shadow = 0
+
+[node name="SpineGiltLeft" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/Console/BoundVolume0"]
+position = Vector3(-0.131, 0.022, -0.071)
+mesh = SubResource("HP_Box8")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="SpineGiltRight" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/Console/BoundVolume0"]
+position = Vector3(-0.131, 0.022, 0.071)
+mesh = SubResource("HP_Box8")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="PageRule1" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/Console/BoundVolume0"]
+position = Vector3(0.006, 0.0135, 0.0885)
+mesh = SubResource("HP_Box9")
+material_override = SubResource("HW_Paper")
+cast_shadow = 0
+
+[node name="PageRule2" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/Console/BoundVolume0"]
+position = Vector3(0.006, 0.022, 0.0885)
+mesh = SubResource("HP_Box9")
+material_override = SubResource("HW_Paper")
+cast_shadow = 0
+
+[node name="PageRule3" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/Console/BoundVolume0"]
+position = Vector3(0.006, 0.0305, 0.0885)
+mesh = SubResource("HP_Box9")
+material_override = SubResource("HW_Paper")
+cast_shadow = 0
+
+[node name="BoundVolume1" type="Node3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/Console"]
+position = Vector3(-0.012, 0.914, -0.006)
+rotation = Vector3(0, -0.14, 0)
+
+[node name="LowerCover" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/Console/BoundVolume1"]
+position = Vector3(0, 0.0025, 0)
+mesh = SubResource("HP_Box10")
+material_override = SubResource("HP_Leather")
+cast_shadow = 0
+
+[node name="UpperCover" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/Console/BoundVolume1"]
+position = Vector3(0, 0.0355, 0)
+mesh = SubResource("HP_Box10")
+material_override = SubResource("HP_Leather")
+cast_shadow = 0
+
+[node name="PageBlock" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/Console/BoundVolume1"]
+position = Vector3(0.004, 0.019, 0)
+mesh = SubResource("HP_Box11")
+material_override = SubResource("HP_PageEdges")
+cast_shadow = 0
+
+[node name="LeatherSpine" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/Console/BoundVolume1"]
+position = Vector3(-0.109, 0.019, 0)
+mesh = SubResource("HP_Box12")
+material_override = SubResource("HP_Leather")
+cast_shadow = 0
+
+[node name="SpineGiltLeft" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/Console/BoundVolume1"]
+position = Vector3(-0.116, 0.019, -0.061)
+mesh = SubResource("HP_Box13")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="SpineGiltRight" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/Console/BoundVolume1"]
+position = Vector3(-0.116, 0.019, 0.061)
+mesh = SubResource("HP_Box13")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="PageRule1" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/Console/BoundVolume1"]
+position = Vector3(0.006, 0.012, 0.0785)
+mesh = SubResource("HP_Box14")
+material_override = SubResource("HW_Paper")
+cast_shadow = 0
+
+[node name="PageRule2" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/Console/BoundVolume1"]
+position = Vector3(0.006, 0.019, 0.0785)
+mesh = SubResource("HP_Box14")
+material_override = SubResource("HW_Paper")
+cast_shadow = 0
+
+[node name="PageRule3" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/Console/BoundVolume1"]
+position = Vector3(0.006, 0.026, 0.0785)
+mesh = SubResource("HP_Box14")
+material_override = SubResource("HW_Paper")
+cast_shadow = 0
+
+[node name="BoundVolume2" type="Node3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/Console"]
+position = Vector3(0.01, 0.952, 0.01)
+rotation = Vector3(0, 0.19, 0)
+
+[node name="LowerCover" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/Console/BoundVolume2"]
+position = Vector3(0, 0.0025, 0)
+mesh = SubResource("HP_Box15")
+material_override = SubResource("HW_BookBlue")
+cast_shadow = 0
+
+[node name="UpperCover" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/Console/BoundVolume2"]
+position = Vector3(0, 0.0305, 0)
+mesh = SubResource("HP_Box15")
+material_override = SubResource("HW_BookBlue")
+cast_shadow = 0
+
+[node name="PageBlock" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/Console/BoundVolume2"]
+position = Vector3(0.004, 0.0165, 0)
+mesh = SubResource("HP_Box16")
+material_override = SubResource("HP_PageEdges")
+cast_shadow = 0
+
+[node name="LeatherSpine" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/Console/BoundVolume2"]
+position = Vector3(-0.0965, 0.0165, 0)
+mesh = SubResource("HP_Box17")
+material_override = SubResource("HW_BookBlue")
+cast_shadow = 0
+
+[node name="SpineGiltLeft" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/Console/BoundVolume2"]
+position = Vector3(-0.1035, 0.0165, -0.0535)
+mesh = SubResource("HP_Box18")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="SpineGiltRight" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/Console/BoundVolume2"]
+position = Vector3(-0.1035, 0.0165, 0.0535)
+mesh = SubResource("HP_Box18")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="PageRule1" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/Console/BoundVolume2"]
+position = Vector3(0.006, 0.01075, 0.071)
+mesh = SubResource("HP_Box19")
+material_override = SubResource("HW_Paper")
+cast_shadow = 0
+
+[node name="PageRule2" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/Console/BoundVolume2"]
+position = Vector3(0.006, 0.0165, 0.071)
+mesh = SubResource("HP_Box19")
+material_override = SubResource("HW_Paper")
+cast_shadow = 0
+
+[node name="PageRule3" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/Console/BoundVolume2"]
+position = Vector3(0.006, 0.02225, 0.071)
+mesh = SubResource("HP_Box19")
+material_override = SubResource("HW_Paper")
+cast_shadow = 0
+
+[node name="MetropolisPrint" type="MeshInstance3D" parent="GroundFloor/EastAlcove/ConsoleFurnishings/GeometricWallRelief"]
+position = Vector3(0, 0, 0.047)
+mesh = SubResource("HP_PrintMesh")
+material_override = SubResource("HP_Print")
+cast_shadow = 0
+
+[node name="CeramicExhibit" type="Node3D" parent="UpperFloor/EastAlcove/GalleryFurnishings/PortraitPedestal"]
+position = Vector3(0, 1.002, 0)
+script = ExtResource("HP_Fit")
+wall_mount = false
+fit_size = Vector3(0.48, 0.57, 0.48)
+
+[node name="Model" parent="UpperFloor/EastAlcove/GalleryFurnishings/PortraitPedestal/CeramicExhibit" instance=ExtResource("HP_Vase")]
+
+[node name="HistoricLandscape" type="Node3D" parent="UpperFloor/EastAlcove/GalleryFurnishings"]
+position = Vector3(1.055, 1.9, 0)
+rotation = Vector3(0, -1.570796, 0)
+script = ExtResource("HP_Fit")
+wall_mount = true
+fit_size = Vector3(0.91, 0.73, 0.1)
+
+[node name="Model" parent="UpperFloor/EastAlcove/GalleryFurnishings/HistoricLandscape" instance=ExtResource("HP_Frame02")]
+
+[node name="OvalPortrait" type="Node3D" parent="UpperFloor/EastAlcove/GalleryFurnishings"]
+position = Vector3(1.055, 1.92, 1.55)
+rotation = Vector3(0, -1.570796, 0)
+script = ExtResource("HP_Fit")
+wall_mount = true
+fit_size = Vector3(0.78, 0.65, 0.1)
+
+[node name="Model" parent="UpperFloor/EastAlcove/GalleryFurnishings/OvalPortrait" instance=ExtResource("HP_Frame03")]
 

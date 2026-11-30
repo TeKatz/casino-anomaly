@@ -287,12 +287,24 @@ func _run() -> void:
     var closure_top := closure_mesh.global_position.y + (closure_mesh.mesh as BoxMesh).size.y * 0.5
     var closure_front := closure_mesh.global_position.z + (closure_mesh.mesh as BoxMesh).size.z * 0.5
     var tread_front := final_tread.global_position.z + (final_tread.mesh as BoxMesh).size.z * 0.5
-    if closure_top < 2.599 or closure_front < tread_front + 0.05 or closure_mesh.material_override != (room.get_node("GroundFloor/WestWallStairSide/Mesh") as MeshInstance3D).material_override:
+    if closure_top < 2.599 or closure_front < tread_front + 0.05 or closure_mesh.material_override != (room.get_node("Stairwell/WestWall/Mesh") as MeshInstance3D).material_override:
         _fail("Stair closure must cover the red tread face with full-height plaster")
         return
     # Both corridors are six doors per side with a fully walkable central
     # recess on either side. Check authored dimensions and real collision,
     # including the shoulder transitions into the original stairwell.
+    var clock := room.get_node("GroundFloor/EastAlcove/HotelClock") as Node3D
+    var angles: Vector3 = clock.call("hand_angles", 3, 30, 0)
+    if not is_equal_approx(angles.x, -TAU * 3.5 / 12.0) or not is_equal_approx(angles.y, -PI) or not is_zero_approx(angles.z):
+        _fail("Live hotel clock angles are incorrect")
+        return
+    if not clock.has_node("HourHand/Needle") or not clock.has_node("MinuteHand/Needle") or not clock.has_node("SecondHand/Needle"):
+        _fail("Live clock requires independent hands")
+        return
+    var exhibit := room.get_node("UpperFloor/EastAlcove/GalleryFurnishings")
+    if exhibit.has_node("PortraitPedestal/PortraitBust") or not exhibit.has_node("PortraitPedestal/CeramicExhibit/Model") or not exhibit.has_node("HistoricLandscape/Model") or not exhibit.has_node("OvalPortrait/Model"):
+        _fail("Gallery exhibit and curated artwork must replace the bust")
+        return
     var room_door_count := 0
     for floor_name: String in ["GroundFloor", "UpperFloor"]:
         var floor := room.get_node(floor_name) as Node3D
@@ -374,6 +386,19 @@ func _run() -> void:
             _fail("Hotel wall panels must use full PBR maps")
             return
         var expected_portal_z := [3.35, 6.05, 17.95, 20.65]
+        for wall_side: String in ["West", "East"]:
+            for section: String in ["StairSide", "LobbySide"]:
+                var backing := room.get_node(floor_name + "/" + wall_side + "Wall" + section + "/Mesh") as MeshInstance3D
+                var backing_material := backing.material_override as StandardMaterial3D
+                if backing_material == null or backing_material.albedo_texture == null or not backing_material.albedo_texture.resource_path.contains("smoke_speckled_veneer"):
+                    _fail("Corridor wall backing must be timber")
+                    return
+            if room.has_node(floor_name + "/ArchitecturalDetails/FloorTrim/" + wall_side + "RunnerBorder"):
+                _fail("Obsolete gold runner mesh remains")
+                return
+        if dressing.has_node("EastWall/FireAlarm/Caption"):
+            _fail("Redundant alarm caption remains")
+            return
         var corridor_floor := room.get_node(floor_name + "/Floor/Mesh") as MeshInstance3D
         var runner := corridor_floor.material_override as ShaderMaterial
         if runner == null or runner.shader == null or runner.shader.resource_path != "res://gameplay/hotel_wing/carpet_runner.gdshader":

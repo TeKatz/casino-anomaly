@@ -26,8 +26,7 @@ void fragment() {
     float aa = max(fwidth(x), 0.002);
     float edge = smoothstep(1.64-aa, 1.64+aa, x);
     vec3 color = mix(field_color.rgb, edge_color.rgb, edge);
-    float gold = max(line_band(x, 1.57, 0.018), line_band(x, 1.88, 0.026));
-    gold = max(gold, line_band(x, 2.48, 0.013) * 0.65);
+    float gold = 0.0;
     // Repeating geometric Art Deco motif in the side borders only.
     float diamond = abs(fract(p.y / 0.70 + 0.5) - 0.5) * 2.0 + abs(x - 1.735) / 0.105;
     float motif = line_band(diamond, 0.84, 0.065) * (1.0 - smoothstep(0.10, 0.13, abs(x - 1.735)));
@@ -47,7 +46,7 @@ void fragment() {
         float inset = min(1.10 - q.x, 2.40 - q.y);
         float border = 1.0 - smoothstep(0.24, 0.26, inset);
         color = mix(field_color.rgb, edge_color.rgb, border);
-        gold = max(line_band(inset, 0.13, 0.017), line_band(inset, 0.25, 0.012));
+        gold = max(line_band(q.y, 2.27, 0.017), line_band(q.y, 2.15, 0.012)) * (1.0 - smoothstep(0.80, 0.90, q.x));
         float axis = abs(q.x / 0.75) + abs(q.y / 1.78);
         float detail = 0.0;
         if (alcove_style == 1) {
@@ -65,8 +64,7 @@ void fragment() {
         gold = max(gold, detail * (1.0 - border) * 0.48);
     }
     color = mix(color, gold_color.rgb, gold);
-    float piping = alcove_style == 0 ? line_band(x, 1.62, 0.018) + line_band(x, 1.92, 0.02) : 0.0;
-    ALBEDO = color * grain * (1.0 - 0.23 * clamp(piping, 0.0, 1.0));
+    ALBEDO = color * grain;
     ROUGHNESS = clamp(texture(carpet_roughness, uv).r, 0.76, 1.0);
     NORMAL_MAP = texture(carpet_normal, uv).rgb;
     NORMAL_MAP_DEPTH = 0.35;
