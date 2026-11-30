@@ -1,4 +1,4 @@
-[gd_scene load_steps=406 format=3]
+[gd_scene load_steps=431 format=3]
 
 [ext_resource type="Texture2D" path="res://assets/quatrefoil_jacquard_fabric/quatrefoil_jacquard_fabric_diff_2k.jpg" id="Carpet"]
 [ext_resource type="Texture2D" path="res://assets/smoke_speckled_veneer/smoke_speckled_veneer_diff_2k.jpg" id="Wood"]
@@ -76,9 +76,11 @@
 
 [ext_resource type="PackedScene" path="res://models/antique_ceramic_vase_01/antique_ceramic_vase_01_2k.gltf" id="HP_Vase"]
 
-[ext_resource type="PackedScene" path="res://models/hanging_picture_frame_02/hanging_picture_frame_02_2k.gltf" id="HP_Frame02"]
-
 [ext_resource type="PackedScene" path="res://models/hanging_picture_frame_03/hanging_picture_frame_03_2k.gltf" id="HP_Frame03"]
+
+[ext_resource type="Texture2D" path="res://assets/hotel_wing/art/gallery_harbour.svg" id="GA_TexHarbour"]
+
+[ext_resource type="Texture2D" path="res://assets/hotel_wing/art/gallery_botanical.svg" id="GA_TexBotanical"]
 
 [sub_resource type="StandardMaterial3D" id="Wall"]
 albedo_color = Color(0.82, 0.75, 0.63, 1)
@@ -1550,6 +1552,88 @@ roughness = 0.78
 
 [sub_resource type="QuadMesh" id="HP_PrintMesh"]
 size = Vector2(1.055, 1.025)
+
+[sub_resource type="BoxMesh" id="GA_Box1"]
+size = Vector3(0.475, 0.025, 0.475)
+
+[sub_resource type="BoxMesh" id="GA_Box2"]
+size = Vector3(0.475, 0.023, 0.475)
+
+[sub_resource type="StandardMaterial3D" id="GA_Mat"]
+albedo_color = Color(0.48, 0.43, 0.34, 1)
+roughness = 1.0
+metallic_specular = 0.05
+
+[sub_resource type="StandardMaterial3D" id="GA_PlaqueFace"]
+albedo_color = Color(0.045, 0.059, 0.052, 1)
+roughness = 0.88
+metallic_specular = 0.12
+
+[sub_resource type="StandardMaterial3D" id="GA_ArtHarbour"]
+albedo_texture = ExtResource("GA_TexHarbour")
+roughness = 1.0
+metallic = 0.0
+metallic_specular = 0.03
+
+[sub_resource type="QuadMesh" id="GA_QuadHarbour"]
+size = Vector2(0.7, 0.8)
+
+[sub_resource type="BoxMesh" id="GA_Box3"]
+size = Vector3(0.94, 1.04, 0.022)
+
+[sub_resource type="BoxMesh" id="GA_Box4"]
+size = Vector3(0.041, 1.04, 0.034)
+
+[sub_resource type="BoxMesh" id="GA_Box5"]
+size = Vector3(0.858, 0.041, 0.034)
+
+[sub_resource type="BoxMesh" id="GA_Box6"]
+size = Vector3(0.012, 0.958, 0.014)
+
+[sub_resource type="BoxMesh" id="GA_Box7"]
+size = Vector3(0.834, 0.012, 0.014)
+
+[sub_resource type="BoxMesh" id="GA_Box8"]
+size = Vector3(0.833, 0.933, 0.006)
+
+[sub_resource type="StandardMaterial3D" id="GA_ArtBotanical"]
+albedo_texture = ExtResource("GA_TexBotanical")
+roughness = 1.0
+metallic = 0.0
+metallic_specular = 0.03
+
+[sub_resource type="QuadMesh" id="GA_QuadBotanical"]
+size = Vector2(0.53, 0.26)
+
+[sub_resource type="BoxMesh" id="GA_Box9"]
+size = Vector3(0.69, 0.4, 0.022)
+
+[sub_resource type="BoxMesh" id="GA_Box10"]
+size = Vector3(0.041, 0.4, 0.034)
+
+[sub_resource type="BoxMesh" id="GA_Box11"]
+size = Vector3(0.608, 0.041, 0.034)
+
+[sub_resource type="BoxMesh" id="GA_Box12"]
+size = Vector3(0.012, 0.318, 0.014)
+
+[sub_resource type="BoxMesh" id="GA_Box13"]
+size = Vector3(0.584, 0.012, 0.014)
+
+[sub_resource type="BoxMesh" id="GA_Box14"]
+size = Vector3(0.583, 0.293, 0.006)
+
+[sub_resource type="BoxMesh" id="GA_Box15"]
+size = Vector3(0.91, 0.222, 0.028)
+
+[sub_resource type="BoxMesh" id="GA_Box16"]
+size = Vector3(0.017, 0.222, 0.024)
+
+[sub_resource type="BoxMesh" id="GA_Box17"]
+size = Vector3(0.876, 0.017, 0.024)
+
+[sub_resource type="BoxMesh" id="GA_Box18"]
+size = Vector3(0.874, 0.186, 0.014)
 
 [node name="HotelRoom" type="Node3D"]
 
@@ -9766,7 +9850,7 @@ material_override = SubResource("DetailDark")
 [node name="Column" type="MeshInstance3D" parent="UpperFloor/EastAlcove/GalleryFurnishings/PortraitPedestal"]
 position = Vector3(0, 0.51, 0)
 mesh = SubResource("HW_Mesh_36")
-material_override = SubResource("DetailWalnut")
+material_override = SubResource("DetailDark")
 
 [node name="Cap" type="MeshInstance3D" parent="UpperFloor/EastAlcove/GalleryFurnishings/PortraitPedestal"]
 position = Vector3(0, 0.95, 0)
@@ -9782,11 +9866,6 @@ material_override = SubResource("DetailBrass")
 position = Vector3(-0.23, 0.51, 0.15)
 mesh = SubResource("HW_Mesh_38")
 material_override = SubResource("DetailBrass")
-
-[node name="FramedArtwork" parent="UpperFloor/EastAlcove/GalleryFurnishings" instance=ExtResource("HW_Painting")]
-position = Vector3(1.065, 1.81, -1.55)
-rotation = Vector3(0, -1.570796, 0)
-scale = Vector3(1.1, 1.1, 1.1)
 
 [node name="RearTrim" type="MeshInstance3D" parent="GroundFloor/ArchitecturalDetails/SpatialPortals/Portal0/Transom"]
 position = Vector3(0, -0.103, -0.181)
@@ -10590,62 +10669,6 @@ double_sided = false
 [node name="Detail" type="Label3D" parent="UpperFloor/WestAlcove/ReadingRoomPlaque"]
 position = Vector3(0, -0.073, 0.054)
 text = "HOTEL GUESTS"
-font_size = 36
-pixel_size = 0.00115
-modulate = Color(0.94, 0.84, 0.62, 1)
-outline_size = 1
-outline_modulate = Color(0.10, 0.08, 0.06, 1)
-no_depth_test = false
-double_sided = false
-
-[node name="GalleryPlaque" type="Node3D" parent="UpperFloor/EastAlcove"]
-position = Vector3(1.065, 1.26, 1.55)
-rotation = Vector3(0, -1.570796, 0)
-
-[node name="Backing" type="MeshInstance3D" parent="UpperFloor/EastAlcove/GalleryPlaque"]
-position = Vector3(0, 0, 0.0175)
-mesh = SubResource("HWD_Box_12")
-material_override = SubResource("DetailDark")
-
-[node name="Face" type="MeshInstance3D" parent="UpperFloor/EastAlcove/GalleryPlaque"]
-position = Vector3(0, 0, 0.0425)
-mesh = SubResource("HWD_Box_13")
-material_override = SubResource("HWD_Enamel")
-
-[node name="FrameLeft" type="MeshInstance3D" parent="UpperFloor/EastAlcove/GalleryPlaque"]
-position = Vector3(-0.4575, 0, 0.043)
-mesh = SubResource("HWD_Box_14")
-material_override = SubResource("DetailBrass")
-
-[node name="FrameRight" type="MeshInstance3D" parent="UpperFloor/EastAlcove/GalleryPlaque"]
-position = Vector3(0.4575, 0, 0.043)
-mesh = SubResource("HWD_Box_14")
-material_override = SubResource("DetailBrass")
-
-[node name="FrameBottom" type="MeshInstance3D" parent="UpperFloor/EastAlcove/GalleryPlaque"]
-position = Vector3(0, -0.1525, 0.043)
-mesh = SubResource("HWD_Box_15")
-material_override = SubResource("DetailBrass")
-
-[node name="FrameTop" type="MeshInstance3D" parent="UpperFloor/EastAlcove/GalleryPlaque"]
-position = Vector3(0, 0.1525, 0.043)
-mesh = SubResource("HWD_Box_15")
-material_override = SubResource("DetailBrass")
-
-[node name="Title" type="Label3D" parent="UpperFloor/EastAlcove/GalleryPlaque"]
-position = Vector3(0, 0.065, 0.054)
-text = "PRIVATE COLLECTION"
-font_size = 42
-pixel_size = 0.00145
-modulate = Color(0.94, 0.84, 0.62, 1)
-outline_size = 1
-outline_modulate = Color(0.10, 0.08, 0.06, 1)
-no_depth_test = false
-double_sided = false
-
-[node name="Detail" type="Label3D" parent="UpperFloor/EastAlcove/GalleryPlaque"]
-position = Vector3(0, -0.073, 0.054)
-text = "HOTEL GALLERY"
 font_size = 36
 pixel_size = 0.00115
 modulate = Color(0.94, 0.84, 0.62, 1)
@@ -14670,21 +14693,223 @@ fit_size = Vector3(0.48, 0.57, 0.48)
 
 [node name="Model" parent="UpperFloor/EastAlcove/GalleryFurnishings/PortraitPedestal/CeramicExhibit" instance=ExtResource("HP_Vase")]
 
-[node name="HistoricLandscape" type="Node3D" parent="UpperFloor/EastAlcove/GalleryFurnishings"]
-position = Vector3(1.055, 1.9, 0)
-rotation = Vector3(0, -1.570796, 0)
-script = ExtResource("HP_Fit")
-wall_mount = true
-fit_size = Vector3(0.91, 0.73, 0.1)
-
-[node name="Model" parent="UpperFloor/EastAlcove/GalleryFurnishings/HistoricLandscape" instance=ExtResource("HP_Frame02")]
-
 [node name="OvalPortrait" type="Node3D" parent="UpperFloor/EastAlcove/GalleryFurnishings"]
-position = Vector3(1.055, 1.92, 1.55)
+position = Vector3(1.064, 1.995, 1.55)
 rotation = Vector3(0, -1.570796, 0)
 script = ExtResource("HP_Fit")
 wall_mount = true
-fit_size = Vector3(0.78, 0.65, 0.1)
+fit_size = Vector3(0.65, 0.55, 0.10)
 
 [node name="Model" parent="UpperFloor/EastAlcove/GalleryFurnishings/OvalPortrait" instance=ExtResource("HP_Frame03")]
+[node name="UpperBronzeCollar" type="MeshInstance3D" parent="UpperFloor/EastAlcove/GalleryFurnishings/PortraitPedestal"]
+position = Vector3(0, 0.872, 0)
+mesh = SubResource("GA_Box1")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="LowerBronzeCollar" type="MeshInstance3D" parent="UpperFloor/EastAlcove/GalleryFurnishings/PortraitPedestal"]
+position = Vector3(0, 0.135, 0)
+mesh = SubResource("GA_Box2")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="HarbourStudy" type="Node3D" parent="UpperFloor/EastAlcove/GalleryFurnishings"]
+position = Vector3(1.064, 1.725, -1.55)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Backing" type="MeshInstance3D" parent="UpperFloor/EastAlcove/GalleryFurnishings/HarbourStudy"]
+position = Vector3(0, 0, 0.011)
+mesh = SubResource("GA_Box3")
+material_override = SubResource("DetailDark")
+cast_shadow = 0
+
+[node name="OuterFrameLeft" type="MeshInstance3D" parent="UpperFloor/EastAlcove/GalleryFurnishings/HarbourStudy"]
+position = Vector3(-0.4495, 0, 0.039)
+mesh = SubResource("GA_Box4")
+material_override = SubResource("DetailDark")
+cast_shadow = 0
+
+[node name="OuterFrameRight" type="MeshInstance3D" parent="UpperFloor/EastAlcove/GalleryFurnishings/HarbourStudy"]
+position = Vector3(0.4495, 0, 0.039)
+mesh = SubResource("GA_Box4")
+material_override = SubResource("DetailDark")
+cast_shadow = 0
+
+[node name="OuterFrameTop" type="MeshInstance3D" parent="UpperFloor/EastAlcove/GalleryFurnishings/HarbourStudy"]
+position = Vector3(0, 0.4995, 0.039)
+mesh = SubResource("GA_Box5")
+material_override = SubResource("DetailDark")
+cast_shadow = 0
+
+[node name="OuterFrameBottom" type="MeshInstance3D" parent="UpperFloor/EastAlcove/GalleryFurnishings/HarbourStudy"]
+position = Vector3(0, -0.4995, 0.039)
+mesh = SubResource("GA_Box5")
+material_override = SubResource("DetailDark")
+cast_shadow = 0
+
+[node name="InnerBeadLeft" type="MeshInstance3D" parent="UpperFloor/EastAlcove/GalleryFurnishings/HarbourStudy"]
+position = Vector3(-0.423, 0, 0.036)
+mesh = SubResource("GA_Box6")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InnerBeadRight" type="MeshInstance3D" parent="UpperFloor/EastAlcove/GalleryFurnishings/HarbourStudy"]
+position = Vector3(0.423, 0, 0.036)
+mesh = SubResource("GA_Box6")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InnerBeadTop" type="MeshInstance3D" parent="UpperFloor/EastAlcove/GalleryFurnishings/HarbourStudy"]
+position = Vector3(0, 0.473, 0.036)
+mesh = SubResource("GA_Box7")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="InnerBeadBottom" type="MeshInstance3D" parent="UpperFloor/EastAlcove/GalleryFurnishings/HarbourStudy"]
+position = Vector3(0, -0.473, 0.036)
+mesh = SubResource("GA_Box7")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="MatBoard" type="MeshInstance3D" parent="UpperFloor/EastAlcove/GalleryFurnishings/HarbourStudy"]
+position = Vector3(0, 0, 0.026)
+mesh = SubResource("GA_Box8")
+material_override = SubResource("GA_Mat")
+cast_shadow = 0
+
+[node name="Print" type="MeshInstance3D" parent="UpperFloor/EastAlcove/GalleryFurnishings/HarbourStudy"]
+position = Vector3(0, 0, 0.031)
+mesh = SubResource("GA_QuadHarbour")
+material_override = SubResource("GA_ArtHarbour")
+cast_shadow = 0
+
+[node name="BotanicalStudy" type="Node3D" parent="UpperFloor/EastAlcove/GalleryFurnishings"]
+position = Vector3(1.064, 1.4, 1.55)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Backing" type="MeshInstance3D" parent="UpperFloor/EastAlcove/GalleryFurnishings/BotanicalStudy"]
+position = Vector3(0, 0, 0.011)
+mesh = SubResource("GA_Box9")
+material_override = SubResource("DetailWalnut")
+cast_shadow = 0
+
+[node name="OuterFrameLeft" type="MeshInstance3D" parent="UpperFloor/EastAlcove/GalleryFurnishings/BotanicalStudy"]
+position = Vector3(-0.3245, 0, 0.039)
+mesh = SubResource("GA_Box10")
+material_override = SubResource("DetailWalnut")
+cast_shadow = 0
+
+[node name="OuterFrameRight" type="MeshInstance3D" parent="UpperFloor/EastAlcove/GalleryFurnishings/BotanicalStudy"]
+position = Vector3(0.3245, 0, 0.039)
+mesh = SubResource("GA_Box10")
+material_override = SubResource("DetailWalnut")
+cast_shadow = 0
+
+[node name="OuterFrameTop" type="MeshInstance3D" parent="UpperFloor/EastAlcove/GalleryFurnishings/BotanicalStudy"]
+position = Vector3(0, 0.1795, 0.039)
+mesh = SubResource("GA_Box11")
+material_override = SubResource("DetailWalnut")
+cast_shadow = 0
+
+[node name="OuterFrameBottom" type="MeshInstance3D" parent="UpperFloor/EastAlcove/GalleryFurnishings/BotanicalStudy"]
+position = Vector3(0, -0.1795, 0.039)
+mesh = SubResource("GA_Box11")
+material_override = SubResource("DetailWalnut")
+cast_shadow = 0
+
+[node name="InnerBeadLeft" type="MeshInstance3D" parent="UpperFloor/EastAlcove/GalleryFurnishings/BotanicalStudy"]
+position = Vector3(-0.298, 0, 0.036)
+mesh = SubResource("GA_Box12")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="InnerBeadRight" type="MeshInstance3D" parent="UpperFloor/EastAlcove/GalleryFurnishings/BotanicalStudy"]
+position = Vector3(0.298, 0, 0.036)
+mesh = SubResource("GA_Box12")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="InnerBeadTop" type="MeshInstance3D" parent="UpperFloor/EastAlcove/GalleryFurnishings/BotanicalStudy"]
+position = Vector3(0, 0.153, 0.036)
+mesh = SubResource("GA_Box13")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="InnerBeadBottom" type="MeshInstance3D" parent="UpperFloor/EastAlcove/GalleryFurnishings/BotanicalStudy"]
+position = Vector3(0, -0.153, 0.036)
+mesh = SubResource("GA_Box13")
+material_override = SubResource("DetailDarkBrass")
+cast_shadow = 0
+
+[node name="MatBoard" type="MeshInstance3D" parent="UpperFloor/EastAlcove/GalleryFurnishings/BotanicalStudy"]
+position = Vector3(0, 0, 0.026)
+mesh = SubResource("GA_Box14")
+material_override = SubResource("GA_Mat")
+cast_shadow = 0
+
+[node name="Print" type="MeshInstance3D" parent="UpperFloor/EastAlcove/GalleryFurnishings/BotanicalStudy"]
+position = Vector3(0, 0, 0.031)
+mesh = SubResource("GA_QuadBotanical")
+material_override = SubResource("GA_ArtBotanical")
+cast_shadow = 0
+
+[node name="GalleryPlaque" type="Node3D" parent="UpperFloor/EastAlcove"]
+position = Vector3(1.064, 2.095, 0)
+rotation = Vector3(0, -1.570796, 0)
+
+[node name="Backing" type="MeshInstance3D" parent="UpperFloor/EastAlcove/GalleryPlaque"]
+position = Vector3(0, 0, 0.014)
+mesh = SubResource("GA_Box15")
+material_override = SubResource("DetailDark")
+cast_shadow = 0
+
+[node name="FrameLeft" type="MeshInstance3D" parent="UpperFloor/EastAlcove/GalleryPlaque"]
+position = Vector3(-0.4465, 0, 0.04)
+mesh = SubResource("GA_Box16")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="FrameRight" type="MeshInstance3D" parent="UpperFloor/EastAlcove/GalleryPlaque"]
+position = Vector3(0.4465, 0, 0.04)
+mesh = SubResource("GA_Box16")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="FrameTop" type="MeshInstance3D" parent="UpperFloor/EastAlcove/GalleryPlaque"]
+position = Vector3(0, 0.1025, 0.04)
+mesh = SubResource("GA_Box17")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="FrameBottom" type="MeshInstance3D" parent="UpperFloor/EastAlcove/GalleryPlaque"]
+position = Vector3(0, -0.1025, 0.04)
+mesh = SubResource("GA_Box17")
+material_override = SubResource("DetailBrass")
+cast_shadow = 0
+
+[node name="Face" type="MeshInstance3D" parent="UpperFloor/EastAlcove/GalleryPlaque"]
+position = Vector3(0, 0, 0.035)
+mesh = SubResource("GA_Box18")
+material_override = SubResource("GA_PlaqueFace")
+cast_shadow = 0
+
+[node name="Title" type="Label3D" parent="UpperFloor/EastAlcove/GalleryPlaque"]
+position = Vector3(0, 0.033, 0.046)
+text = "PRIVATE COLLECTION"
+font_size = 40
+pixel_size = 0.00115
+modulate = Color(0.91, 0.82, 0.64, 1)
+outline_size = 0
+no_depth_test = false
+double_sided = false
+
+[node name="Detail" type="Label3D" parent="UpperFloor/EastAlcove/GalleryPlaque"]
+position = Vector3(0, -0.045, 0.046)
+text = "HOTEL GALLERY"
+font_size = 29
+pixel_size = 0.001
+modulate = Color(0.91, 0.82, 0.64, 1)
+outline_size = 0
+no_depth_test = false
+double_sided = false
 

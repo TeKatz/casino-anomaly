@@ -302,8 +302,38 @@ func _run() -> void:
         _fail("Live clock requires independent hands")
         return
     var exhibit := room.get_node("UpperFloor/EastAlcove/GalleryFurnishings")
-    if exhibit.has_node("PortraitPedestal/PortraitBust") or not exhibit.has_node("PortraitPedestal/CeramicExhibit/Model") or not exhibit.has_node("HistoricLandscape/Model") or not exhibit.has_node("OvalPortrait/Model"):
-        _fail("Gallery exhibit and curated artwork must replace the bust")
+    if exhibit.has_node("PortraitPedestal/PortraitBust") or exhibit.has_node("HistoricLandscape") or exhibit.has_node("FramedArtwork") or not exhibit.has_node("PortraitPedestal/CeramicExhibit/Model") or not exhibit.has_node("OvalPortrait/Model"):
+        _fail("Gallery must not reuse the bust, duplicate painting or reflective frame")
+        return
+    var gallery_alcove := exhibit.get_parent() as Node3D
+    var gallery_plaque := gallery_alcove.get_node("GalleryPlaque") as Node3D
+    var gallery_field := gallery_alcove.get_node("ArchitecturalDetails/UpperField1") as MeshInstance3D
+    var gallery_field_size := (gallery_field.mesh as BoxMesh).size
+    var plaque_backing := gallery_plaque.get_node("Backing") as MeshInstance3D
+    var plaque_size := (plaque_backing.mesh as BoxMesh).size
+    var plaque_face := gallery_plaque.get_node("Face") as MeshInstance3D
+    var plaque_face_size := (plaque_face.mesh as BoxMesh).size
+    var plaque_edge := gallery_plaque.get_node("FrameTop") as MeshInstance3D
+    var plaque_edge_size := (plaque_edge.mesh as BoxMesh).size
+    if absf(gallery_plaque.position.z) > 0.001 or gallery_plaque.position.x > gallery_field.position.x - gallery_field_size.x * 0.5 or gallery_plaque.position.y + plaque_size.y * 0.5 >= 2.335 or gallery_plaque.position.y - plaque_size.y * 0.5 <= 1.58:
+        _fail("Gallery sign must be centered above the vase and inside the textile field")
+        return
+    if plaque_face.position.z + plaque_face_size.z * 0.5 >= plaque_edge.position.z + plaque_edge_size.z * 0.5 or plaque_face_size.y * 0.5 >= plaque_edge.position.y - plaque_edge_size.y * 0.5:
+        _fail("Gallery sign face and frame must not overlap on visible planes")
+        return
+    var artwork_textures := {}
+    for artwork_name: String in ["HarbourStudy", "BotanicalStudy"]:
+        var artwork := exhibit.get_node_or_null(artwork_name + "/Print") as MeshInstance3D
+        if artwork == null or not (artwork.mesh is QuadMesh):
+            _fail("Gallery requires original framed matte artwork")
+            return
+        var artwork_material := artwork.material_override as StandardMaterial3D
+        if artwork_material == null or artwork_material.albedo_texture == null or artwork_material.metallic_specular > 0.1 or artwork_material.roughness < 0.95:
+            _fail("Gallery artwork must use matte materials without reflective glass")
+            return
+        artwork_textures[artwork_material.albedo_texture.resource_path] = true
+    if artwork_textures.size() != 2:
+        _fail("Gallery artwork must use distinct images")
         return
     var room_door_count := 0
     for floor_name: String in ["GroundFloor", "UpperFloor"]:

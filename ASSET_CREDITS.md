@@ -211,3 +211,8 @@ as previously documented.
 - [hanging_picture_frame_02](https://polyhaven.com/a/hanging_picture_frame_02) — James Ray Cock.
 - [hanging_picture_frame_03](https://polyhaven.com/a/hanging_picture_frame_03) — James Ray Cock.
 - Metropolis print and dynamic clock — original project artwork.
+
+### Hotel Wing upper gallery refresh
+
+- Harbour Study and Botanical Study — original project SVG artwork and custom timber/brass frame geometry, no third-party image dependencies.
+- The antique ceramic vase and Hanging Picture Frame 03 remain Poly Haven CC0 assets; the duplicate painting and reflective frame are no longer instantiated in this gallery.
