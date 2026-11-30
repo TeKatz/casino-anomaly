@@ -48,7 +48,7 @@ func configure(visuals: RefCounted, state: RefCounted) -> void:
             batch.instance_count = maxi(1, int(state.call("quota", k)))
             batch.visible_instance_count = int(state.call("quota", k))
             # Explicit bounds include both intake and output stations.
-            batch.custom_aabb = AABB(Vector3(-7, -0.2, -2), Vector3(14, 3.2, 17))
+            batch.custom_aabb = AABB(Vector3(-7, -0.2, -6), Vector3(14, 3.2, 21))
             var node := MultiMeshInstance3D.new()
             node.name = "Denomination_%d_%d" % [k, j]
             node.multimesh = batch

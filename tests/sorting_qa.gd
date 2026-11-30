@@ -141,6 +141,17 @@ func _run() -> void:
     if not side_test.side_pick(0, 0) or side_test.side_pick(1, 0) or side_test.side_deposit(0, (side_test.side_kind(0, 0) + 1) % 3) != 0 or side_test.side_deposit(0, side_test.side_kind(0, 0)) != 1 or side_test.side_pick(0, 0):
         _fail("Side job inventory isolation or duplicate reward failed")
         return
+    var rejects := State.new()
+    rejects.shift = 8
+    rejects.call("_reset_batch")
+    var reject_id := -1
+    for i in range(rejects.batch_size()):
+        if rejects.condition(i) == "Foreign":
+            reject_id = i
+            break
+    if reject_id < 0 or not rejects.pick(reject_id) or rejects.service_held("Dirty") != 0 or rejects.service_held("Reject") != 1 or not rejects.rejected.has(reject_id) or not rejects.held.is_empty() or rejects.pick(reject_id):
+        _fail("Foreign chip return must process exactly once")
+        return
     var large_job := State.new()
     large_job.shift = 3
     large_job.call("_reset_batch")

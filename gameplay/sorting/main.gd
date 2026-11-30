@@ -101,6 +101,9 @@ var industrial_module: Node3D
 var milestone_label: Label
 var pack_body: StaticBody3D
 var pack_label: Label3D
+var reject_body: StaticBody3D
+var trophy_label: Label3D
+var trophy_chips: Array[Node3D] = []
 var side_jobs := SideJobs.new()
 var hud_root: Control
 var focus_marker: MeshInstance3D
@@ -149,11 +152,13 @@ func _ready() -> void:
     add_child(sfx)
     _build_partition()
     _build_stations()
-    _sync_board(false)
     _build_equipment()
     _build_cards()
     _build_service_counter()
     _build_packaging()
+    _build_returns()
+    _build_trophy_display()
+    _sync_board(false)
     side_jobs.build(self)
     side_jobs.sync(self)
     dressing.decorate_workspace(work)
@@ -323,6 +328,11 @@ func _build_stations() -> void:
             bin_labels[k] = _sign(bin, "", Vector3(-0.48, 0.22, 0), -PI / 2.0, 0.0025)
 
 func _stack_chip(id: int, k: int, index: int) -> void:
+    if state.rejected.has(id):
+        var slot := state.rejected.keys().find(id)
+        var position := reject_body.position + Vector3((float(slot % 6) - 2.5) * 0.16, 0.59 + floorf(float(slot) / 24.0) * 0.022, (float(floori(float(slot) / 6.0) % 4) - 1.5) * 0.15)
+        field.set_chip(id, Transform3D(Basis.IDENTITY, position))
+        return
     var per_stack := maxi(10, ceili(float(state.quota(k)) / 20.0))
     var stack_id := floori(float(index) / per_stack)
     var height := index % per_stack
@@ -348,11 +358,12 @@ func _sync_board(reconfigure: bool = true) -> void:
     for id in state.sorted:
         var k: int = state.kind(id)
         _stack_chip(id, k, positions[k])
-        positions[k] += 1
+        if not state.rejected.has(id):
+            positions[k] += 1
 
 
 func _sync_special_marker(id: int, available: bool) -> void:
-    var condition_name: String = state.condition(id) if not state.treated.has(id) else ""
+    var condition_name: String = state.condition_hint(id) if not state.treated.has(id) else ""
     if condition_name.is_empty():
         if special_labels.has(id):
             var old: Label3D = special_labels[id]
@@ -366,7 +377,7 @@ func _sync_special_marker(id: int, available: bool) -> void:
     if special_labels.has(id):
         var marker: Label3D = special_labels[id]
         marker.text = condition_name
-        marker.modulate = Color("#ecc76f") if condition_name == "VIP" else Color("#ffb992")
+        marker.modulate = Color("#ecc76f") if condition_name in ["VIP", "Commemorative"] else Color("#ffb992")
         marker.visible = available
 
 func _build_equipment() -> void:
@@ -438,6 +449,32 @@ func _build_packaging() -> void:
             _box(pack_body, Vector3(x + side * 0.105, 0.61, 0), Vector3(0.022, 0.055, 0.46), PANEL)
     pack_label = _sign(pack_body, "", Vector3(0, 0.84, 0.41), 0.0, 0.0021)
 
+func _build_returns() -> void:
+    reject_body = _body(work, Vector3(0, 0.52, -4.53), Vector3(1.38, 1.04, 0.78), 3)
+    reject_body.name = "ChipReturnStation"
+    reject_body.set_meta("sorting_service", "Reject")
+    _box(reject_body, Vector3.ZERO, Vector3(1.38, 1.04, 0.78), PANEL)
+    _box(reject_body, Vector3(0, 0.53, 0), Vector3(1.44, 0.065, 0.82), WOOD)
+    _box(reject_body, Vector3(0, 0.57, 0), Vector3(1.18, 0.025, 0.66), _material(Color("#542d34"), 0.7))
+    for side in [-1.0, 1.0]:
+        _box(reject_body, Vector3(side * 0.60, 0.66, 0), Vector3(0.035, 0.18, 0.69), gold)
+        _box(reject_body, Vector3(0, 0.66, side * 0.34), Vector3(1.16, 0.18, 0.035), gold)
+    _sign(reject_body, "DAMAGED / FOREIGN RETURNS", Vector3(0, 0.86, 0.46), 0.0, 0.0017)
+
+func _build_trophy_display() -> void:
+    var display := Node3D.new()
+    display.name = "CareerDisplay"
+    display.position = Vector3(5.43, 1.25, 12.6)
+    work.add_child(display)
+    _box(display, Vector3.ZERO, Vector3(0.32, 0.08, 1.12), WOOD)
+    _box(display, Vector3(0.14, 0.25, 0), Vector3(0.05, 0.49, 1.12), PANEL)
+    _box(display, Vector3(0, 0.50, 0), Vector3(0.32, 0.06, 1.12), gold)
+    trophy_label = _sign(display, "", Vector3(-0.19, 0.44, 0), -PI / 2.0, 0.0015)
+    for i in range(5):
+        var trophy: Node3D = visuals.build(display, Vector3(-0.02, 0.19, (float(i) - 2.0) * 0.19), 6, false)
+        trophy.rotation.z = PI / 2.0
+        trophy_chips.append(trophy)
+
 func _build_cards() -> void:
     var source := _bench(Vector3(-3.55, 0.47, -2.95), 2.75)
     source.name = "CardIntake"
@@ -498,7 +535,9 @@ func _sync_cards() -> void:
         cards[id].visible = id < state.card_count() and id != state.card_held
         cards[id].collision_layer = 2 if cards[id].visible else 0
     var counts: Array[int] = [0, 0, 0, 0]
-    for id in state.card_sorted:
+    var ordered: Array = state.card_sorted.keys()
+    ordered.sort_custom(func(a: int, b: int) -> bool: return state.card_rank_index(a) < state.card_rank_index(b))
+    for id in ordered:
         var k: int = state.card_kind(id)
         cards[id].position = card_bins[k].position + Vector3(0, 0.008 + float(counts[k]) * 0.005, 0)
         cards[id].collision_layer = 0
@@ -747,16 +786,18 @@ func _claim_contract(index: int) -> void:
         _refresh_shop()
 
 func _refresh_shop() -> void:
-    shop_summary.text = "%s  |  %s  ·  %d chips  |  Manual %d  ·  Machine %d  ·  Cards %d" % [state.staff_rank(), state.shift_type(), state.shift_total(), state.manual_total, state.machine_total, state.cards_total]
+    shop_summary.text = "Lv %d · %s  |  %s  ·  %d chips" % [state.staff_level(), state.staff_rank(), state.shift_type(), state.shift_total()]
     for index in range(contract_buttons.size()):
         var button := contract_buttons[index]
         var goal: int = state.contract_target(index)
         var done: int = state.contract_progress(index)
-        button.text = "%s   %d/%d   ·   %s" % [["Manual sorting", "25-value chips", "Complete card set"][index], mini(done, goal), goal, "Claimed" if state.claimed.has(index) else "+%d CR" % state.contract_reward(index)]
-        button.disabled = state.claimed.has(index) or done < goal
+        button.text = "%s   %d/%d   ·   %s" % [["Manual sorting", "25-value chips", "Complete card set", "Quality control", "Rack packaging", "Side workshop"][index], mini(done, goal), goal, "Claimed" if state.claimed.has(index) else ("+%d CR" % state.contract_reward(index) if state.contract_available(index) else "Locked")]
+        button.disabled = state.claimed.has(index) or done < goal or not state.contract_available(index)
     var total := state.manual_total + state.machine_total
     var lines: Array[String] = ["Earned: %d CR   |   Shifts completed: %d" % [state.lifetime_earned, state.completed_shifts]]
-    lines.append("Racks packed: %d   |   Dice: %d   |   Notes: %d" % [state.packed_total, state.side_totals[0], state.side_totals[1]])
+    lines.append("Manual: %d   |   Machine: %d   |   Cards: %d" % [state.manual_total, state.machine_total, state.cards_total])
+    lines.append("Racks: %d   |   Decks: %d   |   Dice: %d   |   Notes: %d" % [state.packed_total, state.decks_total, state.side_totals[0], state.side_totals[1]])
+    lines.append("Rejected: %d   |   VIP: %d   |   Collectibles: %d" % [state.rejected_total, state.vip_total, state.collectibles_total])
     for milestone in [1000, 5000, 10000, 25000, 100000, 1000000]:
         lines.append("%s   %d / %d chips" % ["COMPLETE" if total >= milestone else "IN PROGRESS", mini(total, milestone), milestone])
     milestone_label.text = "\n".join(lines)
@@ -864,8 +905,8 @@ func _process(delta: float) -> void:
             if state.scoop_radius() > 0.0:
                 hint.text += "  ·  " + Loc.t("sorting.scoop_hint", self)
             var chip_id := int(focused.get_meta("sorting_chip"))
-            if not state.condition(chip_id).is_empty():
-                hint.text += "  ·  " + state.condition(chip_id)
+            if not state.condition_hint(chip_id).is_empty():
+                hint.text += "  ·  " + state.condition_hint(chip_id)
             actionable = state.held.size() < state.capacity()
         elif focused.has_meta("sorting_bin"):
             var k := int(focused.get_meta("sorting_bin"))
@@ -889,10 +930,13 @@ func _process(delta: float) -> void:
             hint.text = "Sort %s · %s" % [State.SIDE_NAMES[job], SideJobs.KIND_NAMES[job][kind]]
             actionable = state.side_held_job == job and not state.side_held.is_empty()
         elif focused.has_meta("sorting_packaging"):
-            hint.text = "Pack full 100-chip racks · %d ready" % state.ready_racks()
-            actionable = state.ready_racks() > 0
+            hint.text = "Pack racks · %d ready" % state.ready_racks()
+            if state.can_package_deck():
+                hint.text += " · Deck ready"
+            actionable = state.ready_racks() > 0 or state.can_package_deck()
         elif focused.has_meta("sorting_service"):
-            hint.text = "Clean dirty chips" if str(focused.get_meta("sorting_service")) == "Dirty" else "Inspect suspect chips"
+            var service := str(focused.get_meta("sorting_service"))
+            hint.text = "Clean dirty chips" if service == "Dirty" else ("Return damaged / foreign chips" if service == "Reject" else "Inspect suspect chips")
             actionable = not state.held.is_empty()
         elif focused.has_meta("sorting_shop"):
             hint.text = Loc.t("sorting.shop_open", self)
@@ -1060,19 +1104,26 @@ func _interact(target: StaticBody3D) -> void:
             _show_service_message("No matching items held")
     elif target.has_meta("sorting_packaging"):
         var amount := state.package_racks()
-        if amount > 0:
+        var deck := state.package_deck()
+        if amount > 0 or deck:
             _mark_dirty()
             sfx.play_event("deposit")
             _refresh_hud()
-            _show_service_message("%d racks packed" % amount)
+            _show_service_message("%d racks packed%s" % [amount, " · Deck packed" if deck else ""])
         else:
             _show_service_message("Sort 100 chips of one denomination to pack a rack")
     elif target.has_meta("sorting_service"):
+        var before := state.rejected_total
         if state.service_held(str(target.get_meta("sorting_service"))) > 0:
+            if state.rejected_total > before:
+                _sync_board(false)
             _mark_dirty()
             sfx.play_event("deposit")
             _refresh_hud()
-            _show_service_message("Chips ready for sorting")
+            if state.is_complete():
+                _delivery_feedback()
+            else:
+                _show_service_message("Chips serviced · %d rejected" % (state.rejected_total - before))
         else:
             _show_service_message("No dirty or suspect chips held")
     elif target.has_meta("sorting_shop"):
@@ -1106,7 +1157,7 @@ func _interact(target: StaticBody3D) -> void:
         if state.held.is_empty():
             _feedback("sorting.need_chip")
         else:
-            var first := state.counts[k]
+            var first := state.counts[k] - state.rejected_by_kind(k)
             var moved := state.deposit(k)
             if moved.is_empty():
                 _show_service_message("Wrong tray or chips need cleaning / inspection")
@@ -1127,7 +1178,7 @@ func _sort_one() -> void:
     if id < 0:
         return
     var k := state.kind(id)
-    _stack_chip(id, k, state.counts[k] - 1)
+    _stack_chip(id, k, state.counts[k] - 1 - state.rejected_by_kind(k))
     bin_flash[k] = 0.45
     _mark_dirty()
     sfx.play_event("deposit", true)
@@ -1193,7 +1244,10 @@ func _refresh_hud() -> void:
         card_status.text += "  ·  " + state.card_name(state.card_held)
     if state.side_held_job >= 0:
         card_status.text += "  ·  %s %d/%d" % [State.SIDE_NAMES[state.side_held_job], state.side_held.size(), state.side_capacity(state.side_held_job)]
-    pack_label.text = "PACKING  ·  %d READY" % state.ready_racks()
+    pack_label.text = "PACKING  ·  %d READY%s" % [state.ready_racks(), " + DECK" if state.can_package_deck() else ""]
+    trophy_label.text = "COLLECTION · %d" % state.collectibles_total
+    for i in range(trophy_chips.size()):
+        trophy_chips[i].visible = i < state.collectibles_total
     if state.upgrades.has("sorter"):
         machine_label.text = "%d / %d" % [state.queued.size(), state.sorter_capacity()]
         machine_light.light_color = Color("#83e7a4") if state.queued.is_empty() else Color("#ffcf76")
