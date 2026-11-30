@@ -728,12 +728,15 @@ func _build_hud() -> void:
     quest_block = UI.column(top, 4)
     quest_block.name = "CurrentAssignment"
     quest_title = UI.icon_label(quest_block, "info", "", 13, UI.GOLD)
+    quest_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+    quest_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     quest_detail = UI.label(quest_block, "", 12, UI.PALE)
     quest_detail.custom_minimum_size.x = 220
     quest_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     quest_bar = UI.progress(quest_block, 1, Color("#77bfa0"))
     quest_bar.custom_minimum_size.y = 4
     quest_distance = UI.label(quest_block, "", 11, UI.MUTED)
+    quest_distance.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     queue_line = UI.row(top, 5)
     UI.icon(queue_line, "settings", UI.MUTED, 13)
     economy_label = UI.label(queue_line, "", 12, UI.MUTED)
@@ -1093,16 +1096,16 @@ func _refresh_shop() -> void:
     next_button.text = Loc.t("sorting.next", self) if state.wave == state.wave_count() else Loc.t("sorting.content.next_delivery", self) % [state.wave + 1, state.wave_count()]
 
 func _set_shop(value: bool) -> void:
-    if value and paused_for_sorting:
+    if paused_for_sorting:
         return
     shop_open = value
     if is_instance_valid(quest_marker):
-        quest_marker.visible = not value and not paused_for_sorting
+        quest_marker.visible = not value and not paused_for_sorting and career_index < Career.QUESTS.size()
     pending_interact = false
     if not value:
         _release_menu_focus(shop_overlay)
     shop_overlay.mouse_filter = Control.MOUSE_FILTER_STOP if value else Control.MOUSE_FILTER_IGNORE
-    Motion.fade(shop_overlay, value, 0.22 if value else 0.18)
+    Motion.modal(shop_overlay, value)
     Motion.fade(hud_root, not value, 0.18)
     focus_marker.hide()
     player.call("set_interaction_locked", value)
@@ -1122,7 +1125,10 @@ func _buy(id: String) -> void:
         side_jobs.sync(self)
         _refresh_hud()
         _refresh_shop()
-        _show_shop_notice(Loc.t("sorting.ui.purchase_success", self) % Loc.t("sorting.content.name." + id, self))
+        var purchase_text := Loc.t("sorting.ui.purchase_success", self) % Loc.t("sorting.content.name." + id, self)
+        if quest_notice.visible and quest_notice_until > Time.get_ticks_msec():
+            purchase_text += "  ·  " + Loc.t("sorting.ui.quest_complete", self)
+        _show_shop_notice(purchase_text)
         Motion.pulse(shop_cards[id], Color(1.15, 1.30, 1.14))
         Motion.pulse(shop_wallet, Color(1.20, 1.08, 0.80))
 
@@ -1180,6 +1186,7 @@ func _process(delta: float) -> void:
         _update_quest_marker()
     if not state.queued.is_empty():
         machine_rotor.rotate_y(delta * (14.0 if state.upgrades.has("industrial_sorter") else (8.0 if state.upgrades.has("turbo") else 3.5)))
+    var previous_hint := hint.text
     hint.text = ""
     var actionable := false
     if is_instance_valid(focused):
@@ -1231,7 +1238,10 @@ func _process(delta: float) -> void:
                 hint.text += "  %d/%d" % [state.queued.size(), state.sorter_capacity()]
             actionable = unlocked and not state.held.is_empty() and state.queued.size() < state.sorter_capacity()
     crosshair.modulate = Color("#89e4a5") if actionable else Color.WHITE
-    Motion.fade(prompt_panel, not hint.text.is_empty(), 0.12)
+    var has_hint := not hint.text.is_empty()
+    if not has_hint and prompt_panel.visible:
+        hint.text = previous_hint
+    Motion.fade(prompt_panel, has_hint, 0.12)
     prompt_key.modulate = Color("#89e4a5") if actionable else UI.GOLD
     _update_focus(actionable)
     _update_station_fx(delta)
@@ -1490,8 +1500,10 @@ func _return_chip() -> void:
 func _delivery_feedback() -> void:
     if state.is_shift_complete():
         _feedback("sorting.complete")
+        _announce_shift(Loc.t("sorting.ui.shift_complete", self), Loc.t("sorting.complete", self))
     else:
         _show_service_message(Loc.t("sorting.content.delivery_complete", self))
+        _announce_shift(Loc.t("sorting.ui.delivery_complete", self), Loc.t("sorting.content.delivery_complete", self))
 
 func _side_kind_name(job: int, kind: int) -> String:
     var name_value: String = SideJobs.KIND_NAMES[job][kind]
@@ -1730,7 +1742,7 @@ func _feedback(key: String, count: int = 0) -> void:
 
 
 func _set_paused(value: bool) -> void:
-    if value and shop_open:
+    if shop_open:
         return
     paused_for_sorting = value
     pending_interact = false
@@ -1738,7 +1750,7 @@ func _set_paused(value: bool) -> void:
     if not value:
         _release_menu_focus(pause_overlay)
     pause_overlay.mouse_filter = Control.MOUSE_FILTER_STOP if value else Control.MOUSE_FILTER_IGNORE
-    Motion.fade(pause_overlay, value, 0.22 if value else 0.18)
+    Motion.modal(pause_overlay, value)
     Motion.fade(hud_root, not value, 0.18)
     if is_instance_valid(quest_marker):
         quest_marker.visible = not value and not shop_open and career_index < Career.QUESTS.size()
@@ -1749,6 +1761,12 @@ func _release_menu_focus(overlay: Control) -> void:
     var owner := get_viewport().gui_get_focus_owner()
     if owner != null and overlay.is_ancestor_of(owner):
         owner.release_focus()
+
+func _announce_shift(title: String, detail: String) -> void:
+    quest_notice_title.text = title
+    quest_notice_detail.text = detail
+    quest_notice_until = Time.get_ticks_msec() + 4400
+    Motion.reveal(quest_notice, 0.30)
 
 func _announce_career(previous: int, next: int) -> void:
     var completed: Dictionary = Career.QUESTS[previous]
@@ -1775,10 +1793,17 @@ func _on_sorting_motion_option(key: String) -> void:
     for node in [quest_title, wallet_label, shop_wallet]:
         Motion.cancel(node, "pulse")
         node.self_modulate = Color.WHITE
+    for overlay in [shop_overlay, pause_overlay]:
+        var fit := overlay.get_child(0) as Control
+        Motion.cancel(fit, "slide")
+        fit.position.y = 0.0
     for page in shop_pages.values():
         Motion.cancel(page, "fade")
         page.modulate.a = 1.0
-    for card in shop_cards.values() + contract_rows:
+    for card in shop_cards.values():
+        Motion.cancel(card, "pulse")
+        card.self_modulate = Color.WHITE
+    for card in contract_rows:
         Motion.cancel(card, "pulse")
         card.self_modulate = Color.WHITE
     Motion.range_to(progress_bar, state.shift_total(), state.shift_done(), true)
@@ -1804,6 +1829,8 @@ func _reset_board() -> void:
     Motion.fade(toast_panel, false, 0.0, true)
     Motion.fade(quest_notice, false, 0.0, true)
     quest_notice_until = 0
+    Motion.fade(shop_notice, false, 0.0, true)
+    shop_notice_until = 0
     last_shift = -1
     last_wave = -1
     last_wallet = -1
@@ -1845,9 +1872,12 @@ func _next_shift() -> void:
     _reset_board()
     _set_shop(false)
     if state.wave > 1:
-        _show_service_message(Loc.t("sorting.content.delivery_ready", self) % [state.wave, state.wave_count()])
+        var detail := Loc.t("sorting.content.delivery_ready", self) % [state.wave, state.wave_count()]
+        _show_service_message(detail)
+        _announce_shift(Loc.t("sorting.ui.delivery_started", self), detail)
     else:
         _feedback("sorting.shift_started")
+        _announce_shift(Loc.t("sorting.ui.shift_started", self) % state.shift, Loc.t("sorting.content.shift." + state.shift_type(), self))
 
 func _restart() -> void:
     career_index = -1

@@ -2,6 +2,7 @@ extends SceneTree
 
 const State = preload("res://gameplay/sorting/state.gd")
 const Career = preload("res://gameplay/sorting/career.gd")
+const Motion = preload("res://gameplay/sorting/ui_motion.gd")
 const SaveStore = preload("res://gameplay/sorting/save_store.gd")
 
 func _initialize() -> void:
@@ -12,6 +13,59 @@ func _fail(reason: String) -> void:
     quit(1)
 
 func _run() -> void:
+    # Drive real tween channels deterministically even in a headless run.
+    var fx := Control.new()
+    root.add_child(fx)
+    fx.set_meta("test_motion", true)
+    fx.hide()
+    Motion.fade(fx, true, 0.2)
+    var fade_in: Tween = fx.get_meta("_sorting_motion_fade")
+    fade_in.custom_step(0.07)
+    if not fx.visible or fx.modulate.a <= 0.0 or fx.modulate.a >= 1.0:
+        _fail("Sorting fade did not interpolate")
+        return
+    Motion.fade(fx, false, 0.2)
+    var fade_out: Tween = fx.get_meta("_sorting_motion_fade")
+    fade_out.custom_step(0.05)
+    Motion.fade(fx, true, 0.2)
+    var reopened: Tween = fx.get_meta("_sorting_motion_fade")
+    reopened.custom_step(0.4)
+    if fade_out.is_valid() or not fx.visible or not is_equal_approx(fx.modulate.a, 1.0):
+        _fail("Interrupted fade hid the newly opened surface")
+        return
+    Motion.fade(fx, false, 0.2)
+    var final_fade: Tween = fx.get_meta("_sorting_motion_fade")
+    final_fade.custom_step(0.4)
+    if fx.visible or not is_equal_approx(fx.modulate.a, 1.0):
+        _fail("Fade-out did not settle to hidden")
+        return
+    var meter := ProgressBar.new()
+    fx.add_child(meter)
+    meter.set_meta("test_motion", true)
+    Motion.range_to(meter, 100, 0, true)
+    Motion.range_to(meter, 100, 80)
+    var fill: Tween = meter.get_meta("_sorting_motion_range")
+    fill.custom_step(0.08)
+    if meter.value <= 0 or meter.value >= 80:
+        _fail("Progress interpolation missing")
+        return
+    Motion.range_to(meter, 100, 25)
+    var updated: Tween = meter.get_meta("_sorting_motion_range")
+    updated.custom_step(0.4)
+    if fill.is_valid() or meter.value != 25:
+        _fail("Progress retargeting did not cancel old tween")
+        return
+    var credit := Label.new()
+    fx.add_child(credit)
+    credit.set_meta("test_motion", true)
+    Motion.counter(credit, 10, true)
+    Motion.counter(credit, 100)
+    var count: Tween = credit.get_meta("_sorting_motion_counter")
+    count.custom_step(0.5)
+    if credit.text != "100 CR":
+        _fail("Animated credit counter did not reach actual wallet")
+        return
+    fx.free()
     var trainee := State.new()
     if Career.current(trainee) != 0 or trainee.station_open("cards") or trainee.station_open("pack") or trainee.station_open("quality") or trainee.station_open("sorter") or trainee.upgrade_introduced("sorter") or trainee.upgrade_introduced("scoop"):
         _fail("Fresh career must expose only basic chip work")
@@ -292,6 +346,9 @@ func _run() -> void:
     if scene.get("inventory_grid").visible or scene.get("queue_line").visible or scene.get("save_line").visible:
         _fail("Empty inventory and inactive status rows must be hidden")
         return
+    if hud.find_children("CareerNavigation", "PanelContainer", true, false).size() != 1 or hud.find_children("CareerNotification", "PanelContainer", true, false).size() != 1 or scene.get("career_steps").size() != Career.QUESTS.size():
+        _fail("Career navigation, timeline or notification missing")
+        return
     var catalog: Dictionary = scene.get("shop_buttons")
     if catalog.size() != State.UPGRADES.size():
         _fail("Equipment catalog dropped upgrades")
@@ -371,7 +428,20 @@ func _run() -> void:
     live.upgrades["basket"] = true
     live.upgrades["cart"] = true
     scene.call("_set_shop", true)
+    var nav: Dictionary = scene.get("shop_nav")
+    var pages: Dictionary = scene.get("shop_pages")
+    var tabs: TabContainer = scene.get("career_tabs")
+    if tabs.tabs_visible or not nav["career"].visible or not nav["Automation"].visible or nav["Workspace"].visible:
+        _fail("Shop navigation does not respect career unlocks")
+        return
+    scene.call("_select_shop_page", "Automation")
+    if tabs.get_current_tab_control() != pages["Automation"] or not bool(nav["Automation"].get_meta("_sorting_selected", false)):
+        _fail("Shop page navigation failed")
+        return
     scene.call("_buy", "sorter")
+    if not scene.get("shop_notice").visible:
+        _fail("Purchase feedback missing")
+        return
     scene.call("_set_shop", false)
     var third := 1 if second_id != 1 else 2
     scene.call("_interact", chips[third])

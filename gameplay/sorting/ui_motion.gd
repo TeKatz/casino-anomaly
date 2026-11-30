@@ -3,7 +3,11 @@ extends RefCounted
 const Controls = preload("res://gameplay/input_bindings.gd")
 
 static func enabled(node: Node) -> bool:
-    return node.is_inside_tree() and (DisplayServer.get_name() != "headless" or bool(node.get_meta("test_motion", false))) and not bool(Controls.pref(node, "reduced_menu_motion", false))
+    if not node.is_inside_tree():
+        return false
+    if DisplayServer.get_name() == "headless":
+        return bool(node.get_meta("test_motion", false))
+    return not bool(Controls.pref(node, "reduced_menu_motion", false))
 
 static func cancel(node: Node, channel: String) -> void:
     var key := "_sorting_motion_" + channel
@@ -93,3 +97,25 @@ static func counter(label: Label, target: int, snap: bool = false, format: Strin
         var amount := roundi(value)
         label.set_meta("_sorting_counter_value", amount)
         label.text = format % amount, float(current), float(target), 0.32).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+
+## FitCenteredPanel owns the actual panel scale. Move the surrounding fit
+## layer instead, so motion never competes with responsive layout.
+static func modal(overlay: Control, shown: bool) -> void:
+    var fit := overlay.get_child(0) as Control
+    if fit == null:
+        fade(overlay, shown)
+        return
+    var fresh := not overlay.visible
+    fade(overlay, shown, 0.24 if shown else 0.18)
+    cancel(fit, "slide")
+    if not enabled(overlay):
+        fit.position.y = 0.0
+        return
+    if shown and fresh:
+        fit.position.y = 10.0
+    var tween := start(fit, "slide")
+    tween.tween_property(fit, "position:y", 0.0 if shown else 6.0, 0.24 if shown else 0.18).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+    if not shown:
+        tween.tween_callback(func() -> void:
+            if not overlay.visible:
+                fit.position.y = 0.0)
