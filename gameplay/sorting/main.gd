@@ -1232,7 +1232,7 @@ func _process(delta: float) -> void:
             if state.scoop_radius() > 0.0:
                 hint.text += "  ·  " + Loc.t("sorting.scoop_hint", self)
             var chip_id := int(focused.get_meta("sorting_chip"))
-            if not state.condition_hint(chip_id).is_empty():
+            if not state.treated.has(chip_id) and not state.condition_hint(chip_id).is_empty():
                 hint.text += "  ·  " + Loc.t("sorting.content.condition." + state.condition_hint(chip_id), self)
             actionable = state.held.size() < state.capacity()
         elif focused.has_meta("sorting_bin"):
@@ -1791,6 +1791,9 @@ func _quest_destination(route: String) -> Node3D:
         "chips": return _chip_destination()
         "quality": return _chip_destination(true)
         "machine":
+            for id in state.held:
+                if state.needs_service(id):
+                    return _chip_destination()
             return sorter_body if not state.held.is_empty() or not state.queued.is_empty() else _chip_destination()
         "cards":
             if state.card_held >= 0:

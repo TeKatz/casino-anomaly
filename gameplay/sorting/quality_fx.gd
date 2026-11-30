@@ -13,7 +13,6 @@ func register_station(service: String, body: StaticBody3D, parts: Dictionary, la
     parts["amount"] = 0
     parts["pending"] = 0
     parts["speed"] = 0.0
-    parts["phase"] = 0.0
     stations[service] = parts
 
 func set_pending(service: String, count: int) -> void:

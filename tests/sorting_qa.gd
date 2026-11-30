@@ -516,5 +516,78 @@ func _run() -> void:
     if groups_by_career["cards"].visible or groups_by_career["sorter"].visible or locked_sorter.collision_layer != 0 or gates["cards"].collision_layer == 0 or scene.get("career_index") != 0:
         _fail("Reset must restore initial career access")
         return
+    if not _verify_quality_station_flow(scene):
+        return
     print("Casino Anomaly independent sorting QA PASS")
     quit(0)
+
+func _verify_quality_station_flow(scene: Node3D) -> bool:
+    var live: State = scene.get("state")
+    live.shift = 5
+    live.call("_reset_batch")
+    scene.call("_reset_board")
+    var world: Node3D = scene.get("work")
+    var cleaner := world.get_node("Career_quality/CleaningStation") as StaticBody3D
+    var inspector := world.get_node("Career_quality/InspectionStation") as StaticBody3D
+    if not cleaner.is_visible_in_tree() or not inspector.is_visible_in_tree() or cleaner.collision_layer == 0 or inspector.collision_layer == 0:
+        _fail("Quality stations did not unlock")
+        return false
+    if cleaner.find_children("BrushRoller*", "Node3D", true, false).size() != 2 or inspector.find_children("ScanSweep", "MeshInstance3D", true, false).size() != 1:
+        _fail("Distinct cleaning rollers or inspection scan bed missing")
+        return false
+    var dirt_id := -1
+    var suspect_id := -1
+    var fake_id := -1
+    for chip_id in range(live.batch_size()):
+        match live.condition(chip_id):
+            "Dirty":
+                if dirt_id < 0:
+                    dirt_id = chip_id
+            "Suspect":
+                if suspect_id < 0:
+                    suspect_id = chip_id
+            "Counterfeit":
+                if fake_id < 0:
+                    fake_id = chip_id
+    if mini(dirt_id, mini(suspect_id, fake_id)) < 0 or live.service_category(fake_id) != "Suspect":
+        _fail("Unknown chips must conceal counterfeit status before inspection")
+        return false
+    var proxies: Array = scene.get("chips")
+    var rows: Dictionary = scene.get("quality_rows")
+    var previous: Dictionary = scene.get("quality_previous")
+    var fx = scene.get("quality_fx")
+    scene.call("_interact", proxies[dirt_id])
+    scene.call("_interact", proxies[suspect_id])
+    scene.call("_interact", proxies[fake_id])
+    if live.held_service_count("Dirty") != 1 or live.held_service_count("Suspect") != 2 or not rows["Dirty"].visible or not rows["Suspect"].visible or previous["Suspect"] != 2:
+        _fail("Quality HUD did not distinguish dirty and unknown chips")
+        return false
+    scene.call("_interact", cleaner)
+    if live.held_service_count("Dirty") != 0 or rows["Dirty"].visible or not rows["Suspect"].visible or not live.held.has(dirt_id) or not live.treated.has(dirt_id):
+        _fail("Cleaning must clear only its own warning and preserve the chip")
+        return false
+    fx.update(0.10)
+    var cleaning: Dictionary = fx.stations["Dirty"]
+    var rotor: Node3D = cleaning["moving"][0]
+    if float(cleaning["remaining"]) <= 0.0 or is_zero_approx(rotor.rotation.x) or not cleaning["sweep"].visible:
+        _fail("Cleaning interaction did not animate the physical mechanism")
+        return false
+    scene.call("_interact", inspector)
+    if live.held_service_count("Suspect") != 0 or rows["Suspect"].visible or not live.rejected.has(fake_id) or live.held.has(fake_id) or not live.held.has(suspect_id):
+        _fail("Inspection HUD or counterfeit processing mismatch")
+        return false
+    fx.update(0.2)
+    var scanning: Dictionary = fx.stations["Suspect"]
+    if not scanning["sweep"].visible or int(scanning["rejected"]) != 1:
+        _fail("Inspection animation did not reflect the service result")
+        return false
+    fx.update(2.0)
+    if scanning["sweep"].visible or float(scanning["remaining"]) != 0.0:
+        _fail("Inspection animation did not settle")
+        return false
+    scene.call("_return_chip")
+    scene.call("_restart")
+    if rows["Dirty"].visible or rows["Suspect"].visible or cleaner.is_visible_in_tree() or inspector.is_visible_in_tree():
+        _fail("Quality visuals did not reset with career")
+        return false
+    return true
