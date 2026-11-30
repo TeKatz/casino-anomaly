@@ -379,7 +379,10 @@ func _run() -> void:
         if runner == null or runner.shader == null or runner.shader.resource_path != "res://gameplay/hotel_wing/carpet_runner.gdshader":
             _fail("Missing single-surface hotel carpet runner")
             return
-        if int(runner.get_shader_parameter("alcove_style")) != 0:
+        # The dummy headless renderer may return null for a shader's default
+        # uniform. Non-default overrides must still be checked below.
+        var corridor_style: Variant = runner.get_shader_parameter("alcove_style")
+        if (corridor_style != null and corridor_style != 0) or not runner.shader.code.contains("uniform int alcove_style : hint_range(0, 4) = 0;"):
             _fail("Corridor runner must retain corridor layout")
             return
         for side_index in range(2):
@@ -388,7 +391,7 @@ func _run() -> void:
             var carpet_mesh := alcove.get_node("Floor/Mesh") as MeshInstance3D
             var rug := carpet_mesh.material_override as ShaderMaterial
             var style: int = side_index + (1 if floor_name == "GroundFloor" else 3)
-            if rug == null or rug.shader != runner.shader or int(rug.get_shader_parameter("alcove_style")) != style:
+            if rug == null or rug.shader != runner.shader or rug.get_shader_parameter("alcove_style") != style:
                 _fail("Alcove rug has wrong authored style")
                 return
             if not carpet_mesh.is_in_group("hall_carpet_surface") or not alcove.has_node("Floor/CollisionShape3D"):
