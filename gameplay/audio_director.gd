@@ -353,8 +353,9 @@ func _next_step_index(group: String, count: int) -> int:
     return index
 
 
-func play_footstep(surface: String, sprinting: bool) -> void:
-    if _shutting_down or not world_ambience_enabled or footstep_player == null:
+func play_footstep(surface: String, sprinting: bool, standalone_player: bool = false) -> void:
+    # Sorting uses real player footsteps without the anomaly pressure/room bed.
+    if _shutting_down or (not world_ambience_enabled and not standalone_player) or footstep_player == null:
         return
     var group := footstep_group(surface, sprinting)
     var variants: Array = step_sounds.get(group, [])

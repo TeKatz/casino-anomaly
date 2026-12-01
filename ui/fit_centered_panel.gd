@@ -21,6 +21,13 @@ func _layout() -> void:
         var natural := panel.get_combined_minimum_size()
         if natural.x <= 0.0 or natural.y <= 0.0 or size.x <= 0.0 or size.y <= 0.0:
             continue
+        if bool(get_meta("fill_viewport", false)):
+            panel.scale = Vector2.ONE
+            panel.size = Vector2(maxf(natural.x, size.x - 24.0), maxf(natural.y, size.y - 24.0))
+            var fill_scale := minf(1.0, minf((size.x - 20.0) / panel.size.x, (size.y - 20.0) / panel.size.y))
+            panel.scale = Vector2.ONE * fill_scale
+            panel.position = (size - panel.size * fill_scale) * 0.5
+            continue
         var factor := minf(1.0, minf(maxf(1.0, size.x - 20.0) / natural.x, maxf(1.0, size.y - 20.0) / natural.y))
         panel.size = natural
         panel.pivot_offset = Vector2.ZERO

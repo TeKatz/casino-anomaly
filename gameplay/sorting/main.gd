@@ -98,6 +98,8 @@ var save_icon: TextureRect
 var shop_status: Dictionary = {}
 var contract_buttons: Array[Button] = []
 var shop_summary: Label
+var shop_zoom_label: Label
+var shop_zoom := 0.8
 var service_body: StaticBody3D
 var quality_fx := QualityFX.new()
 var quality_rows: Dictionary = {}
@@ -344,12 +346,12 @@ func _group_station(key: String, first: int, offset: Vector3) -> void:
 func _build_career_gates() -> void:
     # Former side-job wing is no longer part of this workplace.
     # This wall affects only the ground-floor west corridor, not the stair.
-    var gate := _body(work, Vector3(-6.45, 3.0, -6.5), Vector3(0.26, 6.0, 13.0))
+    var gate := _body(work, Vector3(-9.25, 3.0, -6.52), Vector3(0.26, 6.0, 12.92))
     gate.name = "CareerGate_staff"
-    _box(gate, Vector3.ZERO, Vector3(0.26, 6.0, 13.0), WALL)
-    _box(gate, Vector3(0.15, -1.95, 0), Vector3(0.05, 2.0, 12.9), PANEL)
-    _box(gate, Vector3(0.18, 0.8, 0), Vector3(0.05, 0.07, 12.9), gold)
-    _plate(gate, Loc.t("sorting.closed", self), Vector3(0.195, 0.1, 0), PI / 2.0, Vector2(2.6, 0.34))
+    _box(gate, Vector3.ZERO, Vector3(0.26, 6.0, 12.92), WALL)
+    _box(gate, Vector3(0.15, -1.95, 0), Vector3(0.05, 2.0, 12.84), PANEL)
+    _box(gate, Vector3(0.15, -0.92, 0), Vector3(0.07, 0.07, 12.84), gold)
+    _plate(gate, Loc.t("sorting.closed", self), Vector3(0.143, 0.1, 0), PI / 2.0, Vector2(2.6, 0.34))
     career_gates["staff"] = gate
 
 func _set_station_visible(key: String, enabled: bool) -> void:
@@ -396,7 +398,7 @@ func _build_partition() -> void:
     _box(wall_body, Vector3.ZERO, Vector3(0.35, 6.0, 13.4), WALL)
     _box(wall_body, Vector3(0.19, -1.95, 0), Vector3(0.12, 2.0, 13.0), PANEL)
     _box(wall_body, Vector3(0.26, 2.78, 0), Vector3(0.14, 0.19, 13.0), gold)
-    _plate(wall_body, Loc.t("sorting.closed", self), Vector3(0.25, 0.3, 0), PI / 2.0, Vector2(2.6, 0.36))
+    _plate(wall_body, Loc.t("sorting.closed", self), Vector3(0.188, 0.3, 0), PI / 2.0, Vector2(2.6, 0.36))
 
 func _bench(at: Vector3, length: float = BENCH_LENGTH) -> Node3D:
     var bench := _body(work, at, Vector3(1.25, 0.94, length))
@@ -617,15 +619,15 @@ func _update_marker_visibility() -> void:
         marker.show()
 
 func _build_equipment() -> void:
-    var shop := _body(work, Vector3(-5.28, 0.61, 4.35), Vector3(1.20, 1.22, 3.36), 3)
+    var shop := _body(work, Vector3(-4.65, 0.61, 4.35), Vector3(1.20, 1.22, 3.36), 3)
     shop.name = "EquipmentDesk"
     shop.rotation.y = PI
     shop.set_meta("sorting_shop", true)
     shop_body = shop
     dressing.build_shop(shop)
     store_stock = dressing.build_shop_wings(shop)
-    _plate(shop, Loc.t("sorting.shop", self), Vector3(-0.63, 1.48, 0), -PI / 2.0, Vector2(2.65, 0.30))
-    _work_light(-5.28, 4.35)
+    _plate(shop, Loc.t("sorting.shop", self), Vector3(0.039, 1.58, 0), -PI / 2.0, Vector2(2.88, 0.19))
+    _work_light(-4.65, 4.35)
 
     var first := work.get_child_count()
     var machine := _body(work, Vector3(-5.10, 0.66, 1.22), Vector3(1.10, 1.56, 1.40), 3)
@@ -751,12 +753,18 @@ func _build_returns() -> void:
 func _build_trophy_display() -> void:
     var display := Node3D.new()
     display.name = "CareerDisplay"
-    display.position = Vector3(5.43, 1.25, 12.6)
+    display.position = Vector3(5.66, 1.25, 13.08)
     work.add_child(display)
     # Recessed art-deco showcase with wall-side base, back and inset lighting.
     _box(display, Vector3(0, -0.07, 0), Vector3(0.42, 0.14, 1.26), WOOD)
-    _box(display, Vector3(0.15, 0.24, 0), Vector3(0.06, 0.50, 1.24), PANEL)
-    _box(display, Vector3(0.10, 0.24, 0), Vector3(0.025, 0.40, 1.06), felt)
+    _box(display, Vector3(0.19, 0.24, 0), Vector3(0.15, 0.64, 1.26), PANEL)
+    _box(display, Vector3(0.12, -0.19, 0), Vector3(0.24, 0.16, 1.14), WOOD)
+    _box(display, Vector3(0.10, 0.24, 0), Vector3(0.025, 0.48, 1.12), felt)
+    for y in [0.055, 0.245]:
+        _box(display, Vector3(-0.018, y, 0), Vector3(0.20, 0.025, 1.10), WOOD)
+        _box(display, Vector3(-0.125, y, 0), Vector3(0.018, 0.026, 1.10), gold)
+        for i in range(6):
+            _box(display, Vector3(-0.02, y + 0.018, (float(i) - 2.5) * 0.17), Vector3(0.14, 0.012, 0.15), PANEL)
     _box(display, Vector3(0, 0.53, 0), Vector3(0.42, 0.085, 1.26), WOOD)
     _box(display, Vector3(-0.15, 0.48, 0), Vector3(0.035, 0.025, 1.10), gold)
     _box(display, Vector3(-0.19, 0.01, 0), Vector3(0.035, 0.035, 1.20), gold)
@@ -769,7 +777,7 @@ func _build_trophy_display() -> void:
     showcase_light.light_energy = 0.34
     showcase_light.omni_range = 1.1
     display.add_child(showcase_light)
-    trophy_label = _plate(display, "", Vector3(-0.22, 0.54, 0), -PI / 2.0, Vector2(1.08, 0.12), Color("#c5a16b"), true)
+    trophy_label = _plate(display, "", Vector3(-0.222, 0.54, 0), -PI / 2.0, Vector2(1.18, 0.14), Color("#c5a16b"), true)
     for i in range(State.ARCHIVE_NAMES.size()):
         var trophy: Node3D = visuals.build(display, Vector3(-0.02, 0.15 + floorf(float(i) / 6.0) * 0.19, (float(i % 6) - 2.5) * 0.17), i % State.VALUES.size(), false)
         trophy.name = "Edition_%02d" % i
@@ -995,28 +1003,38 @@ func _confirm_reset() -> void:
 func _build_shop(root: Control) -> void:
     shop_overlay = UI.overlay(root, Color("#101319", 0.93))
     var fit := UI.fitted(shop_overlay)
-    var frame := UI.panel(fit, true, 22)
+    # Keep the existing modal animation wrapper, but let the catalog fill it.
+    fit.set_meta("fill_viewport", true)
+    var frame := UI.panel(fit, true, 14)
     frame.name = "EquipmentCatalog"
-    var stack := UI.column(frame, 12)
-    var header := UI.row(stack, 18)
+    var stack := UI.column(frame, 8)
+    var header := UI.row(stack, 10)
     var heading := UI.column(header, 3)
     heading.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     UI.icon_label(heading, "settings", Loc.t("sorting.shop", self), 27, UI.GOLD)
     shop_summary = UI.label(heading, "", 13, UI.MUTED)
-    var credits_panel := UI.panel(header, false, 10)
+    var zoom_tools := UI.row(header, 4)
+    for spec in [["−", -0.1], ["+", 0.1]]:
+        var zoom_button := UI.button(zoom_tools, str(spec[0]), "", _change_shop_zoom.bind(float(spec[1])))
+        zoom_button.custom_minimum_size = Vector2(42, 34)
+    shop_zoom_label = UI.label(zoom_tools, "80%", 14, UI.GOLD)
+    var overview := UI.button(zoom_tools, "↔", "", _fit_shop_tree)
+    overview.custom_minimum_size = Vector2(44, 34)
+    var credits_panel := UI.panel(header, false, 8)
     shop_wallet = UI.icon_label(credits_panel, "credits", "", 19, UI.GOLD)
     UI.divider(stack)
-    var body := UI.row(stack, 12)
-    var nav_panel := UI.panel(body, false, 8)
+    var body := UI.row(stack, 8)
+    body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+    var nav_panel := UI.panel(body, false, 5)
     nav_panel.name = "CareerNavigation"
-    var nav := UI.column(nav_panel, 5)
-    nav.custom_minimum_size.x = 190
+    var nav := UI.column(nav_panel, 3)
+    nav.custom_minimum_size.x = 158
     UI.label(nav, Loc.t("sorting.ui.navigation", self), 12, UI.MUTED)
     var tabs := TabContainer.new()
     career_tabs = tabs
     tabs.name = "CareerPages"
     tabs.tabs_visible = false
-    tabs.custom_minimum_size = Vector2(850, 540)
+    tabs.custom_minimum_size = Vector2(530, 380)
     tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     tabs.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
     body.add_child(tabs)
@@ -1044,14 +1062,15 @@ func _build_shop(root: Control) -> void:
     UI.label(career_page, Loc.t("sorting.career.guide", self), 12, UI.MUTED).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     UI.divider(nav)
     UI.label(nav, Loc.t("sorting.shop.equipment_section", self), 12, UI.GOLD)
+    var category_icons := {"Transport":"modes", "Collection":"archive", "Automation":"settings", "Cleaning":"edit", "Inspection":"info", "Packaging":"save", "Services":"credits", "Cosmetics":"graphics"}
     for category in TechTree.LAYOUT:
-        var page := _shop_page(category, Loc.t("sorting.content.category." + category, self), "settings", nav)
+        var page := _shop_page(category, Loc.t("sorting.content.category." + category, self), str(category_icons[category]), nav)
         shop_category_tabs[category] = shop_pages[category]
         var scroll: ScrollContainer = shop_pages[category]
         scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
         scroll.follow_focus = true
-        var category_header := UI.hud_panel(page, 12)
-        var category_column := UI.column(category_header, 5)
+        var category_header := UI.hud_panel(page, 6)
+        var category_column := UI.column(category_header, 2)
         UI.label(category_column, Loc.t("sorting.content.category." + category, self), 23, UI.GOLD)
         shop_category_summary[category] = UI.label(category_column, "", 13, UI.PALE)
         shop_next_unlock[category] = UI.label(category_column, "", 12, UI.MUTED)
@@ -1068,6 +1087,7 @@ func _build_shop(root: Control) -> void:
         shop_empty[category] = empty
         var tree := TechTree.new()
         tree.setup(str(category))
+        tree.zoom = shop_zoom
         page.add_child(tree)
         shop_trees[category] = tree
         for id in TechTree.LAYOUT[category]:
@@ -1078,7 +1098,7 @@ func _build_shop(root: Control) -> void:
             tree.add_node(str(id), card)
             var details := UI.column(card, 4)
             var heading_row := UI.row(details, 5)
-            UI.icon(heading_row, "settings", UI.GOLD, 18)
+            UI.icon(heading_row, str(category_icons[category]), UI.GOLD, 16)
             var title := UI.label(heading_row, Loc.t("sorting.content.name." + str(id), self), 14, UI.GOLD)
             title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
             title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1170,13 +1190,33 @@ func _shop_page(key: String, title: String, symbol: String, nav: Control) -> VBo
     career_tabs.add_child(scroll)
     shop_pages[key] = scroll
     var button := UI.button(nav, title, symbol, _select_shop_page.bind(key))
-    button.custom_minimum_size.y = 37
-    button.add_theme_font_size_override("font_size", 14)
+    button.custom_minimum_size.y = 32
+    button.add_theme_font_size_override("font_size", 13)
     button.alignment = HORIZONTAL_ALIGNMENT_LEFT
     shop_nav[key] = button
     var page := UI.column(scroll, 8)
     page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
     return page
+
+func _change_shop_zoom(amount: float) -> void:
+    _apply_shop_zoom(clampf(shop_zoom + amount, 0.25, 1.15))
+
+func _apply_shop_zoom(value: float) -> void:
+    shop_zoom = value
+    shop_zoom_label.text = "%d%%" % roundi(value * 100.0)
+    for category in shop_trees:
+        shop_trees[category].set_zoom(value)
+
+func _fit_shop_tree() -> void:
+    var page := career_tabs.get_current_tab_control()
+    for category in shop_category_tabs:
+        if shop_category_tabs[category] == page:
+            var tree: Control = shop_trees[category]
+            var unscaled_width := tree.custom_minimum_size.x / shop_zoom
+            _apply_shop_zoom(clampf((page.size.x - 24.0) / maxf(unscaled_width, 1.0), 0.25, 1.0))
+            (page as ScrollContainer).scroll_horizontal = 0
+            return
+    _apply_shop_zoom(0.8)
 
 func _select_shop_page(key: String) -> void:
     if not shop_open or not shop_pages.has(key):

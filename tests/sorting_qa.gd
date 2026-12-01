@@ -732,8 +732,8 @@ func _run() -> void:
     if minf(cleaner.global_position.y, minf(inspector.global_position.y, damaged.global_position.y)) < 3.2:
         _fail("Quality stations must be upstairs")
         return
-    if absf(scene.get("shop_body").position.x + 5.28) > 0.01:
-        _fail("Equipment desk not against wall")
+    if absf(scene.get("shop_body").position.x + 4.65) > 0.01:
+        _fail("Equipment desk must clear the west pillar base")
         return
     scene.call("_restart")
     if not chips[0].visible or not chips[second_id].visible or scene.get("state").sorted.size() != 0 or not field.is_chip_visible(0) or field.transforms[0].origin != chips[0].position or not live.card_sorted.is_empty():

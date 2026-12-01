@@ -164,13 +164,13 @@ func sign_frame(parent: Node3D) -> void:
         _box(parent, Vector3(side * 0.90, 0, 0.051), Vector3(0.024, 0.22, 0.014), brass)
         _box(parent, Vector3(0, side * 0.144, 0.051), Vector3(1.77, 0.012, 0.013), brass)
 
-func task_fixture(parent: Node3D, at: Vector3) -> void:
+func task_fixture(parent: Node3D, at: Vector3, rod_height: float = 2.40) -> void:
     var fixture := Node3D.new()
     fixture.position = at + Vector3(0, 0.18, 0)
     fixture.name = "TaskPendant"
     parent.add_child(fixture)
-    _bar(fixture, Vector3(0, 0.10, 0), Vector3(0, 2.40, 0), 0.016, brass)
-    _cylinder(fixture, Vector3(0, 2.40, 0), 0.13, 0.05, DARK_WOOD)
+    _bar(fixture, Vector3(0, 0.10, 0), Vector3(0, rod_height, 0), 0.016, brass)
+    _cylinder(fixture, Vector3(0, rod_height, 0), 0.13, 0.05, DARK_WOOD)
     _cylinder(fixture, Vector3(0, 0.10, 0), 0.15, 0.09, brass, 0.10)
     _cylinder(fixture, Vector3(0, 0, 0), 0.32, 0.17, dark, 0.15)
     _cylinder(fixture, Vector3(0, -0.087, 0), 0.32, 0.027, brass)
@@ -277,11 +277,11 @@ func build_shop(parent: Node3D) -> void:
         _box(model, Vector3(-0.49, -0.05, z), Vector3(0.020, 0.58, 0.038), brass)
     # Countertop point-of-sale: screen inset in a bevelled case, angled toward
     # the customer with a slim pedestal and brass foot.
-    _bevel_case(model, Vector3(-0.16, 0.470, 0.29), Vector3(0.33, 0.045, 0.38), 0.045, dark)
-    _cylinder(model, Vector3(-0.16, 0.545, 0.29), 0.037, 0.12, steel)
+    _bevel_case(model, Vector3(0.025, 0.470, 0.29), Vector3(0.25, 0.045, 0.32), 0.045, dark)
+    _cylinder(model, Vector3(0.025, 0.545, 0.29), 0.037, 0.12, steel)
     var terminal := Node3D.new()
     terminal.name = "ServiceTerminal"
-    terminal.position = Vector3(-0.19, 0.72, 0.29)
+    terminal.position = Vector3(-0.01, 0.72, 0.29)
     terminal.rotation.z = -0.25
     model.add_child(terminal)
     _bevel_case(terminal, Vector3.ZERO, Vector3(0.11, 0.30, 0.48), 0.045, dark)
@@ -349,15 +349,17 @@ func build_shop_wings(parent: Node3D) -> Dictionary:
             var accent := _emissive(Color("#675b4b"), 0.3)
             stock[ids[i]] = accent
             _box(item, Vector3(-0.17, 0.64, item_z), Vector3(0.022, 0.027, 0.15), accent)
-            _stock_model(item, str(ids[i]), Vector3(0.13, 0.63, item_z))
+            _stock_model(item, str(ids[i]), Vector3(0.13, 0.625, item_z))
         for y in [0.59, 1.02]:
-            _box(display, Vector3(0.18, y + 0.055, z - 0.47), Vector3(0.50, 0.016, 0.016), lamp)
-            _box(display, Vector3(0.18, y + 0.055, z + 0.47), Vector3(0.50, 0.016, 0.016), lamp)
+            _box(display, Vector3(0.18, y - 0.030, z - 0.47), Vector3(0.50, 0.016, 0.016), lamp)
+            _box(display, Vector3(0.18, y - 0.030, z + 0.47), Vector3(0.50, 0.016, 0.016), lamp)
         for edge in [-0.49, 0.49]:
             _box(display, Vector3(0.39, 0.98, z + edge), Vector3(0.065, 0.92, 0.035), brass)
         _label(display, "TRANSPORT" if side < 0 else "TOOLS", Vector3(-0.17, 1.12, z), -PI / 2.0, 0.0021)
     _bevel_case(display, Vector3(0.29, 1.58, 0), Vector3(0.42, 0.18, 3.32), 0.04, DARK_WOOD)
-    _box(display, Vector3(0.055, 1.58, 0), Vector3(0.018, 0.065, 3.16), brass)
+    _box(display, Vector3(0.055, 1.58, 0), Vector3(0.018, 0.21, 3.16), brass)
+    for z in [-1.12, 1.12]:
+        _box(display, Vector3(0.39, 1.48, z), Vector3(0.12, 0.18, 0.12), VENEER)
     return stock
 
 func build_sorter(parent: Node3D) -> Dictionary:
@@ -622,7 +624,7 @@ func _dial(parent: Node3D, at: Vector3, color: Color) -> void:
 
 func _stock_model(parent: Node3D, id: String, at: Vector3) -> void:
     var model := Node3D.new()
-    model.position = at
+    model.position = at + Vector3.UP * 0.018
     model.name = "ProductModel"
     parent.add_child(model)
     match id:
@@ -636,7 +638,7 @@ func _stock_model(parent: Node3D, id: String, at: Vector3) -> void:
             for x in [-0.115, 0.115]:
                 _box(model, Vector3(x, 0.095, 0), Vector3(0.015, 0.10, 0.22), steel)
             for z in [-0.10, 0.10]:
-                _box(model, Vector3(0, 0.095, z), Vector3(0.22, 0.10, 0.015), steel)
+                _box(model, Vector3(0, 0.095, z), Vector3(0.215, 0.10, 0.015), steel)
             if id == "basket":
                 for z in [-0.065, 0.065]:
                     _bar(model, Vector3(-0.09, 0.14, z), Vector3(-0.09, 0.24, z), 0.009, brass)
@@ -659,8 +661,8 @@ func _stock_model(parent: Node3D, id: String, at: Vector3) -> void:
             _cylinder(model, Vector3(0.025, 0.19, 0), 0.055, 0.045, brass)
             _bar(model, Vector3(-0.045, 0.10, 0), Vector3(-0.14, 0.04, 0), 0.028, rubber)
             _box(model, Vector3(-0.145, 0.028, 0), Vector3(0.10, 0.035, 0.14), steel)
-            _box(model, Vector3(-0.081, 0.125, 0), Vector3(0.012, 0.025, 0.070), mint_signal)
-    _box(model, Vector3(0, 0.005, 0), Vector3(0.31, 0.016, 0.235), dark)
+            _box(model, Vector3(-0.086, 0.125, 0), Vector3(0.014, 0.025, 0.070), mint_signal)
+    _box(parent, at + Vector3(0, -0.003, 0), Vector3(0.30, 0.018, 0.23), dark)
 
 func returns_details(parent: Node3D) -> void:
     var enamel := _material(Color("#592d38"), 0.43, 0.30)

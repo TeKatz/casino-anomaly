@@ -301,6 +301,12 @@ func _surface_underfoot() -> String:
     var room := get_parent() as Node3D
     if room == null:
         return "wood"
+    if has_meta("_sorting_player"):
+        var sorting_at := room.to_local(global_position)
+        if sorting_at.x < -5.95 and sorting_at.z >= 7.3 and sorting_at.z <= 9.7 and sorting_at.x >= -12.25:
+            return "carpet" if absf(sorting_at.z - 8.5) <= 0.59 else "wood"
+        if sorting_at.y >= 3.15:
+            return "wood"
     # The entrance hall has decorative, non-colliding carpet meshes.
     # Their authored local bounds are the surface contract, not hardcoded
     # room coordinates, so moving a rug in the editor also moves its audio.
@@ -336,7 +342,7 @@ func _update_footsteps(traveled: float, sprinting: bool) -> void:
                 if bool(flood.call("contains_water",local)):
                     surface = "water"
                     flood.call("register_step",local,sprinting)
-        sound.play_footstep(surface, sprinting)
+        sound.play_footstep(surface, sprinting, has_meta("_sorting_player"))
         var comfort := get_node_or_null("ComfortHUD")
         if comfort != null:
             comfort.call("announce", "steps")
