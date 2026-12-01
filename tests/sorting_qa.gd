@@ -870,6 +870,8 @@ func _verify_depth() -> bool:
     # Packaging must pay for real completed racks, not merely queue activity.
     var p := State.new()
     p.start_expanded_career()
+    # The packaging station is introduced at 150 lifetime chips.
+    p.manual_total = 150
     p.upgrades["packaging"] = true
     p.upgrades["packaging_plus"] = true
     p.upgrades["packaging_pro"] = true
