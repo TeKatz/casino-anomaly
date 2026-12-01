@@ -35,18 +35,18 @@ const UPGRADES := {
     "collector_max": {"cost":26000,"requires":"auto_collector","shift":20,"category":"Collection","name":"Collector XL","desc":"Collect within 2.00 m"},
     "sorter": {"cost":2500,"requires":"cart","shift":2,"category":"Automation","name":"Basic Sorter","desc":"20-chip buffer; 1 chip/sec"},
     "turbo": {"cost":3000,"requires":"sorter","shift":4,"category":"Automation","name":"Commercial Sorter","desc":"60-chip buffer; 2.5 chips/sec"},
-    "industrial_sorter": {"cost":9000,"requires":"turbo","shift":7,"category":"Automation","name":"Industrial Sorter","desc":"150-chip buffer; 5 chips/sec"},
+    "industrial_sorter": {"cost":9000,"requires":"turbo","shift":7,"category":"Automation","name":"Industrial Sorter","desc":"240-chip buffer; 9 chips/sec"},
     "hopper_1": {"cost":600,"requires":"sorter","shift":3,"category":"Automation","name":"Hopper Capacity 1","desc":"+20 buffer slots"},
     "hopper_2": {"cost":1100,"requires":"hopper_1","shift":5,"category":"Automation","name":"Hopper Capacity 2","desc":"+20 buffer slots"},
     "hopper_3": {"cost":2000,"requires":"hopper_2","shift":7,"category":"Automation","name":"Hopper Capacity 3","desc":"+20 buffer slots"},
-    "hopper_4": {"cost":3500,"requires":"hopper_3","shift":9,"category":"Automation","name":"Hopper Capacity 4","desc":"+20 buffer slots"},
-    "hopper_5": {"cost":6000,"requires":"hopper_4","shift":11,"category":"Automation","name":"Hopper Capacity 5","desc":"+20 buffer slots"},
+    "hopper_4": {"cost":3500,"requires":"hopper_3","shift":9,"category":"Automation","name":"Hopper Capacity 4","desc":"+50 buffer slots"},
+    "hopper_5": {"cost":6000,"requires":"hopper_4","shift":11,"category":"Automation","name":"Hopper Capacity 5","desc":"+50 buffer slots"},
     "motor_1": {"cost":800,"requires":"sorter","shift":3,"category":"Automation","name":"Motor Speed 1","desc":"+0.35 chips/sec"},
     "motor_2": {"cost":1500,"requires":"motor_1","shift":5,"category":"Automation","name":"Motor Speed 2","desc":"+0.35 chips/sec"},
     "motor_3": {"cost":2600,"requires":"motor_2","shift":7,"category":"Automation","name":"Motor Speed 3","desc":"+0.35 chips/sec"},
-    "motor_4": {"cost":4200,"requires":"motor_3","shift":9,"category":"Automation","name":"Motor Speed 4","desc":"+0.35 chips/sec"},
-    "motor_5": {"cost":7000,"requires":"motor_4","shift":11,"category":"Automation","name":"Motor Speed 5","desc":"+0.35 chips/sec"},
-    "dual_channel": {"cost":12000,"requires":"industrial_sorter","shift":10,"category":"Automation","name":"Dual Channel","desc":"+3 chips/sec"},
+    "motor_4": {"cost":4200,"requires":"motor_3","shift":9,"category":"Automation","name":"Motor Speed 4","desc":"+0.9 chips/sec"},
+    "motor_5": {"cost":7000,"requires":"motor_4","shift":11,"category":"Automation","name":"Motor Speed 5","desc":"+0.9 chips/sec"},
+    "dual_channel": {"cost":12000,"requires":"industrial_sorter","shift":10,"category":"Automation","name":"Dual Channel","desc":"+5 chips/sec"},
     "auto_feed": {"cost":7000,"requires":"turbo","shift":8,"category":"Automation","name":"Auto Feed","desc":"Top up sorter automatically while nearby"},
     "precision_scanner": {"cost":6000,"requires":"turbo","shift":6,"category":"Automation","name":"Precision Scanner","desc":"Automatically treats suspect chips"},
     "cleaner": {"cost":800,"requires":"","shift":3,"category":"Services","name":"Chip Cleaning Kit","desc":"Clean up to 20 chips; +2 CR per cleaned chip"},
@@ -67,14 +67,25 @@ const UPGRADES := {
     "dice_batch": {"cost":2800,"requires":"dice_station","shift":6,"category":"Services","name":"Dice Handling Kit","desc":"Carry up to 5 dice at once"},
     "cash_station": {"cost":4000,"requires":"","shift":7,"category":"Workspace","name":"Cash Processing","desc":"Open a physical banknote sorting station"},
     "cash_batch": {"cost":7500,"requires":"cash_station","shift":10,"category":"Services","name":"Banknote Carrier","desc":"Carry up to 8 notes at once"},
-    "freight_cart_xl": {"cost":42000,"requires":"freight_cart","shift":24,"category":"Transport","name":"Freight Cart XL","desc":"Carry 450 chips"},
-    "collector_pro": {"cost":48000,"requires":"collector_max","shift":28,"category":"Collection","name":"Collector Pro","desc":"Collect within 2.40 m"},
-    "hopper_6": {"cost":14000,"requires":"hopper_5","shift":16,"category":"Automation","name":"Hopper Capacity 6","desc":"+20 buffer slots"},
-    "hopper_7": {"cost":24000,"requires":"hopper_6","shift":23,"category":"Automation","name":"Hopper Capacity 7","desc":"+20 buffer slots"},
-    "motor_6": {"cost":16000,"requires":"motor_5","shift":18,"category":"Automation","name":"Motor Speed 6","desc":"+0.35 chips/sec"},
-    "motor_7": {"cost":28000,"requires":"motor_6","shift":25,"category":"Automation","name":"Motor Speed 7","desc":"+0.35 chips/sec"},
-    "sorter_pro": {"cost":55000,"requires":"dual_channel","shift":30,"category":"Automation","name":"Executive Sorter","desc":"+100 buffer slots; +4 chips/sec"},
-    "gravity_feed": {"cost":16000,"requires":"turbo","shift":3,"category":"Automation","name":"Gravity Feed","desc":"Feed the existing sorter from the upper floor"}
+    "freight_cart_xl": {"cost":42000,"requires":"freight_cart","shift":24,"category":"Transport","name":"Freight Cart XL","desc":"Carry 600 chips"},
+    "collector_pro": {"cost":48000,"requires":"collector_max","shift":28,"category":"Collection","name":"Collector Pro","desc":"Collect within 2.80 m"},
+    "hopper_6": {"cost":14000,"requires":"hopper_5","shift":16,"category":"Automation","name":"Hopper Capacity 6","desc":"+50 buffer slots"},
+    "hopper_7": {"cost":24000,"requires":"hopper_6","shift":23,"category":"Automation","name":"Hopper Capacity 7","desc":"+50 buffer slots"},
+    "motor_6": {"cost":16000,"requires":"motor_5","shift":18,"category":"Automation","name":"Motor Speed 6","desc":"+0.9 chips/sec"},
+    "motor_7": {"cost":28000,"requires":"motor_6","shift":25,"category":"Automation","name":"Motor Speed 7","desc":"+0.9 chips/sec"},
+    "sorter_pro": {"cost":55000,"requires":"dual_channel","shift":30,"category":"Automation","name":"Executive Sorter","desc":"+220 buffer slots; +8 chips/sec"},
+    "gravity_feed": {"cost":16000,"requires":"turbo","shift":3,"category":"Automation","name":"Gravity Feed","desc":"Feed the existing sorter from the upper floor"},
+    "freight_cart_max": {"cost":62000,"requires":"freight_cart_xl","shift":1,"work":115000,"category":"Transport","name":"Freight Carrier","desc":"Carry 800 chips"},
+    "collector_elite": {"cost":65000,"requires":"collector_pro","shift":1,"work":120000,"category":"Collection","name":"Collector Elite","desc":"Collect within 3.40 m"},
+    "hopper_8": {"cost":22000,"requires":"hopper_7","shift":1,"work":85000,"category":"Automation","name":"Reinforced Hopper","desc":"+120 buffer slots"},
+    "hopper_9": {"cost":38000,"requires":"hopper_8","shift":1,"work":135000,"category":"Automation","name":"Bulk Hopper","desc":"+180 buffer slots"},
+    "motor_8": {"cost":26000,"requires":"motor_7","shift":1,"work":90000,"category":"Automation","name":"High-Torque Drive","desc":"+4 chips/sec"},
+    "motor_9": {"cost":42000,"requires":"motor_8","shift":1,"work":140000,"category":"Automation","name":"Precision Drive","desc":"+6 chips/sec"},
+    "sorter_elite": {"cost":80000,"requires":"sorter_pro","shift":1,"work":160000,"category":"Automation","name":"Elite Sorter","desc":"+300 buffer slots; +10 chips/sec"},
+    "cleaner_pro": {"cost":12500,"requires":"cleaner_plus","shift":1,"work":24000,"category":"Services","name":"Ultrasonic Retrofit","desc":"Clean full hand much faster; +3 CR per dirty chip"},
+    "inspection_pro": {"cost":14500,"requires":"inspection_plus","shift":1,"work":30000,"category":"Services","name":"Optical Scan Array","desc":"Inspect full hand much faster; +3 CR per suspect chip"},
+    "returns_pro": {"cost":11000,"requires":"inspection_pro","shift":1,"work":40000,"category":"Services","name":"Bulk Returns","desc":"Process full hand; +4 CR per damaged or foreign chip"},
+    "packaging_pro": {"cost":12000,"requires":"packaging_plus","shift":1,"work":28000,"category":"Services","name":"Rack Press","desc":"Pack every ready rack; +20 CR per rack"}
 }
 const RANKS := ["Trainee", "Casino Attendant", "Sorting Specialist", "Floor Supervisor", "Operations Manager", "Casino Director", "Senior Director", "Casino Executive", "Legend"]
 const CONTRACT_TARGETS := [200, 150, 16, 10, 3, 24, 600, 300, 24, 30, 1, 500, 6, 40]
@@ -104,6 +115,9 @@ var legacy_until := 0
 var expansion_after := 12
 var large_schedule_after := LEGACY_SCHEDULE
 var mega_schedule_after := LEGACY_SCHEDULE
+var long_schedule_after := LEGACY_SCHEDULE
+# Completed but unpacked racks survive automatic deliveries and shift changes.
+var rack_backlog := 0
 var value25_shift := 0
 var packed_counts: Array[int] = []
 var packed_total := 0
@@ -140,13 +154,13 @@ func kind(id: int) -> int:
     return kinds[id] if id >= 0 and id < kinds.size() else -1
 
 func capacity() -> int:
-    for pair in [["freight_cart_xl", 450], ["freight_cart", 300], ["container_cart", 180], ["industrial_cart", 100], ["heavy_cart", 65], ["cart", 35], ["large_basket", 28], ["basket", 20], ["pouch", 10]]:
+    for pair in [["freight_cart_max", 800], ["freight_cart_xl", 600], ["freight_cart", 300], ["container_cart", 180], ["industrial_cart", 100], ["heavy_cart", 65], ["cart", 35], ["large_basket", 28], ["basket", 20], ["pouch", 10]]:
         if upgrades.has(pair[0]):
             return int(pair[1])
     return CAPACITY
 
 func scoop_radius() -> float:
-    for pair in [["collector_pro", 2.4], ["collector_max", 2.0], ["auto_collector", 1.65], ["industrial_vacuum", 1.30], ["vacuum_plus", 1.05], ["vacuum", 0.85], ["precision_grabber", 0.65], ["wide_scoop", 0.50], ["scoop", 0.30]]:
+    for pair in [["collector_elite", 3.4], ["collector_pro", 2.8], ["collector_max", 2.0], ["auto_collector", 1.65], ["industrial_vacuum", 1.30], ["vacuum_plus", 1.05], ["vacuum", 0.85], ["precision_grabber", 0.65], ["wide_scoop", 0.50], ["scoop", 0.30]]:
         if upgrades.has(pair[0]):
             return float(pair[1])
     return 0.0
@@ -154,23 +168,27 @@ func scoop_radius() -> float:
 func sorter_capacity() -> int:
     if not upgrades.has("sorter"):
         return 0
-    var limit := 150 if upgrades.has("industrial_sorter") else (60 if upgrades.has("turbo") else 20)
-    for i in range(1, 8):
+    var limit := 240 if upgrades.has("industrial_sorter") else (60 if upgrades.has("turbo") else 20)
+    for i in range(1, 10):
         if upgrades.has("hopper_%d" % i):
-            limit += 20
+            limit += 20 if i <= 3 else (50 if i <= 7 else (120 if i == 8 else 180))
     if upgrades.has("sorter_pro"):
-        limit += 100
+        limit += 220
+    if upgrades.has("sorter_elite"):
+        limit += 300
     return limit
 
 func sorter_interval() -> float:
-    var rate := 5.0 if upgrades.has("industrial_sorter") else (2.5 if upgrades.has("turbo") else 1.0)
-    for i in range(1, 8):
+    var rate := 9.0 if upgrades.has("industrial_sorter") else (2.5 if upgrades.has("turbo") else 1.0)
+    for i in range(1, 10):
         if upgrades.has("motor_%d" % i):
-            rate += 0.35
+            rate += 0.35 if i <= 3 else (0.9 if i <= 7 else (4.0 if i == 8 else 6.0))
     if upgrades.has("dual_channel"):
-        rate += 3.0
+        rate += 5.0
     if upgrades.has("sorter_pro"):
-        rate += 4.0
+        rate += 8.0
+    if upgrades.has("sorter_elite"):
+        rate += 10.0
     return 1.0 / rate
 
 func staff_level() -> int:
@@ -192,8 +210,13 @@ static func _job_type(number: int, cutoff: int) -> String:
         return "Jackpot Aftermath"
     return ["Weekend Rush", "Tournament Cleanup", "VIP Night", "Maintenance Shift", "Grand Casino Event"][(number - 3) % 5]
 
-static func _job_total(number: int, cutoff: int, expansion: int = 12, large_after: int = LEGACY_SCHEDULE, mega_after: int = LEGACY_SCHEDULE) -> int:
+static func _job_total(number: int, cutoff: int, expansion: int = 12, large_after: int = LEGACY_SCHEDULE, mega_after: int = LEGACY_SCHEDULE, long_after: int = LEGACY_SCHEDULE) -> int:
     if number > mega_after:
+        if number > long_after:
+            # The first two shifts retain the established introduction.
+            # Later shifts grow in total workload, never in live physics proxies.
+            var long_sizes := [4800, 10000, 24000, 48000, 72000, 96000, 120000, 144000]
+            return int(long_sizes[number - 1]) if number <= long_sizes.size() else (192000 if number >= 12 else 144000)
         var mega_sizes := [4800, 10000, 18000, 26000, 36000, 48000]
         return int(mega_sizes[number - 1]) if number <= mega_sizes.size() else 60000
     if number > large_after:
@@ -222,7 +245,7 @@ func shift_type() -> String:
     return "Regular Shift" if legacy_batch else _job_type(shift, legacy_until)
 
 func shift_total() -> int:
-    return _job_total(shift, legacy_until, expansion_after, large_schedule_after, mega_schedule_after)
+    return _job_total(shift, legacy_until, expansion_after, large_schedule_after, mega_schedule_after, long_schedule_after)
 
 func batch_limit() -> int:
     return MAX_BATCH if shift > mega_schedule_after else (EXPANDED_BATCH if shift > large_schedule_after else TOTAL)
@@ -231,6 +254,7 @@ func start_expanded_career() -> void:
     reset()
     large_schedule_after = 0
     mega_schedule_after = 0
+    long_schedule_after = 0
     _reset_batch()
 
 func wave_count() -> int:
@@ -245,10 +269,10 @@ func shift_done() -> int:
 func is_shift_complete() -> bool:
     return wave == wave_count() and is_complete()
 
-static func _previous_work(number: int, cutoff: int, expansion: int = 12, large_after: int = LEGACY_SCHEDULE, mega_after: int = LEGACY_SCHEDULE) -> int:
+static func _previous_work(number: int, cutoff: int, expansion: int = 12, large_after: int = LEGACY_SCHEDULE, mega_after: int = LEGACY_SCHEDULE, long_after: int = LEGACY_SCHEDULE) -> int:
     var amount := 0
     for previous in range(1, number):
-        amount += _job_total(previous, cutoff, expansion, large_after, mega_after)
+        amount += _job_total(previous, cutoff, expansion, large_after, mega_after, long_after)
     return amount
 
 static func _content_tier(number: int, large_after: int) -> int:
@@ -305,6 +329,9 @@ func card_count() -> int:
     return 16 if content_tier() < 3 or legacy_batch else CARD_IDS.size()
 
 func ready_racks() -> int:
+    return rack_backlog + _local_ready_racks()
+
+func _local_ready_racks() -> int:
     var amount := 0
     for k in range(VALUES.size()):
         amount += maxi(0, floori(float(counts[k] - rejected_by_kind(k)) / 100.0) - packed_counts[k])
@@ -313,8 +340,10 @@ func ready_racks() -> int:
 func package_racks() -> int:
     if not station_open("pack"):
         return 0
-    var remaining := 100 if upgrades.has("packaging_plus") else (3 if upgrades.has("packaging") else 1)
-    var packed := 0
+    var remaining := ready_racks() if upgrades.has("packaging_plus") else (3 if upgrades.has("packaging") else 1)
+    var packed := mini(rack_backlog, remaining)
+    rack_backlog -= packed
+    remaining -= packed
     for k in range(VALUES.size()):
         var available := maxi(0, floori(float(counts[k] - rejected_by_kind(k)) / 100.0) - packed_counts[k])
         var amount := mini(available, remaining)
@@ -324,7 +353,7 @@ func package_racks() -> int:
     if packed > 0:
         packed_total += packed
         pack_shift += packed
-        _bonus(packed * (10 + (20 if upgrades.has("packaging") else 0) + (30 if upgrades.has("packaging_plus") else 0)))
+        _bonus(packed * (10 + (20 if upgrades.has("packaging") else 0) + (30 if upgrades.has("packaging_plus") else 0) + (20 if upgrades.has("packaging_pro") else 0)))
     return packed
 
 func rejected_by_kind(k: int) -> int:
@@ -435,6 +464,8 @@ func held_service_count(service: String) -> int:
     return amount
 
 func service_limit(service: String) -> int:
+    if service == "Reject" and upgrades.has("returns_pro"):
+        return capacity()
     var kit := "cleaner" if service == "Dirty" else "inspection"
     return capacity() if upgrades.has(kit + "_plus") else (20 if upgrades.has(kit) else 5)
 
@@ -471,8 +502,8 @@ func ready_matching(target_kind: int) -> int:
 func contract_target(index: int) -> int:
     match index:
         2: return card_count()
-        6: return mini(6000, maxi(600, floori(shift_total() * 0.35)))
-        7: return mini(3000, maxi(300, floori(shift_total() * 0.20)))
+        6: return mini(12000 if shift > long_schedule_after else 6000, maxi(600, floori(shift_total() * 0.35)))
+        7: return mini(10000 if shift > long_schedule_after else 3000, maxi(300, floori(shift_total() * 0.20)))
         10: return shift_total()
         11: return mini(3000, maxi(500, floori(shift_total() * 0.25)))
         12: return mini(20, maxi(6, floori(shift_total() / 500.0)))
@@ -552,14 +583,18 @@ func unlock_work(id: String) -> int:
         return 6000
     if not UPGRADES.has(id):
         return 0
+    if UPGRADES[id].has("work"):
+        return int(UPGRADES[id]["work"])
     var tier := int(UPGRADES[id]["shift"])
-    var goals := [0, 0, 500, 1400, 2400, 3500, 5000, 7000, 8500, 10000, 13000, 16000, 19000, 22000, 25000, 28000, 32000, 36000, 40000, 44000, 48000, 52000, 56000, 60000, 65000, 70000, 75000, 80000, 85000, 90000, 100000]
+    var goals := [0, 0, 500, 1400, 2400, 3500, 5000, 7000, 8500, 10000, 12000, 14000, 16000, 18000, 20000, 23000, 26000, 29000, 32000, 35000, 38000, 41000, 44000, 47000, 50000, 54000, 58000, 62000, 66000, 70000, 75000]
     return int(goals[mini(tier, goals.size() - 1)])
 
 func upgrade_milestone_met(id: String) -> bool:
-    if id == "gravity_feed":
-        return manual_total + machine_total >= unlock_work(id)
+    if not UPGRADES.has(id):
+        return false
     var spec: Dictionary = UPGRADES[id]
+    if id == "gravity_feed" or spec.has("work"):
+        return manual_total + machine_total >= unlock_work(id)
     if shift >= int(spec["shift"]):
         return true
     return large_schedule_after != LEGACY_SCHEDULE and manual_total + machine_total >= unlock_work(id)
@@ -586,8 +621,9 @@ func upgrade_introduced(id: String) -> bool:
         "pouch": return true
         "scoop", "basket": return upgrades.has("pouch") or shift >= 2
         "large_basket", "cart": return manual_total + machine_total >= 150 or shift >= 2
-        "cleaner", "inspection", "cleaner_plus", "inspection_plus": return station_open("quality")
-        "packaging", "packaging_plus": return station_open("pack")
+        "cleaner", "inspection", "cleaner_plus", "inspection_plus", "cleaner_pro", "inspection_pro": return station_open("quality")
+        "returns_pro": return station_open("returns")
+        "packaging", "packaging_plus", "packaging_pro": return station_open("pack")
     return true
 
 func can_buy(id: String) -> bool:
@@ -636,8 +672,9 @@ func _mark_sorted(id: int, by_machine: bool = false) -> void:
         manual_total += 1
         manual_shift += 1
     match condition(id):
-        "Dirty": _bonus((2 if upgrades.has("cleaner") else 0) + (2 if upgrades.has("cleaner_plus") else 0))
-        "Suspect", "Counterfeit", "Damaged", "Foreign": _bonus((2 if upgrades.has("inspection") else 0) + (3 if upgrades.has("inspection_plus") else 0))
+        "Dirty": _bonus((2 if upgrades.has("cleaner") else 0) + (2 if upgrades.has("cleaner_plus") else 0) + (3 if upgrades.has("cleaner_pro") else 0))
+        "Suspect", "Counterfeit", "Damaged", "Foreign":
+            _bonus((2 if upgrades.has("inspection") else 0) + (3 if upgrades.has("inspection_plus") else 0) + (3 if upgrades.has("inspection_pro") else 0) + (4 if upgrades.has("returns_pro") and condition(id) in ["Damaged", "Foreign"] else 0))
         "VIP":
             vip_total += 1
             _bonus(5)
@@ -698,6 +735,7 @@ func is_complete() -> bool:
 func next_shift() -> bool:
     if not is_complete() or not held.is_empty() or not queued.is_empty():
         return false
+    rack_backlog += _local_ready_racks()
     if wave < wave_count():
         wave += 1
         _reset_batch(false)
@@ -717,6 +755,8 @@ func reset() -> void:
     expansion_after = 12
     large_schedule_after = LEGACY_SCHEDULE
     mega_schedule_after = LEGACY_SCHEDULE
+    long_schedule_after = LEGACY_SCHEDULE
+    rack_backlog = 0
     packed_total = 0
     career_quality = 0
     rejected_total = 0
@@ -772,7 +812,7 @@ func _reset_batch(new_shift: bool = true) -> void:
 ## JSON-safe snapshot. Economy is derived from completed work and purchases
 ## on restore, so a partially written or inconsistent save cannot double-pay.
 func snapshot() -> Dictionary:
-    return {"schema": 6, "total": TOTAL, "shift": shift, "wave": wave, "legacy_until": legacy_until, "expansion_after": expansion_after, "large_schedule_after": large_schedule_after, "mega_schedule_after": mega_schedule_after, "value25_shift": value25_shift, "packed_counts": packed_counts.duplicate(), "packed_total": packed_total, "pack_shift": pack_shift, "quality_shift": quality_shift, "career_quality": career_quality, "rejected": rejected.keys(), "rejected_total": rejected_total, "collectibles_total": collectibles_total, "vip_total": vip_total, "deck_packed": deck_packed, "decks_total": decks_total,
+    return {"schema": 7, "long_schedule_after": long_schedule_after, "rack_backlog": rack_backlog, "total": TOTAL, "shift": shift, "wave": wave, "legacy_until": legacy_until, "expansion_after": expansion_after, "large_schedule_after": large_schedule_after, "mega_schedule_after": mega_schedule_after, "value25_shift": value25_shift, "packed_counts": packed_counts.duplicate(), "packed_total": packed_total, "pack_shift": pack_shift, "quality_shift": quality_shift, "career_quality": career_quality, "rejected": rejected.keys(), "rejected_total": rejected_total, "collectibles_total": collectibles_total, "vip_total": vip_total, "deck_packed": deck_packed, "decks_total": decks_total,
         "side_held": side_held.duplicate(), "side_held_job": side_held_job, "side_sorted": [side_sorted[0].keys(), side_sorted[1].keys()], "side_totals": side_totals.duplicate(), "spent": spent, "extra_earned": extra_earned,
         "manual_total": manual_total, "machine_total": machine_total, "cards_total": cards_total, "manual_shift": manual_shift,
         "treated": treated.keys(), "claimed": claimed.keys(), "legacy_batch": legacy_batch,
@@ -788,7 +828,7 @@ func restore(data: Variant) -> bool:
         return false
     # Godot JSON decodes numbers as floats; normalize only after checking
     # integrality. Array membership on Variant values is type-sensitive.
-    if not _integer(data.get("schema"), 1, 6) or not _integer(data.get("total"), TOTAL, TOTAL) or not _integer(data.get("shift"), 1, 100000):
+    if not _integer(data.get("schema"), 1, 7) or not _integer(data.get("total"), TOTAL, TOTAL) or not _integer(data.get("shift"), 1, 100000):
         return false
     var schema_version := int(data["schema"])
     var next_upgrades: Dictionary = {}
@@ -810,8 +850,13 @@ func restore(data: Variant) -> bool:
     var mega_after: Variant = data.get("mega_schedule_after") if schema_version >= 6 else next_shift_number
     if not _integer(mega_after, 0, LEGACY_SCHEDULE) or (int(mega_after) > next_shift_number and int(mega_after) != LEGACY_SCHEDULE):
         return false
+    # Schema 6 and earlier keep every historical shift and the current
+    # delivery exactly as it was. The new schedule starts on the next shift.
+    var long_after: Variant = data.get("long_schedule_after") if schema_version >= 7 else (next_shift_number if int(mega_after) != LEGACY_SCHEDULE else LEGACY_SCHEDULE)
+    if not _integer(long_after, 0, LEGACY_SCHEDULE) or (int(long_after) > next_shift_number and int(long_after) != LEGACY_SCHEDULE):
+        return false
     var delivery_limit := MAX_BATCH if next_shift_number > int(mega_after) else (EXPANDED_BATCH if next_shift_number > int(large_after) else TOTAL)
-    var job_total := _job_total(next_shift_number, int(cutoff), int(expansion), int(large_after), int(mega_after))
+    var job_total := _job_total(next_shift_number, int(cutoff), int(expansion), int(large_after), int(mega_after), int(long_after))
     var next_wave: Variant = 1 if old_schedule else data.get("wave")
     if not _integer(next_wave, 1, ceili(float(job_total) / delivery_limit)):
         return false
@@ -842,7 +887,7 @@ func restore(data: Variant) -> bool:
             clean.append(int(value))
         lists[key] = clean
     var limit := CAPACITY
-    for pair in [["pouch", 10], ["basket", 20], ["large_basket", 28], ["cart", 35], ["heavy_cart", 65], ["industrial_cart", 100], ["container_cart", 180], ["freight_cart", 300], ["freight_cart_xl", 450]]:
+    for pair in [["pouch", 10], ["basket", 20], ["large_basket", 28], ["cart", 35], ["heavy_cart", 65], ["industrial_cart", 100], ["container_cart", 180], ["freight_cart", 300], ["freight_cart_xl", 600], ["freight_cart_max", 800]]:
         if next_upgrades.has(pair[0]):
             limit = maxi(limit, int(pair[1]))
     if lists["held"].size() > limit or (not lists["queued"].is_empty() and not next_upgrades.has("sorter")):
@@ -860,7 +905,7 @@ func restore(data: Variant) -> bool:
     var finished_count: int = lists["sorted"].size()
     var shift_work := (int(next_wave) - 1) * delivery_limit + finished_count
     var finished := shift_work == job_total
-    var total_sorted := _previous_work(next_shift_number, int(cutoff), int(expansion), int(large_after), int(mega_after)) + shift_work
+    var total_sorted := _previous_work(next_shift_number, int(cutoff), int(expansion), int(large_after), int(mega_after), int(long_after)) + shift_work
     var earned := total_sorted * PAY + (next_shift_number - 1 + (1 if finished else 0)) * SHIFT_BONUS
     var next_spent: Variant = calculated_spent if legacy else data.get("spent")
     var next_extra: Variant = 0 if legacy else data.get("extra_earned")
@@ -892,8 +937,11 @@ func restore(data: Variant) -> bool:
     var next_packed_total: Variant = data.get("packed_total", 0)
     if not next_packed is Array or (not next_packed.is_empty() and next_packed.size() != VALUES.size()) or not _integer(next_packed_total, 0, floori(float(total_sorted) / 100.0)):
         return false
+    var next_backlog: Variant = data.get("rack_backlog", 0)
+    if not _integer(next_backlog, 0, floori(float(total_sorted) / 100.0) - int(next_packed_total)):
+        return false
     for amount in next_packed:
-        if not _integer(amount, 0, 12):
+        if not _integer(amount, 0, floori(float(active_size) / 100.0)):
             return false
     var next_side_sorted: Variant = data.get("side_sorted", [[], []])
     var next_side_totals: Variant = data.get("side_totals", [0, 0])
@@ -942,7 +990,7 @@ func restore(data: Variant) -> bool:
     var next_pack_shift: Variant = data.get("pack_shift", 0)
     var next_deck_packed: Variant = data.get("deck_packed", false)
     var next_decks: Variant = data.get("decks_total", 0)
-    if not _integer(next_rejected_total, clean_rejected.size(), total_sorted) or not _integer(next_collectibles, 0, total_sorted) or not _integer(next_vip, 0, total_sorted) or not _integer(next_quality, 0, job_total) or not _integer(next_pack_shift, 0, floori(float(shift_work) / 100.0)) or not next_deck_packed is bool or not _integer(next_decks, 1 if next_deck_packed else 0, next_shift_number):
+    if not _integer(next_rejected_total, clean_rejected.size(), total_sorted) or not _integer(next_collectibles, 0, total_sorted) or not _integer(next_vip, 0, total_sorted) or not _integer(next_quality, 0, job_total) or not _integer(next_pack_shift, 0, int(next_packed_total)) or not next_deck_packed is bool or not _integer(next_decks, 1 if next_deck_packed else 0, next_shift_number):
         return false
     if next_deck_packed and clean_cards.size() != saved_card_limit:
         return false
@@ -953,6 +1001,8 @@ func restore(data: Variant) -> bool:
     expansion_after = int(expansion)
     large_schedule_after = int(large_after)
     mega_schedule_after = int(mega_after)
+    rack_backlog = int(next_backlog)
+    long_schedule_after = int(long_after)
     upgrades = next_upgrades
     legacy_batch = legacy or bool(data.get("legacy_batch", false))
     _reset_batch()

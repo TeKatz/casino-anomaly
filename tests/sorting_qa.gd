@@ -316,6 +316,59 @@ func _run() -> void:
     if not restored_large.restore(JSON.parse_string(JSON.stringify(large_career.snapshot()))) or restored_large.kinds != large_career.kinds:
         _fail("Expanded career save round-trip failed")
         return
+    var endgame := State.new()
+    endgame.start_expanded_career()
+    endgame.shift = 12
+    endgame.call("_reset_batch")
+    if endgame.shift_total() != 192000 or endgame.batch_size() != State.MAX_BATCH or endgame.wave_count() != 40:
+        _fail("Endgame shift volume must grow without increasing live chip count")
+        return
+    var old_schedule := State.new()
+    old_schedule.start_expanded_career()
+    old_schedule.long_schedule_after = State.LEGACY_SCHEDULE
+    var old_data := old_schedule.snapshot()
+    old_data["schema"] = 6
+    old_data.erase("long_schedule_after")
+    old_data.erase("rack_backlog")
+    var new_schedule := State.new()
+    if not new_schedule.restore(old_data) or new_schedule.long_schedule_after != 1 or new_schedule.kinds != old_schedule.kinds:
+        _fail("Schema 6 current delivery changed on migration")
+        return
+    var late := State.new()
+    late.shift = 30
+    late.upgrades = {"freight_cart_xl":true, "collector_pro":true, "sorter_pro":true}
+    if late.upgrade_introduced("freight_cart_max") or late.upgrade_introduced("collector_elite") or late.upgrade_introduced("sorter_elite"):
+        _fail("Elite modules must require lifetime work even at high shift numbers")
+        return
+    late.manual_total = 160000
+    if not late.upgrade_introduced("freight_cart_max") or not late.upgrade_introduced("collector_elite") or not late.upgrade_introduced("sorter_elite"):
+        _fail("Elite module work milestones did not unlock")
+        return
+    late.upgrades["freight_cart_max"] = true
+    late.upgrades["collector_elite"] = true
+    late.upgrades["sorter"] = true
+    late.upgrades["industrial_sorter"] = true
+    late.upgrades["sorter_elite"] = true
+    late.upgrades["hopper_8"] = true
+    late.upgrades["hopper_9"] = true
+    late.upgrades["motor_8"] = true
+    late.upgrades["motor_9"] = true
+    if late.capacity() != 800 or not is_equal_approx(late.scoop_radius(), 3.4) or late.sorter_capacity() != 1060 or not is_equal_approx(late.sorter_interval(), 1.0 / 37.0):
+        _fail("Elite modules must provide their declared mechanical benefits")
+        return
+    var backlog := State.new()
+    backlog.start_expanded_career()
+    for chip_id in range(backlog.batch_size()):
+        backlog.pick(chip_id)
+        backlog.deposit(backlog.kind(chip_id))
+    var unpacked := backlog.ready_racks()
+    if unpacked <= 0 or not backlog.next_shift() or backlog.ready_racks() != unpacked:
+        _fail("Unpacked racks must carry over into the next shift")
+        return
+    var backlog_restore := State.new()
+    if not backlog_restore.restore(JSON.parse_string(JSON.stringify(backlog.snapshot()))) or backlog_restore.ready_racks() != unpacked or backlog_restore.package_racks() != 1 or backlog_restore.ready_racks() != unpacked - 1:
+        _fail("Rack backlog save or payout failed")
+        return
     var part_one := State.new()
     part_one.start_expanded_career()
     part_one.mega_schedule_after = State.LEGACY_SCHEDULE
@@ -343,7 +396,7 @@ func _run() -> void:
     old_v3["schema"] = 3
     old_v3.erase("expansion_after")
     var migration := State.new()
-    if not migration.restore(old_v3) or migration.snapshot()["schema"] != 6 or migration.expansion_after != 12:
+    if not migration.restore(old_v3) or migration.snapshot()["schema"] != 7 or migration.expansion_after != 12:
         _fail("V3 expansion migration failed")
         return
     # A real v3 late-career snapshot retains its old delivery size and IDs.
@@ -360,7 +413,7 @@ func _run() -> void:
         return
     expanded.shift = 30
     expanded.upgrades = {"sorter":true, "turbo":true, "industrial_sorter":true, "dual_channel":true, "sorter_pro":true, "freight_cart_xl":true, "collector_pro":true}
-    if expanded.capacity() != 450 or not is_equal_approx(expanded.scoop_radius(), 2.4) or expanded.sorter_capacity() != 250 or not is_equal_approx(expanded.sorter_interval(), 1.0 / 12.0):
+    if expanded.capacity() != 600 or not is_equal_approx(expanded.scoop_radius(), 2.8) or expanded.sorter_capacity() != 460 or not is_equal_approx(expanded.sorter_interval(), 1.0 / 22.0):
         _fail("Advanced equipment values failed")
         return
     expanded.upgrades.clear()
@@ -446,7 +499,7 @@ func _run() -> void:
         _fail("Career navigation, timeline or notification missing")
         return
     var catalog: Dictionary = scene.get("shop_buttons")
-    if catalog.size() != State.UPGRADES.size() - State.RETIRED_UPGRADES.size():
+    if catalog.size() != State.UPGRADES.size() - State.RETIRED_UPGRADES.size() or scene.get("shop_trees").size() != 8:
         _fail("Equipment catalog dropped upgrades")
         return
     for id in catalog:
@@ -565,8 +618,12 @@ func _run() -> void:
     var nav: Dictionary = scene.get("shop_nav")
     var pages: Dictionary = scene.get("shop_pages")
     var tabs: TabContainer = scene.get("career_tabs")
-    if tabs.tabs_visible or not nav["career"].visible or not nav["Automation"].visible or nav["Workspace"].visible or scene.get("shop_cards")["turbo"].visible or scene.get("shop_cards")["heavy_cart"].visible:
+    if tabs.tabs_visible or not nav["career"].visible or not nav["Automation"].visible or nav.has("Workspace") or scene.get("shop_cards")["turbo"].visible or scene.get("shop_cards")["heavy_cart"].visible:
         _fail("Shop navigation does not respect career unlocks")
+        return
+    var tech_tree: Control = scene.get("shop_trees")["Automation"]
+    if tech_tree.get_node_or_null("Tech_sorter") == null or tech_tree.get_node_or_null("Tech_turbo") == null or tech_tree.get_node("Tech_sorter").position == tech_tree.get_node("Tech_turbo").position:
+        _fail("Sorter tech graph nodes must occupy distinct dependency positions")
         return
     scene.call("_select_shop_page", "Automation")
     if tabs.get_current_tab_control() != pages["Automation"] or not bool(nav["Automation"].get_meta("_sorting_selected", false)):
@@ -643,6 +700,20 @@ func _run() -> void:
         _fail("Reset must restore initial career access")
         return
     if not _verify_quality_station_flow(scene):
+        return
+    live = scene.get("state")
+    live.shift = 2
+    live.wave = 1
+    live.call("_reset_batch")
+    for chip_id in range(live.batch_size()):
+        live.sorted[chip_id] = true
+        live.counts[live.kind(chip_id)] += 1
+    var sorting_player: Node3D = scene.get("player")
+    var original_position := Vector3(-19.0, 3.30, 3.0)
+    sorting_player.position = original_position
+    scene.call("_advance_delivery")
+    if live.shift != 2 or live.wave != 2 or sorting_player.position != original_position or live.rack_backlog <= 0:
+        _fail("Automatic delivery must preserve shift, player position and unpacked racks")
         return
     print("Casino Anomaly independent sorting QA PASS")
     quit(0)
