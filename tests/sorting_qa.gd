@@ -301,6 +301,15 @@ func _run() -> void:
     if not large_job.is_shift_complete() or large_job.shift_done() != 2000 or large_job.completed_shifts != 1:
         _fail("Large shift completion failed")
         return
+    var large_career := State.new()
+    large_career.start_expanded_career()
+    if large_career.batch_size() != State.MAX_BATCH or large_career.shift_total() != 2400 or large_career.kinds.size() != State.MAX_BATCH:
+        _fail("Large career does not spawn the full first delivery")
+        return
+    var restored_large := State.new()
+    if not restored_large.restore(JSON.parse_string(JSON.stringify(large_career.snapshot()))) or restored_large.kinds != large_career.kinds:
+        _fail("Expanded career save round-trip failed")
+        return
     var expanded := State.new()
     expanded.shift = 18
     expanded.call("_reset_batch")
@@ -317,7 +326,7 @@ func _run() -> void:
     old_v3["schema"] = 3
     old_v3.erase("expansion_after")
     var migration := State.new()
-    if not migration.restore(old_v3) or migration.snapshot()["schema"] != 4 or migration.expansion_after != 12:
+    if not migration.restore(old_v3) or migration.snapshot()["schema"] != 5 or migration.expansion_after != 12:
         _fail("V3 expansion migration failed")
         return
     # A real v3 late-career snapshot retains its old delivery size and IDs.
@@ -476,7 +485,7 @@ func _run() -> void:
     var bins: Array = scene.get("bins")
     var field = scene.get("field")
     var groups: Dictionary = scene.get("source_groups")
-    if chips.size() != State.TOTAL or bins.size() != State.VALUES.size() or field.batch_count != State.VALUES.size() * 4 or groups["floor"].size() != 840 or groups.has("crate_0") or groups.has("crate_1") or groups["table_0"].size() != 120 or workspace.get_node_or_null("IntakeCrate_0") != null or workspace.get_node_or_null("IntakeCrate_1") != null:
+    if chips.size() != State.MAX_BATCH or bins.size() != State.VALUES.size() or field.batch_count != State.VALUES.size() * 4 or groups["floor"].size() != 840 or groups["upper_floor"].size() != 1200 or groups.has("crate_0") or groups.has("crate_1") or groups["table_0"].size() != 120 or workspace.get_node_or_null("IntakeCrate_0") != null or workspace.get_node_or_null("IntakeCrate_1") != null:
         _fail("Physical chip/tray count wrong")
         return
     var groups_by_career: Dictionary = scene.get("career_groups")
@@ -618,8 +627,8 @@ func _verify_quality_station_flow(scene: Node3D) -> bool:
         _fail("Quality HUD did not distinguish dirty and unknown chips")
         return false
     scene.call("_interact", cleaner)
-    if live.held_service_count("Dirty") != 0 or rows["Dirty"].visible or not rows["Suspect"].visible or not live.held.has(dirt_id) or not live.treated.has(dirt_id):
-        _fail("Cleaning must clear only its own warning and preserve the chip")
+    if live.treated.has(dirt_id) or not scene.get("service_jobs").has("Dirty"):
+        _fail("Cleaning must not process instantly")
         return false
     fx.update(0.10)
     var cleaning: Dictionary = fx.stations["Dirty"]
@@ -627,13 +636,25 @@ func _verify_quality_station_flow(scene: Node3D) -> bool:
     if float(cleaning["remaining"]) <= 0.0 or is_zero_approx(rotor.rotation.x) or not cleaning["sweep"].visible:
         _fail("Cleaning interaction did not animate the physical mechanism")
         return false
+    scene.call("_tick_quality", 30.0)
+    if live.held_service_count("Dirty") != 0 or rows["Dirty"].visible or not rows["Suspect"].visible or not live.held.has(dirt_id) or not live.treated.has(dirt_id):
+        _fail("Cleaning must clear only its own warning and preserve the chip")
+        return false
     scene.call("_interact", inspector)
+    if live.rejected.has(fake_id) or not scene.get("service_jobs").has("Suspect"):
+        _fail("Inspection must not process instantly")
+        return false
+    fx.update(0.10)
+    if not fx.stations["Suspect"]["sweep"].visible:
+        _fail("Inspection sweep missing while processing")
+        return false
+    scene.call("_tick_quality", 30.0)
     if live.held_service_count("Suspect") != 0 or rows["Suspect"].visible or not live.rejected.has(fake_id) or live.held.has(fake_id) or not live.held.has(suspect_id):
         _fail("Inspection HUD or counterfeit processing mismatch")
         return false
     fx.update(0.2)
     var scanning: Dictionary = fx.stations["Suspect"]
-    if not scanning["sweep"].visible or int(scanning["rejected"]) != 1:
+    if scanning["sweep"].visible or int(scanning["rejected"]) != 1:
         _fail("Inspection animation did not reflect the service result")
         return false
     fx.update(2.0)

@@ -19,6 +19,7 @@ const Motion = preload("res://gameplay/sorting/ui_motion.gd")
 const Plates = preload("res://gameplay/sorting/station_plates.gd")
 const QualityFX = preload("res://gameplay/sorting/quality_fx.gd")
 const ChipLayout = preload("res://gameplay/sorting/chip_layout.gd")
+const UpperWorkshop = preload("res://gameplay/sorting/upper_workshop.gd")
 const WOOD = preload("res://assets/materials/bar_top_material.tres")
 const PANEL = preload("res://assets/materials/lower_wall_material.tres")
 const WALL = preload("res://assets/materials/upper_wall_material.tres")
@@ -177,8 +178,14 @@ var packaging_samples: Array[Node3D] = []
 var packaging_status: StandardMaterial3D
 var packaging_remaining := 0.0
 var packaging_ready := false
+var upper := UpperWorkshop.new()
+var feed_body: StaticBody3D
+var feed_label: Label3D
+var contract_summary: Label
+var service_jobs: Dictionary = {}
 
 func _ready() -> void:
+    state.start_expanded_career()
     save_enabled = DisplayServer.get_name() != "headless"
     if save_enabled:
         SaveStore.load_state(state)
@@ -223,8 +230,13 @@ func _ready() -> void:
     source_shape.height = 0.042
     add_child(sfx)
     _build_partition()
+    upper.build(self)
     _build_stations()
     _build_equipment()
+    var feed_parts: Dictionary = upper.build_feed(self)
+    feed_body = feed_parts["body"]
+    feed_label = feed_parts["label"]
+    career_groups["gravity_feed"] = feed_parts["root"]
     var before := work.get_child_count()
     _build_cards()
     _group_station("cards", before, Vector3(-12, 0, -3.25))
@@ -342,6 +354,7 @@ func _set_station_visible(key: String, enabled: bool) -> void:
 func _sync_career_world() -> void:
     for key in ["pack", "cards", "sorter", "quality", "returns", "collection"]:
         _set_station_visible(key, state.station_open(key))
+    _set_station_visible("gravity_feed", state.upgrades.has("gravity_feed"))
     for key in career_gates:
         var gate: StaticBody3D = career_gates[key]
         var enabled := state.station_open("cards") if key == "cards" else (state.station_open("quality") if key == "quality" else (state.station_open("dice") or state.station_open("cash")))
@@ -403,7 +416,7 @@ func _spawn_chip(at: Vector3, yaw: float, surface: String) -> void:
     source_groups[surface].append(id)
 
 func _build_stations() -> void:
-    var layout := ChipLayout.poses(state.shift, state.wave, SOURCE_Z)
+    var layout := ChipLayout.poses(state.shift, state.wave, SOURCE_Z, true)
     for station in range(SOURCE_Z.size()):
         var z_center: float = SOURCE_Z[station]
         var source := _bench(Vector3(-3.55, 0.47, z_center))
@@ -415,8 +428,8 @@ func _build_stations() -> void:
             _spawn_chip(pose.origin, pose.basis.get_euler().y, "table_%d" % station)
     for id in range(360, layout.size()):
         var pose: Transform3D = layout[id]
-        _spawn_chip(pose.origin, pose.basis.get_euler().y, "floor")
-    assert(chips.size() == State.TOTAL)
+        _spawn_chip(pose.origin, pose.basis.get_euler().y, "floor" if id < State.TOTAL else "upper_floor")
+    assert(chips.size() == State.MAX_BATCH)
 
 
     bins.resize(State.VALUES.size())
@@ -475,7 +488,7 @@ func _stack_chip(id: int, k: int, index: int) -> void:
 func _sync_board(reconfigure: bool = true) -> void:
     if reconfigure:
         field.configure(visuals, state)
-        source_poses = ChipLayout.poses(state.shift, state.wave, SOURCE_Z)
+        source_poses = ChipLayout.poses(state.shift, state.wave, SOURCE_Z, true)
         for id in range(chips.size()):
             chips[id].position = source_poses[id].origin
     for id in range(chips.size()):
@@ -523,7 +536,7 @@ func _build_equipment() -> void:
     _plate(shop, Loc.t("sorting.shop", self), Vector3(-0.53, 0.25, 0), -PI / 2.0, Vector2(1.04, 0.17))
 
     var first := work.get_child_count()
-    var machine := _body(work, Vector3(-3.55, 0.66, 0.62), Vector3(1.10, 1.56, 1.40), 3)
+    var machine := _body(work, Vector3(-5.10, 0.66, 1.22), Vector3(1.10, 1.56, 1.40), 3)
     machine.name = "AutomaticSorter"
     machine.set_meta("sorting_machine", true)
     sorter_body = machine
@@ -559,7 +572,7 @@ func _build_equipment() -> void:
     machine_light.omni_range = 1.25
     machine.add_child(machine_light)
     _work_light(3.55, 0.75)
-    _work_light(-3.55, 0.62)
+    _work_light(-5.10, 1.22)
     _group_station("sorter", first, Vector3.ZERO)
 
 func _build_service_counter() -> void:
@@ -719,6 +732,7 @@ func _build_player() -> void:
     player.name = "Player"
     player.set_script(PlayerScript)
     player.set_meta("_sorting_player", true)
+    player.floor_snap_length = 0.32
     player.position = Vector3(0, 0.06, 11.0)
     var shape := CollisionShape3D.new()
     var capsule := CapsuleShape3D.new()
@@ -1011,6 +1025,8 @@ func _build_shop(root: Control) -> void:
     var jobs := _shop_page("contracts", Loc.t("sorting.content.contracts", self), "credits", nav)
     shop_jobs_tab = shop_pages["contracts"]
     UI.label(jobs, Loc.t("sorting.content.contract.subtitle", self), 18, UI.GOLD).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    contract_summary = UI.label(jobs, "", 15, Color("#a5e8b3"))
+    contract_summary.hide()
     for index in range(State.CONTRACT_TARGETS.size()):
         var card := UI.panel(jobs, false, 10)
         contract_rows.append(card)
@@ -1103,7 +1119,7 @@ func _show_shop_notice(value: String) -> void:
 func _claim_contract(index: int) -> void:
     if shop_open and state.claim_contract(index):
         _mark_dirty()
-        sfx.play_event("buy")
+        sfx.play_event("contract")
         _refresh_hud()
         _refresh_shop()
         _show_shop_notice(Loc.t("sorting.ui.contract_claimed", self))
@@ -1125,6 +1141,16 @@ func _refresh_shop() -> void:
         if ready and not bool(contract_ready.get(index, false)):
             Motion.pulse(contract_rows[index], Color(1.20, 1.40, 1.12), 0.55)
         contract_ready[index] = ready
+    var available_claims := state.ready_contract_count()
+    var claim_value := 0
+    for contract_index in range(State.CONTRACT_TARGETS.size()):
+        if state.contract_available(contract_index) and not state.claimed.has(contract_index) and state.contract_progress(contract_index) >= state.contract_target(contract_index):
+            claim_value += state.contract_reward(contract_index)
+    var contract_nav: Button = shop_nav["contracts"]
+    contract_nav.text = Loc.t("sorting.contract.ready", self) % available_claims if available_claims > 0 else Loc.t("sorting.content.contracts", self)
+    contract_nav.modulate = Color("#a5e8b3") if available_claims > 0 else Color.WHITE
+    contract_summary.text = Loc.t("sorting.contract.summary", self) % [available_claims, claim_value]
+    Motion.fade(contract_summary, available_claims > 0)
     var total := state.manual_total + state.machine_total
     var lines: Array[String] = [Loc.t("sorting.content.stats.earned", self) % [state.lifetime_earned, state.completed_shifts]]
     lines.append(Loc.t("sorting.content.stats.work", self) % [state.manual_total, state.machine_total, state.cards_total])
@@ -1150,8 +1176,8 @@ func _refresh_shop() -> void:
         elif not requirement.is_empty() and not state.upgrades.has(requirement):
             status.text = Loc.t("sorting.requires", self) % Loc.t("sorting.content.name." + requirement, self)
             status.modulate = Color("#f2ae70")
-        elif state.shift < int(spec["shift"]):
-            status.text = Loc.t("sorting.content.unlock", self) % int(spec["shift"])
+        elif not state.upgrade_milestone_met(str(id)):
+            status.text = Loc.t("sorting.unlock.work", self) % state.unlock_work(str(id))
             status.modulate = Color("#f2ae70")
         elif state.wallet < int(spec["cost"]):
             status.text = Loc.t("sorting.insufficient", self)
@@ -1226,8 +1252,11 @@ func _physics_process(delta: float) -> void:
         _interact(focused)
     if shop_open:
         return
-    if state.upgrades.has("auto_feed") and not state.held.is_empty() and player.global_position.distance_to(sorter_body.global_position) < 2.0:
+    _tick_quality(delta)
+    var near_feed := state.upgrades.has("gravity_feed") and player.global_position.distance_to(feed_body.global_position) < 2.0
+    if state.upgrades.has("auto_feed") and not state.held.is_empty() and (player.global_position.distance_to(sorter_body.global_position) < 2.0 or near_feed):
         if state.enqueue() > 0:
+            sfx.play_event("feed")
             _mark_dirty()
             _refresh_hud()
     if not state.queued.is_empty():
@@ -1247,6 +1276,7 @@ func _process(delta: float) -> void:
         Motion.fade(quest_notice, false, 0.24)
     if is_instance_valid(shop_notice) and Time.get_ticks_msec() >= shop_notice_until:
         Motion.fade(shop_notice, false, 0.20)
+    sfx.set_machine(not paused_for_sorting and not shop_open and not state.queued.is_empty(), sorter_body.global_position, 1.0 / state.sorter_interval())
     if paused_for_sorting or shop_open or not is_instance_valid(camera):
         return
     quest_clock += delta
@@ -1308,13 +1338,15 @@ func _process(delta: float) -> void:
             var pending := state.held_service_count(service)
             if pending > 0:
                 hint.text += "  ·  %d" % pending
-            actionable = pending > 0
+            actionable = pending > 0 and not service_jobs.has(service)
+            if service_jobs.has(service):
+                hint.text = Loc.t("sorting.quality.busy", self) % float(service_jobs[service]["remaining"])
         elif focused.has_meta("sorting_shop"):
             hint.text = Loc.t("sorting.shop_open", self)
             actionable = true
-        elif focused.has_meta("sorting_machine"):
-            var unlocked := state.upgrades.has("sorter")
-            hint.text = Loc.t("sorting.machine_feed" if unlocked else "sorting.machine_locked", self)
+        elif focused.has_meta("sorting_machine") or focused.has_meta("sorting_gravity_feed"):
+            var unlocked := state.upgrades.has("sorter") and (not focused.has_meta("sorting_gravity_feed") or state.upgrades.has("gravity_feed"))
+            hint.text = Loc.t("sorting.upper.feed" if focused.has_meta("sorting_gravity_feed") else ("sorting.machine_feed" if unlocked else "sorting.machine_locked"), self)
             if unlocked:
                 hint.text += "  %d/%d" % [state.queued.size(), state.sorter_capacity()]
             actionable = unlocked and not state.held.is_empty() and state.queued.size() < state.sorter_capacity()
@@ -1486,7 +1518,7 @@ func _interact(target: StaticBody3D) -> void:
         if state.card_pick(int(target.get_meta("sorting_card"))):
             _sync_cards()
             _mark_dirty()
-            sfx.play_event("pick")
+            sfx.play_event("card_pick")
             _refresh_hud()
         else:
             _feedback("sorting.card_hand_full")
@@ -1494,7 +1526,7 @@ func _interact(target: StaticBody3D) -> void:
         if state.card_deposit(int(target.get_meta("sorting_card_bin"))) >= 0:
             _sync_cards()
             _mark_dirty()
-            sfx.play_event("deposit")
+            sfx.play_event("card_place")
             _refresh_hud()
             _feedback("sorting.cards_done" if state.card_sorted.size() == state.card_count() else "sorting.card_sorted")
         else:
@@ -1503,7 +1535,7 @@ func _interact(target: StaticBody3D) -> void:
         if state.side_pick(int(target.get_meta("sorting_side_job")), int(target.get_meta("sorting_side_item"))):
             side_jobs.sync(self)
             _mark_dirty()
-            sfx.play_event("pick")
+            sfx.play_event("dice" if int(target.get_meta("sorting_side_job")) == 0 else "cash")
             _refresh_hud()
         else:
             _show_service_message(Loc.t("sorting.content.side_full", self))
@@ -1512,7 +1544,7 @@ func _interact(target: StaticBody3D) -> void:
         if amount > 0:
             side_jobs.sync(self)
             _mark_dirty()
-            sfx.play_event("deposit")
+            sfx.play_event("dice" if int(target.get_meta("sorting_side_job")) == 0 else "cash")
             _refresh_hud()
             _show_service_message(Loc.t("sorting.content.side_result", self) % amount)
         else:
@@ -1525,38 +1557,23 @@ func _interact(target: StaticBody3D) -> void:
             for i in range(packaging_samples.size()):
                 packaging_samples[i].visible = i < maxi(amount, 1)
             _mark_dirty()
-            sfx.play_event("deposit")
+            sfx.play_event("pack")
             _refresh_hud()
             _show_service_message(Loc.t("sorting.content.pack_result", self) % [amount, Loc.t("sorting.content.deck_packed", self) if deck else ""])
         else:
             _show_service_message(Loc.t("sorting.content.pack_empty", self))
     elif target.has_meta("sorting_service"):
         var service := str(target.get_meta("sorting_service"))
-        var before := state.rejected_total
-        var candidates: Array[int] = []
-        for chip_id in state.held:
-            if state.service_category(chip_id) == service:
-                candidates.append(state.kind(chip_id))
-        var serviced := state.service_held(service)
-        if serviced > 0:
-            candidates.resize(mini(serviced, candidates.size()))
-            quality_fx.activate(service, candidates, state.rejected_total - before)
-            if state.rejected_total > before:
-                _sync_board(false)
-            _mark_dirty()
-            sfx.play_event("deposit")
-            _refresh_hud()
-            if state.is_complete():
-                _delivery_feedback()
-            else:
-                var result_key := "sorting.quality.cleaned" if service == "Dirty" else ("sorting.quality.inspected" if service == "Suspect" else "sorting.content.service_result")
-                var result_text := Loc.t(result_key, self) % serviced if service == "Dirty" else (Loc.t(result_key, self) % [serviced, state.rejected_total - before] if service == "Suspect" else Loc.t(result_key, self) % (state.rejected_total - before))
-                _show_service_message(result_text)
+        if service == "Reject":
+            _finish_service(service, [])
         else:
-            _show_service_message(Loc.t("sorting.content.no_service", self))
+            _start_service(service)
     elif target.has_meta("sorting_shop"):
         _set_shop(true)
-    elif target.has_meta("sorting_machine"):
+    elif target.has_meta("sorting_machine") or target.has_meta("sorting_gravity_feed"):
+        if target.has_meta("sorting_gravity_feed") and not state.upgrades.has("gravity_feed"):
+            _show_service_message(Loc.t("sorting.upper.locked", self))
+            return
         if not state.upgrades.has("sorter"):
             _feedback("sorting.machine_locked")
         elif state.held.is_empty():
@@ -1567,7 +1584,7 @@ func _interact(target: StaticBody3D) -> void:
                 _show_service_message(Loc.t("sorting.content.buffer_full", self))
                 return
             _mark_dirty()
-            sfx.play_event("deposit")
+            sfx.play_event("chute" if target.has_meta("sorting_gravity_feed") else "feed")
             _refresh_hud()
             _feedback("sorting.queued", count)
     elif target.has_meta("sorting_chip"):
@@ -1603,6 +1620,64 @@ func _interact(target: StaticBody3D) -> void:
             else:
                 _feedback("sorting.batch", moved.size())
 
+# A service reserves only the selected hand IDs. No payout or chip mutation
+# occurs until the timer completes; an interrupted save retains the hand.
+func _start_service(service: String) -> void:
+    if service_jobs.has(service):
+        _show_service_message(Loc.t("sorting.quality.busy", self) % float(service_jobs[service]["remaining"]))
+        return
+    var ids: Array[int] = []
+    var sample_kinds: Array[int] = []
+    for chip_id in state.held:
+        if state.service_category(chip_id) == service and ids.size() < state.service_limit(service):
+            ids.append(chip_id)
+            sample_kinds.append(state.kind(chip_id))
+    if ids.is_empty():
+        _show_service_message(Loc.t("sorting.content.no_service", self))
+        return
+    var kit := "cleaner" if service == "Dirty" else "inspection"
+    var per_chip := (0.13 if service == "Dirty" else 0.20) * (0.55 if state.upgrades.has(kit + "_plus") else 1.0)
+    var duration := minf(22.0, (1.8 if service == "Dirty" else 2.4) + per_chip * ids.size())
+    service_jobs[service] = {"ids": ids, "remaining": duration}
+    quality_fx.activate(service, sample_kinds, 0, duration)
+    sfx.play_event("clean_start" if service == "Dirty" else "scan_start")
+    _show_service_message(Loc.t("sorting.quality.started", self) % [ids.size(), duration])
+    _refresh_quality_hud()
+
+func _tick_quality(delta: float) -> void:
+    for service in service_jobs.keys():
+        var job: Dictionary = service_jobs[service]
+        job["remaining"] = maxf(0.0, float(job["remaining"]) - delta)
+        if float(job["remaining"]) <= 0.0:
+            service_jobs.erase(service)
+            var ids: Array[int] = job["ids"]
+            _finish_service(str(service), ids)
+        else:
+            var entry: Dictionary = quality_fx.stations[service]
+            var label: Label3D = entry["label"]
+            label.text = Loc.t("sorting.plate.clean" if service == "Dirty" else "sorting.plate.inspect", self) + "\n" + Loc.t("sorting.quality.busy", self) % float(job["remaining"])
+
+func _finish_service(service: String, ids: Array[int]) -> void:
+    var before := state.rejected_total
+    var serviced := state.service_held(service, ids)
+    if serviced <= 0:
+        _show_service_message(Loc.t("sorting.content.no_service", self))
+        _refresh_quality_hud()
+        return
+    if quality_fx.stations.has(service):
+        quality_fx.complete(service, state.rejected_total - before)
+    if state.rejected_total > before:
+        _sync_board(false)
+    _mark_dirty()
+    sfx.play_event("clean_done" if service == "Dirty" else ("scan_done" if service == "Suspect" else "reject"))
+    _refresh_hud()
+    if state.is_complete():
+        _delivery_feedback()
+    else:
+        var key := "sorting.quality.cleaned" if service == "Dirty" else ("sorting.quality.inspected" if service == "Suspect" else "sorting.content.service_result")
+        var result := Loc.t(key, self) % serviced if service == "Dirty" else (Loc.t(key, self) % [serviced, state.rejected_total - before] if service == "Suspect" else Loc.t(key, self) % (state.rejected_total - before))
+        _show_service_message(result)
+
 func _sort_one() -> void:
     var id := state.process_one()
     if id < 0:
@@ -1611,12 +1686,14 @@ func _sort_one() -> void:
     _stack_chip(id, k, state.counts[k] - 1 - state.rejected_by_kind(k))
     bin_flash[k] = 0.45
     _mark_dirty()
-    sfx.play_event("deposit", true)
+    sfx.play_event("machine_tick", true)
     _refresh_hud()
     if state.is_complete():
         _delivery_feedback()
 
 func _return_chip() -> void:
+    service_jobs.clear()
+    quality_fx.reset()
     var ids := state.return_held()
     for id in ids:
         chips[id].show()
@@ -1684,7 +1761,7 @@ func _refresh_quality_hud() -> void:
             var entry: Dictionary = quality_fx.stations[service]
             var plate_label: Label3D = entry["label"]
             var title := Loc.t("sorting.plate.clean" if service == "Dirty" else "sorting.plate.inspect", self)
-            plate_label.text = title + ("\n" + Loc.t("sorting.quality.pending", self) % amount if amount > 0 else "")
+            plate_label.text = title + ("\n" + Loc.t("sorting.quality.busy", self) % float(service_jobs[service]["remaining"]) if service_jobs.has(service) else ("\n" + Loc.t("sorting.quality.pending", self) % amount if amount > 0 else ""))
 
 func _refresh_hud() -> void:
     _sync_career_world()
@@ -1737,6 +1814,8 @@ func _refresh_hud() -> void:
     trophy_label.text = Loc.t("sorting.plate.collection", self) % state.collectibles_total
     for i in range(trophy_chips.size()):
         trophy_chips[i].visible = i < state.collectibles_total
+    if state.upgrades.has("gravity_feed"):
+        feed_label.text = "%s\n%d / %d" % [Loc.t("sorting.upper.chute", self), state.queued.size(), state.sorter_capacity()]
     if state.upgrades.has("sorter"):
         machine_label.text = "%s\n%d / %d  ·  %.1f/s" % [Loc.t("sorting.machine", self), state.queued.size(), state.sorter_capacity(), 1.0 / state.sorter_interval()]
         machine_light.light_color = Color("#83e7a4") if state.queued.is_empty() else Color("#ffcf76")
@@ -1821,7 +1900,10 @@ func _refresh_career_shop() -> void:
     var available_categories: Dictionary = {}
     for id in State.UPGRADES:
         var card: Control = shop_cards[id]
-        card.visible = state.upgrade_introduced(str(id))
+        # Show upcoming upgrades once their prerequisite is owned, so milestones are discoverable.
+        var spec: Dictionary = State.UPGRADES[id]
+        var prerequisite := str(spec["requires"])
+        card.visible = state.upgrade_introduced(str(id)) or (not prerequisite.is_empty() and state.upgrades.has(prerequisite))
         if card.visible:
             available_categories[State.UPGRADES[id]["category"]] = true
     for category in shop_category_tabs:
@@ -1893,7 +1975,8 @@ func _quest_destination(route: String) -> Node3D:
             for id in state.held:
                 if state.needs_service(id):
                     return _chip_destination()
-            return sorter_body if not state.held.is_empty() or not state.queued.is_empty() else _chip_destination()
+            var intake := feed_body if state.upgrades.has("gravity_feed") and player.global_position.y > 2.0 else sorter_body
+            return intake if not state.held.is_empty() or not state.queued.is_empty() else _chip_destination()
         "cards":
             if state.card_held >= 0:
                 return card_bins[state.card_kind(state.card_held)]
@@ -2020,6 +2103,7 @@ func _on_sorting_motion_option(key: String) -> void:
         _refresh_shop()
 
 func _reset_board() -> void:
+    service_jobs.clear()
     quality_fx.reset()
     quality_previous.clear()
     machine_phase = 0.0
@@ -2100,7 +2184,7 @@ func _next_shift() -> void:
 
 func _restart() -> void:
     career_index = -1
-    state.reset()
+    state.start_expanded_career()
     _reset_board()
     _set_paused(false)
 

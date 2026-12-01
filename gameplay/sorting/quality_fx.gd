@@ -1,6 +1,6 @@
 extends RefCounted
 ## Pure presentation: one short animation for each successful service call.
-## Work is applied immediately by State; FX never owns or changes inventory.
+## Presentation follows the service timer; FX never owns or changes inventory.
 const DURATION := 1.45
 var stations: Dictionary = {}
 
@@ -23,11 +23,13 @@ func set_pending(service: String, count: int) -> void:
     if stations.has(service):
         stations[service]["pending"] = count
 
-func activate(service: String, kinds: Array[int], rejected: int) -> void:
+func activate(service: String, kinds: Array[int], rejected: int, duration: float = DURATION) -> void:
     if not stations.has(service) or kinds.is_empty():
         return
     var entry: Dictionary = stations[service]
-    entry["remaining"] = DURATION
+    entry["completed"] = false
+    entry["duration"] = duration
+    entry["remaining"] = duration
     entry["rejected"] = rejected
     entry["amount"] = kinds.size()
     var samples: Array = entry["samples"]
@@ -40,6 +42,14 @@ func activate(service: String, kinds: Array[int], rejected: int) -> void:
             if body_mesh != null:
                 body_mesh.material_override = entry["chip_colors"][kinds[i]]
 
+func complete(service: String, rejected: int) -> void:
+    if stations.has(service):
+        var entry: Dictionary = stations[service]
+        entry["completed"] = true
+        entry["duration"] = DURATION
+        entry["remaining"] = DURATION * 0.22
+        entry["rejected"] = rejected
+
 func update(delta: float, reduced: bool = false) -> void:
     var blend := 1.0 if reduced else 1.0 - exp(-delta * 10.0)
     for service in stations:
@@ -51,8 +61,8 @@ func update(delta: float, reduced: bool = false) -> void:
         entry["remaining"] = maxf(0.0, float(entry["remaining"]) - delta)
         var remaining := float(entry["remaining"])
         var active: bool = remaining > 0.0
-        var progress := 1.0 - remaining / DURATION
-        var processing := active and progress < 0.72
+        var progress := 1.0 - remaining / maxf(0.01, float(entry.get("duration", DURATION)))
+        var processing := active and progress < 0.98 and not bool(entry.get("completed", false))
         var speed := lerpf(float(entry["speed"]), 9.0 if processing else 0.0, blend)
         entry["speed"] = speed
         for part in entry["moving"]:
@@ -95,6 +105,7 @@ func reset() -> void:
 
 func _clear(entry: Dictionary) -> void:
     entry["remaining"] = 0.0
+    entry["completed"] = false
     entry["speed"] = 0.0
     entry["pending"] = 0
     entry["rejected"] = 0
