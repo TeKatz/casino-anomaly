@@ -105,9 +105,9 @@ func build(scene) -> void:
         scene._box(root, Vector3(x, 6.42, 13.15), Vector3(0.68, 0.16, 0.68), brass)
     scene._box(root, Vector3(-28.85, 6.45, 13.15), Vector3(8.35, 0.48, 0.55), wood)
     # Continuous low wall panels and contrasting ceiling coffers.
-    scene._box(root, Vector3(-34.00, 3.73, 10.5), Vector3(0.10, 1.04, 18.90), panel)
-    scene._box(root, Vector3(-23.15, 3.73, 1.05), Vector3(21.5, 1.04, 0.10), panel)
-    scene._box(root, Vector3(-28.9, 3.73, 19.95), Vector3(10.2, 1.04, 0.10), panel)
+    scene._box(root, Vector3(-34.005, 3.73, 10.5), Vector3(0.10, 1.04, 18.90), panel)
+    scene._box(root, Vector3(-23.15, 3.73, 1.045), Vector3(21.5, 1.04, 0.10), panel)
+    scene._box(root, Vector3(-28.9, 3.73, 19.955), Vector3(10.2, 1.04, 0.10), panel)
     for x in [-32.0, -28.0, -18.0, -14.0]:
         scene._box(root, Vector3(x, 6.58, 7.0), Vector3(0.20, 0.24, 11.8), wood)
         for z in [3.0, 10.5]:
@@ -116,13 +116,13 @@ func build(scene) -> void:
         scene._box(root, Vector3(x, 6.58, 16.5), Vector3(0.20, 0.24, 6.8), wood)
         _lamp(scene, root, Vector3(x, 5.85, 17.0))
     # Shallow, wall-mounted joinery; no furniture in chip spill or walking lanes.
-    _wall_detail(scene, root, Vector3(-33.93, 3.2, 10.5), PI / 2.0, 18.6, panel, wood, brass, false)
-    _wall_detail(scene, root, Vector3(-23.15, 3.2, 1.12), 0.0, 21.3, panel, wood, brass, false)
-    _wall_detail(scene, root, Vector3(-28.9, 3.2, 19.88), PI, 9.9, panel, wood, brass, false)
-    _wall_detail(scene, root, Vector3(-18.0, 3.2, 12.97), PI, 10.9, panel, wood, brass, true)
-    _wall_detail(scene, root, Vector3(-23.78, 3.2, 16.62), -PI / 2.0, 6.45, panel, wood, brass, true)
+    _wall_detail(scene, root, Vector3(-34.05, 3.2, 10.5), PI / 2.0, 18.6, panel, wood, brass, false)
+    _wall_detail(scene, root, Vector3(-23.15, 3.2, 1.0), 0.0, 21.3, panel, wood, brass, false)
+    _wall_detail(scene, root, Vector3(-28.9, 3.2, 20.0), PI, 9.9, panel, wood, brass, false)
+    _wall_detail(scene, root, Vector3(-18.0, 3.2, 13.0), PI, 10.9, panel, wood, brass, true)
+    _wall_detail(scene, root, Vector3(-23.75, 3.2, 16.62), -PI / 2.0, 6.45, panel, wood, brass, true)
     for segment in [Vector2(1.16, stair_min - 0.12), Vector2(stair_max + 0.12, 12.85)]:
-        _wall_detail(scene, root, Vector3(-12.30, 3.2, (segment.x + segment.y) * 0.5), -PI / 2.0, segment.y - segment.x, panel, wood, brass, true)
+        _wall_detail(scene, root, Vector3(-12.27, 3.2, (segment.x + segment.y) * 0.5), -PI / 2.0, segment.y - segment.x, panel, wood, brass, true)
     scene._plate(root, Loc.t("sorting.upper.floor", scene), Vector3(-5.987, 3.55, STAIR_Z), PI / 2.0, Vector2(1.8, 0.25))
     scene._plate(root, Loc.t("sorting.upper.bulk", scene), Vector3(-23.425, 6.52, 7.0), -PI / 2.0, Vector2(2.40, 0.26))
     scene._plate(root, Loc.t("sorting.upper.annex", scene), Vector3(-28.85, 6.45, 12.862), PI, Vector2(2.5, 0.28))
@@ -141,9 +141,9 @@ func _wall_detail(scene, root: Node3D, at: Vector3, yaw: float, width: float, pa
     trim.rotation.y = yaw
     root.add_child(trim)
     if add_panel:
-        scene._box(trim, Vector3(0, 0.53, 0.015), Vector3(width, 1.04, 0.04), panel)
-    scene._box(trim, Vector3(0, 0.09, 0.046), Vector3(width, 0.16, 0.06), wood)
-    scene._box(trim, Vector3(0, 1.08, 0.043), Vector3(width, 0.09, 0.06), wood)
+        scene._box(trim, Vector3(0, 0.53, 0.045), Vector3(width, 1.04, 0.10), panel)
+    scene._box(trim, Vector3(0, 0.09, 0.122), Vector3(width, 0.16, 0.06), wood)
+    scene._box(trim, Vector3(0, 1.08, 0.120), Vector3(width, 0.09, 0.06), wood)
     scene._box(trim, Vector3(0, 3.37, 0.03), Vector3(width, 0.18, 0.13), wood)
     var bays := maxi(1, roundi(width / 2.7))
     for i in range(bays):

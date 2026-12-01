@@ -164,7 +164,7 @@ func sign_frame(parent: Node3D) -> void:
         _box(parent, Vector3(side * 0.90, 0, 0.051), Vector3(0.024, 0.22, 0.014), brass)
         _box(parent, Vector3(0, side * 0.144, 0.051), Vector3(1.77, 0.012, 0.013), brass)
 
-func task_fixture(parent: Node3D, at: Vector3, rod_height: float = 2.40) -> void:
+func task_fixture(parent: Node3D, at: Vector3, rod_height: float = 2.55) -> void:
     var fixture := Node3D.new()
     fixture.position = at + Vector3(0, 0.18, 0)
     fixture.name = "TaskPendant"
@@ -357,7 +357,7 @@ func build_shop_wings(parent: Node3D) -> Dictionary:
             _box(display, Vector3(0.39, 0.98, z + edge), Vector3(0.065, 0.92, 0.035), brass)
         _label(display, "TRANSPORT" if side < 0 else "TOOLS", Vector3(-0.17, 1.12, z), -PI / 2.0, 0.0021)
     _bevel_case(display, Vector3(0.29, 1.58, 0), Vector3(0.42, 0.18, 3.32), 0.04, DARK_WOOD)
-    _box(display, Vector3(0.055, 1.58, 0), Vector3(0.018, 0.21, 3.16), brass)
+    _box(display, Vector3(0.066, 1.58, 0), Vector3(0.040, 0.21, 3.16), brass)
     for z in [-1.12, 1.12]:
         _box(display, Vector3(0.39, 1.48, z), Vector3(0.12, 0.18, 0.12), VENEER)
     return stock
@@ -624,7 +624,16 @@ func _dial(parent: Node3D, at: Vector3, color: Color) -> void:
 
 func _stock_model(parent: Node3D, id: String, at: Vector3) -> void:
     var model := Node3D.new()
-    model.position = at + Vector3.UP * 0.018
+    # Seat each item on its own plinth, not on a shared coplanar surface.
+    var lowest := 0.005
+    match id:
+        "cart":
+            lowest = -0.008
+        "scoop":
+            lowest = 0.0125
+        "vacuum", "industrial_vacuum":
+            lowest = 0.0105
+    model.position = at + Vector3.UP * (0.004 - lowest)
     model.name = "ProductModel"
     parent.add_child(model)
     match id:

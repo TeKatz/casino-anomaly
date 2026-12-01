@@ -372,6 +372,11 @@ func play_footstep(surface: String, sprinting: bool, standalone_player: bool = f
     steps_played += 1
 
 
+func stop_footsteps() -> void:
+    if is_instance_valid(footstep_player):
+        footstep_player.stop()
+        footstep_player.stream = null
+
 func set_corridor_acoustics(in_corridor: bool) -> void:
     corridor_target = in_corridor
 

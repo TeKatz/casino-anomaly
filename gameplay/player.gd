@@ -372,5 +372,9 @@ func _notification(what: int) -> void:
             pause_menu.call("_pause")
 
 func _exit_tree() -> void:
+    if has_meta("_sorting_player"):
+        var sound := get_node_or_null("/root/AudioDirector")
+        if sound != null:
+            sound.stop_footsteps()
     if not _streaming_handoff:
         Input.mouse_mode = Input.MOUSE_MODE_VISIBLE

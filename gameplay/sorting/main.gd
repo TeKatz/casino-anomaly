@@ -345,7 +345,8 @@ func _group_station(key: String, first: int, offset: Vector3) -> void:
 
 func _build_career_gates() -> void:
     # Former side-job wing is no longer part of this workplace.
-    # This wall affects only the ground-floor west corridor, not the stair.
+    # Close the ground-floor west corridor beyond the end of the bar,
+    # keeping the counter, stools and original corner pillars intact.
     var gate := _body(work, Vector3(-9.25, 3.0, -6.52), Vector3(0.26, 6.0, 12.92))
     gate.name = "CareerGate_staff"
     _box(gate, Vector3.ZERO, Vector3(0.26, 6.0, 12.92), WALL)
@@ -1018,7 +1019,7 @@ func _build_shop(root: Control) -> void:
         var zoom_button := UI.button(zoom_tools, str(spec[0]), "", _change_shop_zoom.bind(float(spec[1])))
         zoom_button.custom_minimum_size = Vector2(42, 34)
     shop_zoom_label = UI.label(zoom_tools, "80%", 14, UI.GOLD)
-    var overview := UI.button(zoom_tools, "↔", "", _fit_shop_tree)
+    var overview := UI.button(zoom_tools, "⊞", "", _fit_shop_tree)
     overview.custom_minimum_size = Vector2(44, 34)
     var credits_panel := UI.panel(header, false, 8)
     shop_wallet = UI.icon_label(credits_panel, "credits", "", 19, UI.GOLD)
@@ -1212,9 +1213,17 @@ func _fit_shop_tree() -> void:
     for category in shop_category_tabs:
         if shop_category_tabs[category] == page:
             var tree: Control = shop_trees[category]
-            var unscaled_width := tree.custom_minimum_size.x / shop_zoom
-            _apply_shop_zoom(clampf((page.size.x - 24.0) / maxf(unscaled_width, 1.0), 0.25, 1.0))
-            (page as ScrollContainer).scroll_horizontal = 0
+            var unscaled := tree.custom_minimum_size / shop_zoom
+            var available := page.size - Vector2(24, 20)
+            var column := tree.get_parent() as VBoxContainer
+            for sibling in column.get_children():
+                if sibling != tree and sibling is Control and sibling.visible:
+                    available.y -= sibling.get_combined_minimum_size().y + column.get_theme_constant("separation")
+            var factor := minf(available.x / maxf(unscaled.x, 1.0), available.y / maxf(unscaled.y, 1.0))
+            _apply_shop_zoom(clampf(factor, 0.25, 1.0))
+            var scroll := page as ScrollContainer
+            scroll.scroll_horizontal = 0
+            scroll.scroll_vertical = 0
             return
     _apply_shop_zoom(0.8)
 

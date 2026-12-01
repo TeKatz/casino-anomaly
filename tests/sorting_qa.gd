@@ -497,6 +497,21 @@ func _run() -> void:
     if hall.get_node("SlotMachines").get_child_count() != 0 or hall.get_node_or_null("SortingWorkspace/WestWingPartition") == null:
         _fail("Sorting hall slot removal or partition missing")
         return
+    var audio := root.get_node_or_null("AudioDirector")
+    if audio == null or bool(audio.get("world_ambience_enabled")):
+        _fail("Sorting must keep anomaly ambience disabled")
+        return
+    var step_count := int(audio.get("steps_played"))
+    audio.call("play_footstep", "wood", false)
+    if int(audio.get("steps_played")) != step_count:
+        _fail("Menu footsteps must remain gated")
+        return
+    audio.call("play_footstep", "wood", false, true)
+    audio.call("play_footstep", "carpet", true, true)
+    if int(audio.get("steps_played")) != step_count + 2:
+        _fail("Sorting cannot reuse existing footstep samples")
+        return
+    audio.call("stop_footsteps")
     var hud := scene.get_node_or_null("SortingHUD")
     if hud == null or hud.find_children("WorkOverview", "PanelContainer", true, false).size() != 1 or hud.find_children("CarryInventory", "PanelContainer", true, false).size() != 1 or hud.find_children("EquipmentCatalog", "PanelContainer", true, false).size() != 1:
         _fail("Sorting premium HUD or catalog missing")
@@ -672,6 +687,13 @@ func _run() -> void:
     if tabs.get_current_tab_control() != pages["Automation"] or not bool(nav["Automation"].get_meta("_sorting_selected", false)):
         _fail("Shop page navigation failed")
         return
+    var before_zoom := tech_tree.custom_minimum_size
+    scene.call("_apply_shop_zoom", 0.5)
+    var sorter_card := tech_tree.get_node("Tech_sorter") as Control
+    if not sorter_card.scale.is_equal_approx(Vector2.ONE * 0.5) or tech_tree.custom_minimum_size.x >= before_zoom.x:
+        _fail("Equipment zoom must scale both cards and scroll bounds")
+        return
+    scene.call("_apply_shop_zoom", 0.8)
     scene.call("_buy", "sorter")
     if not scene.get("shop_notice").visible:
         _fail("Purchase feedback missing")
@@ -732,8 +754,8 @@ func _run() -> void:
     if minf(cleaner.global_position.y, minf(inspector.global_position.y, damaged.global_position.y)) < 3.2:
         _fail("Quality stations must be upstairs")
         return
-    if absf(scene.get("shop_body").position.x + 4.65) > 0.01:
-        _fail("Equipment desk must clear the west pillar base")
+    if scene.get("shop_body").position.x - 0.60 < -5.29 or gates["staff"].position.x + 0.13 > -8.35:
+        _fail("Sorting furniture or staff partition intersects original hall geometry")
         return
     scene.call("_restart")
     if not chips[0].visible or not chips[second_id].visible or scene.get("state").sorted.size() != 0 or not field.is_chip_visible(0) or field.transforms[0].origin != chips[0].position or not live.card_sorted.is_empty():
