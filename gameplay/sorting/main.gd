@@ -500,9 +500,9 @@ func _build_stations() -> void:
             var accent: Color = visuals.colors[k].albedo_color
             bin_labels[k] = _plate(bin, State.VALUES[k], Vector3(-0.481, 0.012, 0), -PI / 2.0, Vector2(0.84, 0.15), accent.lightened(0.25), true)
 
-func _stack_chip(id: int, k: int, index: int) -> void:
+func _stack_chip(id: int, k: int, index: int, reject_slot: int = -1) -> void:
     if state.rejected.has(id):
-        var slot := state.rejected.keys().find(id)
+        var slot := reject_slot if reject_slot >= 0 else state.rejected.keys().find(id)
         # Rejection container has bounded visible capacity, not a tower of
         # hundreds of chips. All rejected IDs remain in the work ledger.
         if slot >= 48:
@@ -550,9 +550,14 @@ func _sync_board(reconfigure: bool = true) -> void:
     var positions: Array[int] = []
     positions.resize(State.VALUES.size())
     positions.fill(0)
+    var reject_slot := 0
+    var reject_slots: Dictionary = {}
+    for id in state.rejected:
+        reject_slots[id] = reject_slot
+        reject_slot += 1
     for id in state.sorted:
         var k: int = state.kind(id)
-        _stack_chip(id, k, positions[k])
+        _stack_chip(id, k, positions[k], int(reject_slots.get(id, -1)))
         if not state.rejected.has(id):
             positions[k] += 1
 
@@ -1770,6 +1775,7 @@ func _tick_quality(delta: float) -> void:
 
 func _finish_service(service: String, ids: Array[int]) -> void:
     var before := state.rejected_total
+    var before_batch := state.rejected.size()
     var serviced := state.service_held(service, ids)
     if serviced <= 0:
         _show_service_message(Loc.t("sorting.content.no_service", self))
@@ -1778,10 +1784,12 @@ func _finish_service(service: String, ids: Array[int]) -> void:
     if quality_fx.stations.has(service):
         quality_fx.complete(service, state.rejected_total - before)
     if state.rejected_total > before:
-        # Only changed rejected chips need their output transforms rebuilt.
-        for id in state.rejected:
-            if not field.is_chip_visible(id) and state.rejected.keys().find(id) < 48:
-                _stack_chip(id, state.kind(id), 0)
+        # Rejections append in order. Never scan earlier output chips.
+        if before_batch < 48:
+            var rejected_ids := state.rejected.keys()
+            for slot in range(before_batch, mini(rejected_ids.size(), 48)):
+                var id: int = rejected_ids[slot]
+                _stack_chip(id, state.kind(id), 0, slot)
     _mark_dirty()
     sfx.play_event("clean_done" if service == "Dirty" else ("scan_done" if service == "Suspect" else "reject"))
     _refresh_hud()
@@ -1803,7 +1811,7 @@ func _sort_one(refresh: bool = true) -> void:
     else:
         chips[id].hide()
         chips[id].collision_layer = 0
-        _stack_chip(id, k, 0)
+        _stack_chip(id, k, 0, state.rejected.size() - 1)
         _sync_special_marker(id, false)
     _mark_dirty()
     sfx.play_event("machine_tick", true)

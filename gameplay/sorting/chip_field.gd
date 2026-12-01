@@ -3,7 +3,6 @@ extends Node3D
 ## Dense visible slots remove hidden chips from submitted instance ranges.
 ## Physics proxies remain individual so the shared player ray still respects walls.
 const State = preload("res://gameplay/sorting/state.gd")
-const HIDDEN_SCALE := 0.0001
 
 var groups: Array = []
 var slot_by_id: PackedInt32Array

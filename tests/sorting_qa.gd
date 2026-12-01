@@ -634,6 +634,17 @@ func _run() -> void:
     if scene.get("state").sorted.size() != 2 or not field.is_chip_visible(0) or not field.is_chip_visible(second_id) or field.transforms[0].origin.distance_to(bins[first_kind].position) > 0.6:
         _fail("Physical batch sorting or visible stack failed")
         return
+    for denomination in range(State.VALUES.size()):
+        var ids: Array = field.live_ids[denomination]
+        for slot in range(ids.size()):
+            var chip_id: int = ids[slot]
+            if field.slot_by_id[chip_id] != slot or field.kind_by_id[chip_id] != denomination:
+                _fail("Dense chip slot mapping corrupted by swap-removal")
+                return
+        for batch in field.groups[denomination]:
+            if batch.visible_instance_count != ids.size():
+                _fail("Visible chip count disagrees with render batch")
+                return
     var live = scene.get("state")
     if live.wallet != 2 * State.PAY or hall.get_node_or_null("SortingWorkspace/EquipmentDesk") == null or hall.get_node_or_null("SortingWorkspace/Career_sorter/AutomaticSorter") == null:
         _fail("Missing physical equipment or manual rewards")

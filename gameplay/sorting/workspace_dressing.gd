@@ -82,9 +82,9 @@ func _box(parent: Node3D, at: Vector3, size: Vector3, material: Material) -> Mes
     return _mesh(parent, mesh_cache[size], at, material)
 
 func _cylinder(parent: Node3D, at: Vector3, radius: float, height: float, material: Material, top_radius: float = -1.0) -> MeshInstance3D:
-    var key := Vector3(radius, height, top_radius)
-    # Separate cache namespace for cylinder dimensions.
-    var cache_key := "cylinder:" + str(key)
+    # Vector4 keeps the primitive namespace and full float dimensions separate
+    # from the Vector3 keys used by boxes.
+    var cache_key := Vector4(radius, height, top_radius, 1.0)
     if not mesh_cache.has(cache_key):
         var mesh := CylinderMesh.new()
         mesh.bottom_radius = radius
