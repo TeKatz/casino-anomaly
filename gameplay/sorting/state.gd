@@ -179,6 +179,13 @@ func machine_accepts(id: int) -> bool:
         "Damaged", "Foreign": return upgrades.has("reclaim_module")
     return false
 
+func machine_eligible_count() -> int:
+    var count := 0
+    for id in held:
+        if machine_accepts(id):
+            count += 1
+    return count
+
 func shift_focus() -> String:
     if not depth_active() or content_tier() < 3:
         return "standard"
@@ -281,12 +288,12 @@ func sorter_interval() -> float:
         rate += 8.0
     if upgrades.has("sorter_elite"):
         rate += 10.0
-    if upgrades.has("production_profile") and express_mode:
-        rate *= 1.30
-    elif not queued.is_empty() and needs_service(queued[0]):
+    if not queued.is_empty() and needs_service(queued[0]):
         # Integrated processing consumes throughput; the express lane is a
         # real alternative rather than a second unconditional speed bonus.
         rate *= 0.60
+    elif upgrades.has("production_profile") and express_mode:
+        rate *= 1.30
     return 1.0 / rate
 
 func staff_level() -> int:
@@ -1190,7 +1197,7 @@ func restore(data: Variant) -> bool:
         return false
     if next_deck_packed and clean_cards.size() != saved_card_limit:
         return false
-    var next_depth: Variant = data.get("depth_after", next_shift_number if int(large_after) != LEGACY_SCHEDULE else LEGACY_SCHEDULE)
+    var next_depth: Variant = data.get("depth_after", next_shift_number)
     if not _integer(next_depth, 0, LEGACY_SCHEDULE) or (int(next_depth) > next_shift_number and int(next_depth) != LEGACY_SCHEDULE):
         return false
     var raw_archive: Variant = data.get("archive", {})

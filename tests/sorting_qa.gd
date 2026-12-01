@@ -867,4 +867,33 @@ func _verify_depth() -> bool:
     s.packed_total = 500
     if not s.upgrade_mastery_met("dispatch_line"):
         return false
+    # Packaging must pay for real completed racks, not merely queue activity.
+    var p := State.new()
+    p.start_expanded_career()
+    p.upgrades["packaging"] = true
+    p.upgrades["packaging_plus"] = true
+    p.upgrades["packaging_pro"] = true
+    p.upgrades["dispatch_line"] = true
+    for id in range(p.batch_size()):
+        if p.kind(id) == 0:
+            p.pick(id)
+            p.deposit(0)
+            if p.packed_total > 0:
+                break
+    if p.packed_total != 1 or p.ready_racks() != 0:
+        return false
+    # Pre-depth expanded saves retain the exact active composition.
+    var old := State.new()
+    old.start_expanded_career()
+    old.depth_after = State.LEGACY_SCHEDULE
+    old.call("_reset_batch")
+    var legacy := old.snapshot()
+    legacy.erase("depth_after")
+    legacy.erase("archive")
+    legacy.erase("depth_awards")
+    legacy.erase("selective_pickup")
+    legacy.erase("express_mode")
+    var migrated := State.new()
+    if not migrated.restore(legacy) or migrated.kinds != old.kinds or migrated.depth_active():
+        return false
     return true

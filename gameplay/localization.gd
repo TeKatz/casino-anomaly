@@ -3,6 +3,10 @@ extends RefCounted
 ## old settings files and newly introduced UI strings never appear German-only.
 const TRANSLATIONS := {
     "en": {
+        "sorting.depth.drain": "empty queue first",
+        "sorting.depth.eligible": "%d compatible",
+        "sorting.depth.no_compatible": "No compatible chips. Use a quality station or change the production profile.",
+        "sorting.depth.discovery": "New commemorative edition",
         "sorting.content.name.production_profile": "Production Controller",
         "sorting.content.desc.production_profile": "Choose integrated quality work or a 30% faster clean-chip express lane.",
         "sorting.content.name.heritage_finish": "Heritage Workshop",
@@ -680,6 +684,10 @@ const TRANSLATIONS := {
         "pause.confirm_load": "Reload your saved game? Unsaved progress will be lost."
     },
     "de": {
+        "sorting.depth.drain": "erst Puffer leeren",
+        "sorting.depth.eligible": "%d geeignet",
+        "sorting.depth.no_compatible": "Keine geeigneten Chips. Nutze eine Qualitätsstation oder ändere das Produktionsprofil.",
+        "sorting.depth.discovery": "Neue Sonderedition entdeckt",
         "sorting.content.name.production_profile": "Produktionssteuerung",
         "sorting.content.desc.production_profile": "Integrierte Qualitätsarbeit oder 30 % schnellere Expressverarbeitung sauberer Chips.",
         "sorting.content.name.heritage_finish": "Heritage-Werkstatt",

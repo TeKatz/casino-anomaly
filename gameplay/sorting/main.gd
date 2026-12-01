@@ -164,6 +164,7 @@ var mastery_heading: Label
 var depth_modules: Dictionary = {}
 var last_packed_total := -1
 var pack_flash_pending := 0
+var last_archive_seen: Dictionary = {}
 var milestone_bars: Array[ProgressBar] = []
 var last_shop_page := -1
 var hud_root: Control
@@ -1172,7 +1173,7 @@ func _toggle_selective() -> void:
     _refresh_shop()
 
 func _toggle_production() -> void:
-    if not state.upgrades.has("production_profile"):
+    if not state.upgrades.has("production_profile") or not state.queued.is_empty():
         return
     state.express_mode = not state.express_mode
     _mark_dirty()
@@ -1181,7 +1182,10 @@ func _toggle_production() -> void:
 func _refresh_shop() -> void:
     _refresh_career_shop()
     production_button.visible = state.upgrades.has("production_profile")
+    production_button.disabled = not state.queued.is_empty()
     production_button.text = Loc.t("sorting.depth.express" if state.express_mode else "sorting.depth.integrated", self)
+    if production_button.disabled:
+        production_button.text += " · " + Loc.t("sorting.depth.drain", self)
     selective_button.visible = state.upgrades.has("selective_collector")
     selective_button.text = Loc.t("sorting.depth.selective" if state.selective_pickup else "sorting.depth.bulk", self)
     shift_focus_label.text = Loc.t("sorting.depth.focus." + state.shift_focus(), self)
@@ -1416,7 +1420,9 @@ func _process(delta: float) -> void:
             hint.text = Loc.t("sorting.upper.feed" if focused.has_meta("sorting_gravity_feed") else ("sorting.machine_feed" if unlocked else "sorting.machine_locked"), self)
             if unlocked:
                 hint.text += "  %d/%d" % [state.queued.size(), state.sorter_capacity()]
-            actionable = unlocked and not state.held.is_empty() and state.queued.size() < state.sorter_capacity()
+            if unlocked and not state.held.is_empty():
+                hint.text += " · " + Loc.t("sorting.depth.eligible", self) % state.machine_eligible_count()
+            actionable = unlocked and state.machine_eligible_count() > 0 and state.queued.size() < state.sorter_capacity()
     crosshair.modulate = Color("#89e4a5") if actionable else Color.WHITE
     var has_hint := not hint.text.is_empty()
     if not has_hint and prompt_panel.visible:
@@ -1627,7 +1633,7 @@ func _interact(target: StaticBody3D) -> void:
         else:
             var count := state.enqueue()
             if count == 0:
-                _show_service_message(Loc.t("sorting.content.buffer_full", self))
+                _show_service_message(Loc.t("sorting.content.buffer_full" if state.queued.size() >= state.sorter_capacity() else "sorting.depth.no_compatible", self))
                 return
             _mark_dirty()
             sfx.play_event("chute" if target.has_meta("sorting_gravity_feed") else "feed")
@@ -1814,7 +1820,16 @@ func _refresh_quality_hud() -> void:
 
 func _refresh_hud() -> void:
     _sync_career_world()
+    var prior_career := career_index
     _refresh_quest_hud()
+    if state.archive.size() != last_archive_seen.size():
+        var discovered := PackedStringArray()
+        for edition in state.archive:
+            if not last_archive_seen.has(edition):
+                discovered.append(State.ARCHIVE_NAMES[int(edition)])
+        last_archive_seen = state.archive.duplicate()
+        if motion_ready and prior_career == career_index and not discovered.is_empty():
+            _announce_shift(Loc.t("sorting.depth.discovery", self), " · ".join(discovered))
     progress.text = Loc.t("sorting.progress", self) % [state.shift_done(), state.shift_total()]
     var new_delivery := last_shift != state.shift or last_wave != state.wave
     Motion.range_to(progress_bar, state.shift_total(), state.shift_done(), new_delivery or not motion_ready)
@@ -2122,6 +2137,7 @@ func _reset_board(reposition: bool = true) -> void:
     packaging_remaining = 0.0
     pack_flash_pending = 0
     last_packed_total = state.packed_total
+    last_archive_seen = state.archive.duplicate()
     for sample in packaging_samples:
         sample.hide()
         sample.position.y = 0.61
