@@ -46,7 +46,7 @@ static func progress(state, quest: Dictionary) -> int:
         "first_cards": return state.cards_total
         "first_shift": return 1 if state.completed_shifts > 0 or (state.large_schedule_after != State.LEGACY_SCHEDULE and state.manual_total + state.machine_total >= 1000) else 0
         "machine_work", "machine_master": return state.machine_total
-        "quality_intro": return state.shift
+        "quality_intro": return state.content_tier()
         "quality_work", "quality_master": return state.career_quality
         "dice_work": return state.side_totals[0]
         "cash_work": return state.side_totals[1]

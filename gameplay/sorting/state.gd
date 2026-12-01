@@ -241,12 +241,18 @@ static func _previous_work(number: int, cutoff: int, expansion: int = 12, large_
         amount += _job_total(previous, cutoff, expansion, large_after)
     return amount
 
+static func _content_tier(number: int, large_after: int) -> int:
+    return number * 2 - 1 if number > large_after else number
+
+func content_tier() -> int:
+    return _content_tier(shift, large_schedule_after)
+
 func quota(k: int) -> int:
     return target_counts[k] if k >= 0 and k < target_counts.size() else 0
 
 func _build_quotas() -> void:
     target_counts.assign([200, 200, 200, 200, 200, 200, 0, 0])
-    if shift < 3 or legacy_batch:
+    if content_tier() < 3 or legacy_batch:
         _scale_quotas()
         return
     match shift_type():
@@ -256,11 +262,11 @@ func _build_quotas() -> void:
         "Maintenance Shift": target_counts.assign([190, 190, 190, 210, 210, 210, 0, 0])
         "Grand Casino Event": target_counts.assign([150, 150, 180, 220, 240, 260, 0, 0])
         "Jackpot Aftermath": target_counts.assign([160, 180, 200, 220, 220, 220, 0, 0])
-    if shift >= 5:
+    if content_tier() >= 5:
         target_counts[4] -= 50
         target_counts[5] -= 50
         target_counts[6] = 100
-    if shift >= 8:
+    if content_tier() >= 8:
         target_counts[4] -= 40
         target_counts[5] -= 40
         target_counts[7] = 80
@@ -286,7 +292,7 @@ func _scale_quotas() -> void:
             target_counts[eligible[i % eligible.size()]] += 1
 
 func card_count() -> int:
-    return 16 if shift < 3 or legacy_batch else CARD_IDS.size()
+    return 16 if content_tier() < 3 or legacy_batch else CARD_IDS.size()
 
 func ready_racks() -> int:
     var amount := 0
@@ -375,19 +381,19 @@ func side_return() -> bool:
     return true
 
 func condition(id: int) -> String:
-    if shift < 3 or legacy_batch or kind(id) < 0:
+    if content_tier() < 3 or legacy_batch or kind(id) < 0:
         return ""
     var roll := (id * 73 + shift * 31 + (wave - 1) * 17) % 100
     var threshold := 18 if shift_type() == "Maintenance Shift" else 8
     if roll < threshold:
         return "Dirty"
     if roll < threshold + 6:
-        return "Counterfeit" if shift >= 5 and roll == threshold + 1 else "Suspect"
-    if shift >= 4 and roll < threshold + 10:
+        return "Counterfeit" if content_tier() >= 5 and roll == threshold + 1 else "Suspect"
+    if content_tier() >= 4 and roll < threshold + 10:
         return "Damaged"
-    if shift >= 6 and roll < threshold + 13:
+    if content_tier() >= 6 and roll < threshold + 13:
         return "Foreign"
-    if shift >= 5 and (id * 193 + shift * 137 + wave * 31) % 997 == 0:
+    if content_tier() >= 5 and (id * 193 + shift * 137 + wave * 31) % 997 == 0:
         return "Commemorative"
     if roll >= (96 if shift_type() == "VIP Night" else 99):
         return "VIP"
@@ -490,19 +496,19 @@ func contract_available(index: int) -> bool:
         return false
     match index:
         6: return shift >= 2
-        7: return shift >= 3 and upgrades.has("sorter")
+        7: return content_tier() >= 3 and upgrades.has("sorter")
         8: return side_unlocked(0)
         9: return side_unlocked(1)
-        10: return shift >= 5
-        11: return shift >= 5
-        12: return shift >= 7 and station_open("pack")
-        13: return shift >= 6 and not legacy_batch
+        10: return content_tier() >= 5
+        11: return content_tier() >= 5
+        12: return content_tier() >= 7 and station_open("pack")
+        13: return content_tier() >= 6 and not legacy_batch
     if index == 2:
         return station_open("cards")
     if index == 4:
         return station_open("pack")
     if index == 3:
-        return shift >= 3 and not legacy_batch
+        return content_tier() >= 3 and not legacy_batch
     if index == 5:
         return side_unlocked(0) or side_unlocked(1)
     return index >= 0 and index < CONTRACT_TARGETS.size()
@@ -525,9 +531,9 @@ func station_open(station: String) -> bool:
         "pack": return manual_total + machine_total >= 150 or shift >= 2 or packed_total > 0
         "cards": return packed_total > 0 or manual_total + machine_total >= 300 or shift >= 2 or cards_total > 0
         "sorter": return upgrades.has("sorter")
-        "quality": return shift >= 3 or career_quality > 0
-        "returns": return shift >= 4 or rejected_total > 0
-        "collection": return shift >= 5 or collectibles_total > 0
+        "quality": return content_tier() >= 3 or career_quality > 0
+        "returns": return content_tier() >= 4 or rejected_total > 0
+        "collection": return content_tier() >= 5 or collectibles_total > 0
         "dice": return side_unlocked(0)
         "cash": return side_unlocked(1)
     return false
@@ -827,7 +833,7 @@ func restore(data: Variant) -> bool:
             limit = maxi(limit, int(pair[1]))
     if lists["held"].size() > limit or (not lists["queued"].is_empty() and not next_upgrades.has("sorter")):
         return false
-    var saved_card_limit: int = 16 if legacy or int(data["shift"]) < 3 or bool(data.get("legacy_batch", false)) else CARD_IDS.size()
+    var saved_card_limit: int = 16 if legacy or _content_tier(next_shift_number, int(large_after)) < 3 or bool(data.get("legacy_batch", false)) else CARD_IDS.size()
     var next_card_held: Variant = data.get("card_held", -1)
     var next_card_sorted: Variant = data.get("card_sorted", [])
     if not _integer(next_card_held, -1, saved_card_limit - 1) or not next_card_sorted is Array or next_card_sorted.size() > saved_card_limit:

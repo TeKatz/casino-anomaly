@@ -35,14 +35,16 @@ func build(scene) -> void:
     for node in arch.get_children():
         if node.name in ["LeftMainWall", "LeftMainWall_Collision"]:
             node.free()
-        elif node is MeshInstance3D and str(node.name).begins_with("WoodWainscoting") and absf(node.position.x + 5.99) < 0.12:
-            node.free()
+        elif node is MeshInstance3D and absf(node.position.x + 5.99) < 0.12 and node.mesh is BoxMesh:
+            var dimensions: Vector3 = node.mesh.size
+            if dimensions.z > 13.0 and dimensions.y > 1.8 and dimensions.y < 2.2:
+                node.free()
     var root := Node3D.new()
     root.name = "UpperWorkshop"
     work.add_child(root)
-    var wood: Material = scene.WOOD
-    var panel: Material = scene.PANEL
-    var wall: Material = scene.WALL
+    var wood: Material = preload("res://assets/materials/bar_top_material.tres")
+    var panel: Material = preload("res://assets/materials/lower_wall_material.tres")
+    var wall: Material = preload("res://assets/materials/upper_wall_material.tres")
     var brass: Material = scene.gold
     var carpet: Material = scene._material(Color("#54252c"), 0.85)
     var dark: Material = scene._material(Color("#392820"), 0.55)
@@ -76,6 +78,7 @@ func build(scene) -> void:
         var z: float = STAIR_Z + float(side) * 1.24
         _solid(scene, root, Vector3(-9.1, 3.0, z), Vector3(6.3, 6.0, 0.18), wall, "StairEnclosure")
         _pipe(root, Vector3(STAIR_RIGHT, 0.92, z - float(side) * 0.13), Vector3(STAIR_LEFT, TOP + 0.92, z - float(side) * 0.13), 0.045, brass)
+    _solid(scene, root, Vector3(-9.10, 6.20, STAIR_Z), Vector3(6.3, 0.20, 2.65), CEILING, "StairCeiling")
     _solid(scene, root, Vector3(-17.15, TOP - 0.15, 7.0), Vector3(9.8, 0.30, 12.0), FLOOR, "UpperFloor")
     _solid(scene, root, Vector3(-17.15, 6.55, 7.0), Vector3(10.2, 0.20, 12.4), CEILING, "UpperCeiling")
     _solid(scene, root, Vector3(-22.12, 4.85, 7.0), Vector3(0.24, 3.30, 12.2), wall, "UpperWestWall")

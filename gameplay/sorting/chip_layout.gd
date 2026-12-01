@@ -84,7 +84,7 @@ static func poses(shift: int, wave: int, source_z: Array, expanded: bool = false
         var upper: Array[Vector3] = []
         for row in range(30):
             for col in range(40):
-                upper.append(Vector3(-20.9 + float(col) * 0.17, 3.225, 4.0 + float(row) * 0.17))
+                upper.append(Vector3(-20.9 + float(col) * 0.17 + rng.randf_range(-0.012, 0.012), 3.225, 4.0 + float(row) * 0.17 + rng.randf_range(-0.012, 0.012)))
         _shuffle(upper, rng)
         for point in upper:
             output.append(Transform3D(Basis(Vector3.UP, rng.randf_range(-PI, PI)), point))

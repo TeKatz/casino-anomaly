@@ -546,9 +546,19 @@ func _run() -> void:
         _fail("Purchase feedback missing")
         return
     scene.call("_set_shop", false)
-    var third := 1 if second_id != 1 else 2
+    var third := -1
+    for candidate_id in range(1, live.batch_size()):
+        if candidate_id != second_id and not live.needs_service(candidate_id):
+            third = candidate_id
+            break
+    if third < 0:
+        _fail("No untreated sorter fixture available")
+        return
     scene.call("_interact", chips[third])
     scene.call("_interact", scene.get("sorter_body"))
+    if workspace.get_node_or_null("UpperWorkshop/StairRampCollider") == null or workspace.get_node_or_null("UpperWorkshop/UpperFloor") == null or scene.get("feed_body").collision_layer != 0:
+        _fail("Upper workshop or locked gravity intake missing")
+        return
     if not groups_by_career["sorter"].visible or locked_sorter.collision_layer == 0 or not groups_by_career["cards"].visible or gates["cards"].collision_layer != 0:
         _fail("Career station installation or card gate did not update")
         return
@@ -559,6 +569,27 @@ func _run() -> void:
     if live.sorted.size() != 3 or not live.queued.is_empty() or live.wallet != 4000 - 2500 + State.PAY:
         _fail("Physical sorter output or credit failed")
         return
+    live.upgrades["turbo"] = true
+    live.upgrades["gravity_feed"] = true
+    scene.call("_refresh_hud")
+    var intake: StaticBody3D = scene.get("feed_body")
+    if not intake.is_visible_in_tree() or intake.collision_layer == 0:
+        _fail("Purchased gravity feed did not unlock")
+        return
+    var feed_id := -1
+    for candidate_id in range(State.TOTAL, live.batch_size()):
+        if not live.needs_service(candidate_id):
+            feed_id = candidate_id
+            break
+    if feed_id < 0:
+        _fail("Missing upper-floor chip fixture")
+        return
+    scene.call("_interact", chips[feed_id])
+    scene.call("_interact", intake)
+    if live.queued != [feed_id] or not live.held.is_empty():
+        _fail("Gravity feed must share the original sorter buffer")
+        return
+    scene.call("_sort_one")
     var cards: Array = scene.get("cards")
     var card_bins: Array = scene.get("card_bins")
     if cards.size() != State.CARD_IDS.size() or card_bins.size() != 4:

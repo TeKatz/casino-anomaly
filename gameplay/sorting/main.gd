@@ -1941,10 +1941,13 @@ func _build_quest_marker() -> void:
 func _nearest_chip(quality_only: bool = false) -> Node3D:
     var nearest: Node3D
     var distance := INF
+    var player_on_upper := player.global_position.y > 2.8
     for id in range(state.batch_size()):
         if chips[id].collision_layer == 0 or (quality_only and not state.needs_service(id)):
             continue
         var squared := player.global_position.distance_squared_to(chips[id].global_position)
+        if (chips[id].global_position.y > 2.8) != player_on_upper:
+            squared += 400.0
         if squared < distance:
             distance = squared
             nearest = chips[id]
@@ -2008,10 +2011,20 @@ func _update_quest_marker() -> void:
         return
     quest_plate_target = destination
     var height := 1.1 if destination is StaticBody3D and (destination.has_meta("sorting_shop") or destination.has_meta("sorting_machine") or destination.has_meta("sorting_packaging") or destination.has_meta("sorting_service")) else 0.28
-    quest_marker.global_position = destination.global_position + Vector3.UP * height
-    var distance := player.global_position.distance_to(destination.global_position)
+    var marker_position: Vector3 = destination.global_position + Vector3.UP * height
+    var target_upper := destination.global_position.y > 2.8 and destination.global_position.x < -12.0
+    var player_upper := player.global_position.y > 2.8 and player.global_position.x < -12.0
+    var on_stair := player.global_position.x < -5.95 and player.global_position.x > -12.25 and absf(player.global_position.z - 8.5) < 1.3
+    var via_stairs := target_upper != player_upper or on_stair
+    if via_stairs:
+        if target_upper:
+            marker_position = Vector3(-12.65, 3.65, 8.5) if on_stair else Vector3(-5.65, 0.6, 8.5)
+        else:
+            marker_position = Vector3(-5.65, 0.6, 8.5) if on_stair else Vector3(-12.65, 3.65, 8.5)
+    quest_marker.global_position = marker_position
+    var distance := player.global_position.distance_to(marker_position)
     quest_marker.text = "◆"
-    quest_marker.visible = not shop_open and not paused_for_sorting and (distance > 4.0 or destination.has_meta("sorting_chip") or destination.has_meta("sorting_card") or destination.has_meta("sorting_side_item"))
+    quest_marker.visible = not shop_open and not paused_for_sorting and (via_stairs or distance > 4.0 or destination.has_meta("sorting_chip") or destination.has_meta("sorting_card") or destination.has_meta("sorting_side_item"))
     quest_distance.text = "%d/%d · %s · %dm" % [mini(int(quest["target"]), Career.progress(state, quest)), int(quest["target"]), Loc.t("sorting.career.route." + route, self), roundi(distance)]
 
 func _feedback(key: String, count: int = 0) -> void:
@@ -2126,6 +2139,7 @@ func _reset_board() -> void:
     _sync_cards()
     side_jobs.sync(self)
     player.position = Vector3(0, 0.06, 11)
+    player.velocity = Vector3.ZERO
     player.rotation = Vector3.ZERO
     camera.rotation = Vector3.ZERO
     message.text = ""
