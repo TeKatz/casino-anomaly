@@ -308,8 +308,8 @@ func _run() -> void:
         _fail("Expanded delivery must grow without increasing physical batch size")
         return
     var quota_sum := 0
-    for k in range(State.VALUES.size()):
-        quota_sum += expanded.quota(k)
+    for quota_kind in range(State.VALUES.size()):
+        quota_sum += expanded.quota(quota_kind)
     if quota_sum != expanded.batch_size() or State.CONTRACT_TARGETS.size() != 14 or not expanded.contract_available(6) or expanded.contract_available(7):
         _fail("Expanded quota or contract gating failed")
         return
