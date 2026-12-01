@@ -20,30 +20,31 @@ const QUESTS := [
     {"id":"cash_station", "target":1, "route":"shop", "upgrade":"cash_station"},
     {"id":"cash_work", "target":15, "route":"cash"},
     {"id":"turbo", "target":1, "route":"shop", "upgrade":"turbo"},
+    {"id":"gravity_feed", "target":1, "route":"shop", "upgrade":"gravity_feed"},
     {"id":"industrial_sorter", "target":1, "route":"shop", "upgrade":"industrial_sorter"},
-    {"id":"director", "target":12, "route":"shift"},
+    {"id":"director", "target":20000, "route":"chips"},
     {"id":"freight", "target":1, "route":"shop", "upgrade":"freight_cart"},
     {"id":"automation_master", "target":1, "route":"shop", "upgrade":"dual_channel"},
-    {"id":"veteran", "target":20, "route":"shift"},
+    {"id":"veteran", "target":50000, "route":"chips"},
     {"id":"quality_master", "target":5000, "route":"quality"},
     {"id":"collector_xl", "target":1, "route":"shop", "upgrade":"collector_max"},
     {"id":"machine_master", "target":25000, "route":"machine"},
     {"id":"freight_xl", "target":1, "route":"shop", "upgrade":"freight_cart_xl"},
     {"id":"collector_pro", "target":1, "route":"shop", "upgrade":"collector_pro"},
     {"id":"sorter_pro", "target":1, "route":"shop", "upgrade":"sorter_pro"},
-    {"id":"executive", "target":35, "route":"shift"},
+    {"id":"executive", "target":100000, "route":"chips"},
     {"id":"chip_master", "target":150000, "route":"chips"},
-    {"id":"legend", "target":50, "route":"shift"}
+    {"id":"legend", "target":250000, "route":"chips"}
 ]
 
 static func progress(state, quest: Dictionary) -> int:
     if quest.has("upgrade"):
         return 1 if state.upgrades.has(quest["upgrade"]) else 0
     match str(quest["id"]):
-        "first_chips", "packing_intro", "chip_master": return state.manual_total + state.machine_total
+        "first_chips", "packing_intro", "chip_master", "director", "veteran", "executive", "legend": return state.manual_total + state.machine_total
         "first_rack": return state.packed_total
         "first_cards": return state.cards_total
-        "first_shift", "director", "veteran", "executive", "legend": return state.completed_shifts
+        "first_shift": return 1 if state.completed_shifts > 0 or (state.large_schedule_after != State.LEGACY_SCHEDULE and state.manual_total + state.machine_total >= 1000) else 0
         "machine_work", "machine_master": return state.machine_total
         "quality_intro": return state.shift
         "quality_work", "quality_master": return state.career_quality
@@ -62,8 +63,8 @@ static func route(state, quest: Dictionary) -> String:
     if target == "shop":
         var id := str(quest["upgrade"])
         var spec: Dictionary = State.UPGRADES[id]
-        if state.shift < int(spec["shift"]):
-            return "shift"
+        if not state.upgrade_milestone_met(id):
+            return "shift" if state.is_complete() else "chips"
         var requirement := str(spec["requires"])
         if not requirement.is_empty() and not state.upgrades.has(requirement):
             if state.wallet < int(State.UPGRADES[requirement]["cost"]):

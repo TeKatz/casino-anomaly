@@ -71,7 +71,7 @@ static func floor_points(rng: RandomNumberGenerator) -> Array[Vector3]:
     points.resize(840)
     return points
 
-static func poses(shift: int, wave: int, source_z: Array) -> Array[Transform3D]:
+static func poses(shift: int, wave: int, source_z: Array, expanded: bool = false) -> Array[Transform3D]:
     var rng := RandomNumberGenerator.new()
     rng.seed = State.BATCH_SEED + 9137 + shift * 7919 + wave * 104729
     var output: Array[Transform3D] = []
@@ -80,4 +80,12 @@ static func poses(shift: int, wave: int, source_z: Array) -> Array[Transform3D]:
             output.append(Transform3D(Basis(Vector3.UP, rng.randf_range(-PI, PI)), point))
     for point in floor_points(rng):
         output.append(Transform3D(Basis(Vector3.UP, rng.randf_range(-PI, PI)), point))
+    if expanded:
+        var upper: Array[Vector3] = []
+        for row in range(30):
+            for col in range(40):
+                upper.append(Vector3(-20.9 + float(col) * 0.17, 3.225, 4.0 + float(row) * 0.17))
+        _shuffle(upper, rng)
+        for point in upper:
+            output.append(Transform3D(Basis(Vector3.UP, rng.randf_range(-PI, PI)), point))
     return output
