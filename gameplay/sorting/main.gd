@@ -189,6 +189,9 @@ var shop_category_summary: Dictionary = {}
 var shop_unlock_bars: Dictionary = {}
 var shop_empty: Dictionary = {}
 var store_stock: Dictionary = {}
+var chip_cells: Dictionary = {}
+const CHIP_CELL_SIZE := 0.75
+const MARKER_RANGE := 7.0
 
 func _ready() -> void:
     state.start_expanded_career()
@@ -239,6 +242,7 @@ func _ready() -> void:
     _build_partition()
     upper.build(self)
     _build_stations()
+    _index_chip_cells()
     _build_equipment()
     var feed_parts: Dictionary = upper.build_feed(self)
     feed_body = feed_parts["body"]
@@ -500,12 +504,24 @@ func _stack_chip(id: int, k: int, index: int) -> void:
     var at := bins[k].position + Vector3(x, -0.019 + float(height) * 0.022, z)
     field.set_chip(id, Transform3D(Basis(Vector3.UP, float(index % 3) * 0.1), at))
 
+func _chip_cell(at: Vector3) -> Vector3i:
+    return Vector3i(floori(at.x / CHIP_CELL_SIZE), floori(at.y / CHIP_CELL_SIZE), floori(at.z / CHIP_CELL_SIZE))
+
+func _index_chip_cells() -> void:
+    chip_cells.clear()
+    for chip_id in range(source_poses.size()):
+        var key := _chip_cell(source_poses[chip_id].origin)
+        if not chip_cells.has(key):
+            chip_cells[key] = []
+        chip_cells[key].append(chip_id)
+
 func _sync_board(reconfigure: bool = true) -> void:
     if reconfigure:
         field.configure(visuals, state)
         source_poses = ChipLayout.poses(state.shift, state.wave, SOURCE_Z, true)
         for id in range(chips.size()):
             chips[id].position = source_poses[id].origin
+        _index_chip_cells()
     for id in range(chips.size()):
         var active := id < state.batch_size()
         var available := active and not state.sorted.has(id) and not state.held.has(id) and not state.queued.has(id)
@@ -525,7 +541,7 @@ func _sync_board(reconfigure: bool = true) -> void:
 
 
 func _sync_special_marker(id: int, available: bool) -> void:
-    var condition_name: String = state.condition_hint(id) if not state.treated.has(id) else ""
+    var condition_name: String = state.condition_hint(id) if available and not state.treated.has(id) else ""
     if condition_name.is_empty():
         if special_labels.has(id):
             var old: Label3D = special_labels[id]
@@ -540,7 +556,14 @@ func _sync_special_marker(id: int, available: bool) -> void:
         var marker: Label3D = special_labels[id]
         marker.text = {"Dirty": "D", "Suspect": "?", "Damaged": "!", "Foreign": "F", "VIP": "VIP", "Commemorative": "★"}.get(condition_name, condition_name)
         marker.modulate = Color("#ecc76f") if condition_name in ["VIP", "Commemorative"] else Color("#ffb992")
-        marker.visible = available
+        marker.visible = available and is_instance_valid(player) and player.global_position.distance_squared_to(chips[id].global_position) <= MARKER_RANGE * MARKER_RANGE
+
+func _update_marker_visibility() -> void:
+    var at := player.global_position
+    for chip_id in special_labels:
+        var marker: Label3D = special_labels[chip_id]
+        if is_instance_valid(marker):
+            marker.visible = chips[chip_id].collision_layer == 2 and at.distance_squared_to(chips[chip_id].global_position) <= MARKER_RANGE * MARKER_RANGE
 
 func _build_equipment() -> void:
     var shop := _body(work, Vector3(-4.10, 0.61, 4.35), Vector3(1.20, 1.22, 3.36), 3)
@@ -1331,6 +1354,7 @@ func _process(delta: float) -> void:
     if quest_clock >= 0.25:
         quest_clock = 0.0
         _update_quest_marker()
+        _update_marker_visibility()
     var reduced_motion := bool(Controls.pref(self, "reduced_menu_motion", false))
     var running := not state.queued.is_empty() and state.upgrades.has("sorter")
     var desired_speed := (18.0 if state.upgrades.has("sorter_pro") else (14.0 if state.upgrades.has("industrial_sorter") else (8.0 if state.upgrades.has("turbo") else 3.5))) if running else 0.0
@@ -1511,10 +1535,14 @@ func _collect(id: int) -> int:
         return picked
     var center := chips[id].position
     var candidates: Array[int] = []
-    var group: Array = source_groups.get(str(chips[id].get_meta("sorting_surface")), [])
-    for other in group:
-        if chips[other].collision_layer == 2 and chips[other].position.distance_to(center) <= radius:
-            candidates.append(other)
+    var surface := str(chips[id].get_meta("sorting_surface"))
+    var cell := _chip_cell(center)
+    var reach_cells := ceili(radius / CHIP_CELL_SIZE)
+    for dx in range(-reach_cells, reach_cells + 1):
+        for dz in range(-reach_cells, reach_cells + 1):
+            for other in chip_cells.get(cell + Vector3i(dx, 0, dz), []):
+                if chips[other].collision_layer == 2 and str(chips[other].get_meta("sorting_surface")) == surface and chips[other].position.distance_squared_to(center) <= radius * radius:
+                    candidates.append(other)
     candidates.sort_custom(func(a: int, b: int) -> bool:
         return chips[a].position.distance_squared_to(center) < chips[b].position.distance_squared_to(center))
     for other in candidates:
@@ -1992,6 +2020,8 @@ func _show_recommended_upgrade() -> void:
     var id := Career.recommended_upgrade(state, Career.QUESTS[index])
     if not shop_open or id.is_empty() or not state.upgrade_introduced(id):
         return
+    shop_filter = 0
+    _refresh_shop()
     var tab: Control = shop_category_tabs[State.UPGRADES[id]["category"]]
     career_tabs.current_tab = career_tabs.get_tab_idx_from_control(tab)
     var button: Button = shop_buttons[id]
@@ -2079,7 +2109,7 @@ func _update_quest_marker() -> void:
         quest_marker.hide()
         return
     quest_plate_target = destination
-    var height := 1.1 if destination is StaticBody3D and (destination.has_meta("sorting_shop") or destination.has_meta("sorting_machine") or destination.has_meta("sorting_packaging") or destination.has_meta("sorting_service")) else 0.28
+    var height := 1.1 if destination is StaticBody3D and (destination.has_meta("sorting_gravity_feed") or destination.has_meta("sorting_shop") or destination.has_meta("sorting_machine") or destination.has_meta("sorting_packaging") or destination.has_meta("sorting_service")) else 0.28
     var marker_position: Vector3 = destination.global_position + Vector3.UP * height
     var target_upper := destination.global_position.y > 2.8 and destination.global_position.x < -12.0
     var player_upper := player.global_position.y > 2.8 and player.global_position.x < -12.0

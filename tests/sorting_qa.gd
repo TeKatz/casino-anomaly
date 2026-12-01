@@ -306,6 +306,10 @@ func _run() -> void:
     if large_career.batch_size() != State.MAX_BATCH or large_career.shift_total() != 4800 or large_career.kinds.size() != State.MAX_BATCH:
         _fail("Large career does not spawn the full first delivery")
         return
+    var mega_layout := ChipLayout.poses(1, 1, [3.1, 6.6, 10.1], true)
+    if mega_layout.size() != State.MAX_BATCH or mega_layout != ChipLayout.poses(1, 1, [3.1, 6.6, 10.1], true):
+        _fail("Expanded layout is incomplete or non-deterministic")
+        return
     var restored_large := State.new()
     if not restored_large.restore(JSON.parse_string(JSON.stringify(large_career.snapshot()))) or restored_large.kinds != large_career.kinds:
         _fail("Expanded career save round-trip failed")

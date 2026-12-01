@@ -84,10 +84,10 @@ func build(scene) -> void:
     _solid(scene, root, Vector3(-23.15, TOP - 0.15, 7.0), Vector3(21.8, 0.30, 12.0), FLOOR, "UpperFloor")
     _solid(scene, root, Vector3(-28.9, TOP - 0.15, 16.5), Vector3(10.3, 0.30, 7.0), FLOOR, "AnnexFloor")
     _solid(scene, root, Vector3(-23.15, 6.80, 7.0), Vector3(22.0, 0.20, 12.2), CEILING, "UpperCeiling")
-    _solid(scene, root, Vector3(-28.9, 6.80, 16.6), Vector3(10.5, 0.20, 7.0), CEILING, "AnnexCeiling")
+    _solid(scene, root, Vector3(-28.9, 6.80, 16.55), Vector3(10.3, 0.20, 6.9), CEILING, "AnnexCeiling")
     _solid(scene, root, Vector3(-34.17, 4.95, 10.5), Vector3(0.24, 3.5, 19.2), wall, "UpperWestWall")
     _solid(scene, root, Vector3(-23.15, 4.95, 0.88), Vector3(22.0, 3.5, 0.24), wall, "UpperNorthWall")
-    _solid(scene, root, Vector3(-18.05, 4.95, 13.12), Vector3(11.7, 3.5, 0.24), wall, "GallerySouthWall")
+    _solid(scene, root, Vector3(-18.0, 4.95, 13.12), Vector3(11.5, 3.5, 0.24), wall, "GallerySouthWall")
     _solid(scene, root, Vector3(-23.63, 4.95, 16.56), Vector3(0.24, 3.5, 7.12), wall, "AnnexEastWall")
     _solid(scene, root, Vector3(-28.9, 4.95, 20.12), Vector3(10.5, 3.5, 0.24), wall, "AnnexEndWall")
     for segment in [Vector2(1.0, stair_min), Vector2(stair_max, 13.0)]:
