@@ -841,4 +841,30 @@ func _verify_depth() -> bool:
             break
     if rare < 0 or not fresh.pick(rare) or fresh.deposit(fresh.kind(rare)).size() != 1 or fresh.archive.size() != 1:
         return false
+    # Model a valid prior work ledger and round-trip the archive as JSON.
+    fresh.manual_total += State._previous_work(3, 0, 12, 0, 0, 0)
+    var loaded := State.new()
+    if not loaded.restore(JSON.parse_string(JSON.stringify(fresh.snapshot()))) or loaded.archive != fresh.archive or loaded.kinds != fresh.kinds:
+        return false
+    s.upgrades["audit_module"] = true
+    s.upgrades["reclaim_module"] = true
+    s.upgrades["production_profile"] = true
+    var fake := -1
+    for id in range(s.batch_size()):
+        if s.condition(id) == "Counterfeit":
+            fake = id
+            break
+    if fake < 0 or not s.machine_accepts(fake):
+        return false
+    s.express_mode = true
+    if s.machine_accepts(fake):
+        return false
+    s.express_mode = false
+    if not s.pick(fake) or s.enqueue() != 1 or s.process_one() != fake or not s.rejected.has(fake):
+        return false
+    if s.upgrade_mastery_met("dispatch_line"):
+        return false
+    s.packed_total = 500
+    if not s.upgrade_mastery_met("dispatch_line"):
+        return false
     return true

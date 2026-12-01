@@ -3,6 +3,18 @@ extends RefCounted
 ## old settings files and newly introduced UI strings never appear German-only.
 const TRANSLATIONS := {
     "en": {
+        "sorting.content.name.production_profile": "Production Controller",
+        "sorting.content.desc.production_profile": "Choose integrated quality work or a 30% faster clean-chip express lane.",
+        "sorting.content.name.heritage_finish": "Heritage Workshop",
+        "sorting.content.desc.heritage_finish": "Warm museum lighting and royal violet tray accents.",
+        "sorting.career.production_master.title": "Production specialist",
+        "sorting.career.production_master.detail": "Install the production controller.",
+        "sorting.career.heritage_master.title": "Heritage workshop",
+        "sorting.career.heritage_master.detail": "Complete the archive and install the heritage finish.",
+        "sorting.depth.express": "Sorter: express (click for integrated)",
+        "sorting.depth.integrated": "Sorter: integrated (click for express)",
+        "sorting.depth.dispatch": "Dispatched: %d racks",
+        "sorting.depth.next_mastery": "Next mastery: %s · %d/%d",
         "sorting.content.name.selective_collector": "Selective Collection",
         "sorting.content.desc.selective_collector": "Switch between bulk pickup and matching denomination / service pickup.",
         "sorting.content.name.prewash_module": "Inline Prewash",
@@ -668,6 +680,18 @@ const TRANSLATIONS := {
         "pause.confirm_load": "Reload your saved game? Unsaved progress will be lost."
     },
     "de": {
+        "sorting.content.name.production_profile": "Produktionssteuerung",
+        "sorting.content.desc.production_profile": "Integrierte Qualitätsarbeit oder 30 % schnellere Expressverarbeitung sauberer Chips.",
+        "sorting.content.name.heritage_finish": "Heritage-Werkstatt",
+        "sorting.content.desc.heritage_finish": "Warmes Museumslicht und königsviolette Ablageakzente.",
+        "sorting.career.production_master.title": "Produktionsspezialist",
+        "sorting.career.production_master.detail": "Installiere die Produktionssteuerung.",
+        "sorting.career.heritage_master.title": "Heritage-Werkstatt",
+        "sorting.career.heritage_master.detail": "Vervollständige das Archiv und erwirb die Heritage-Werkstatt.",
+        "sorting.depth.express": "Sortierer: Express (Klick für integriert)",
+        "sorting.depth.integrated": "Sortierer: integriert (Klick für Express)",
+        "sorting.depth.dispatch": "Versandt: %d Racks",
+        "sorting.depth.next_mastery": "Nächste Spezialisierung: %s · %d/%d",
         "sorting.content.name.selective_collector": "Selektive Sammlung",
         "sorting.content.desc.selective_collector": "Wechsle zwischen Massensammlung und gezielter Sammlung nach Wert / Service.",
         "sorting.content.name.prewash_module": "Inline-Vorwäsche",

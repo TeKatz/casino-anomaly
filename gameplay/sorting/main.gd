@@ -159,6 +159,11 @@ var archive_header: Label
 var mastery_labels: Array[Label] = []
 var shift_focus_label: Label
 var selective_button: Button
+var production_button: Button
+var mastery_heading: Label
+var depth_modules: Dictionary = {}
+var last_packed_total := -1
+var pack_flash_pending := 0
 var milestone_bars: Array[ProgressBar] = []
 var last_shop_page := -1
 var hud_root: Control
@@ -598,6 +603,22 @@ func _build_equipment() -> void:
         for i in range(5):
             _box(industrial_module, Vector3(0, -0.07 + float(i) * 0.07, side * 0.71), Vector3(0.55, 0.027, 0.025), gold)
     executive_module = dressing.build_executive_module(machine)
+    # Each functional retrofit gets a distinct installed hardware indicator.
+    var module_colors := [Color("#56a886"), Color("#658ed2"), Color("#c27566"), Color("#b5a06f")]
+    var module_ids := ["prewash_module", "audit_module", "reclaim_module", "production_profile"]
+    for i in range(module_ids.size()):
+        var module := Node3D.new()
+        module.name = "Retrofit_" + str(module_ids[i])
+        machine.add_child(module)
+        var at := Vector3(0.568, 0.44, -0.39 + 0.26 * float(i))
+        _box(module, at, Vector3(0.055, 0.15, 0.19), PANEL)
+        var signal_mat := _material(module_colors[i], 0.35, 0.2)
+        signal_mat.emission_enabled = true
+        signal_mat.emission = module_colors[i]
+        signal_mat.emission_energy_multiplier = 0.65
+        _box(module, at + Vector3(0.032, 0.025, 0), Vector3(0.018, 0.042, 0.12), signal_mat)
+        module.hide()
+        depth_modules[module_ids[i]] = module
     for i in range(8):
         var angle := float(i) * TAU / 8.0
         var sample := visuals.build(machine_rotor, Vector3(cos(angle) * 0.23, 0.065, sin(angle) * 0.23), i, false)
@@ -699,9 +720,11 @@ func _build_trophy_display() -> void:
     showcase_light.omni_range = 1.1
     display.add_child(showcase_light)
     trophy_label = _plate(display, "", Vector3(-0.22, 0.54, 0), -PI / 2.0, Vector2(1.08, 0.12), Color("#c5a16b"), true)
-    for i in range(5):
-        var trophy: Node3D = visuals.build(display, Vector3(-0.02, 0.19, (float(i) - 2.0) * 0.19), 6, false)
+    for i in range(State.ARCHIVE_NAMES.size()):
+        var trophy: Node3D = visuals.build(display, Vector3(-0.02, 0.15 + floorf(float(i) / 6.0) * 0.19, (float(i % 6) - 2.5) * 0.17), i % State.VALUES.size(), false)
+        trophy.name = "Edition_%02d" % i
         trophy.rotation.z = PI / 2.0
+        trophy.hide()
         trophy_chips.append(trophy)
 
 func _build_player() -> void:
@@ -985,6 +1008,8 @@ func _build_shop(root: Control) -> void:
         UI.label(category_column, Loc.t("sorting.tech.legend", self), 12, UI.MUTED)
         if category == "Automation":
             UI.label(category_column, Loc.t("sorting.tech.sorter_link", self), 12, UI.GOLD)
+            production_button = UI.button(category_column, "", "settings", _toggle_production, "green")
+            production_button.hide()
         if category == "Collection":
             selective_button = UI.button(category_column, "", "settings", _toggle_selective, "green")
             selective_button.hide()
@@ -1068,7 +1093,7 @@ func _build_shop(root: Control) -> void:
     for i in range(State.ARCHIVE_NAMES.size()):
         archive_labels.append(UI.label(stats, "", 14))
     UI.divider(stats)
-    UI.label(stats, Loc.t("sorting.depth.awards", self), 20, UI.GOLD)
+    mastery_heading = UI.label(stats, Loc.t("sorting.depth.awards", self), 20, UI.GOLD)
     for i in range(State.AWARDS.size()):
         mastery_labels.append(UI.label(stats, "", 14, UI.PALE))
     tabs.tab_changed.connect(_on_shop_page_changed)
@@ -1146,8 +1171,17 @@ func _toggle_selective() -> void:
     _mark_dirty()
     _refresh_shop()
 
+func _toggle_production() -> void:
+    if not state.upgrades.has("production_profile"):
+        return
+    state.express_mode = not state.express_mode
+    _mark_dirty()
+    _refresh_shop()
+
 func _refresh_shop() -> void:
     _refresh_career_shop()
+    production_button.visible = state.upgrades.has("production_profile")
+    production_button.text = Loc.t("sorting.depth.express" if state.express_mode else "sorting.depth.integrated", self)
     selective_button.visible = state.upgrades.has("selective_collector")
     selective_button.text = Loc.t("sorting.depth.selective" if state.selective_pickup else "sorting.depth.bulk", self)
     shift_focus_label.text = Loc.t("sorting.depth.focus." + state.shift_focus(), self)
@@ -1159,6 +1193,7 @@ func _refresh_shop() -> void:
         entry.text = "%s  ·  ×%d" % [State.ARCHIVE_NAMES[i], int(state.archive[i])] if state.archive.has(i) else Loc.t("sorting.depth.undiscovered", self)
         entry.modulate = Color("#d9bd79") if state.archive.has(i) else UI.MUTED
     var show_mastery := state.mastery_value("work") >= 10000
+    mastery_heading.visible = show_mastery
     for i in range(mastery_labels.size()):
         var spec: Dictionary = State.AWARDS[i]
         var entry := mastery_labels[i]
@@ -1428,6 +1463,11 @@ func _update_station_fx(delta: float) -> void:
     plates.update(delta, null, focused, reduced)
     quality_fx.update(delta, reduced)
     packaging_remaining = maxf(0.0, packaging_remaining - delta)
+    if pack_flash_pending > 0 and packaging_remaining <= 0.0:
+        packaging_remaining = 0.9
+        for i in range(packaging_samples.size()):
+            packaging_samples[i].visible = i < pack_flash_pending
+        pack_flash_pending = 0
     var packing := packaging_remaining > 0.0
     var pack_phase := 1.0 - packaging_remaining / 0.9
     for sample in packaging_samples:
@@ -1439,7 +1479,9 @@ func _update_station_fx(delta: float) -> void:
     packaging_status.emission_energy_multiplier = lerpf(packaging_status.emission_energy_multiplier, pack_energy, 1.0 if reduced else 1.0 - exp(-delta * 9.0))
     for k in range(bin_flash.size()):
         bin_flash[k] = maxf(0.0, bin_flash[k] - delta)
-        var base_color := Color("#66c9ca") if state.upgrades.has("premium_trim") else (Color("#edc46f") if state.upgrades.has("tray_trim") else Color("#bc9a64"))
+        var base_color := Color("#c6d9ea") if state.upgrades.has("showroom_finish") else (Color("#66c9ca") if state.upgrades.has("premium_trim") else (Color("#edc46f") if state.upgrades.has("tray_trim") else Color("#bc9a64")))
+        if state.upgrades.has("heritage_finish"):
+            base_color = Color("#ad8be3")
         var color := Color("#75c899") if state.quota(k) > 0 and state.counts[k] == state.quota(k) else base_color
         var strength := smoothstep(0.0, 1.0, bin_flash[k] / 0.45) if not reduced else 0.0
         var target_color := color.lerp(Color("#fff2c7"), strength)
@@ -1809,12 +1851,19 @@ func _refresh_hud() -> void:
     Motion.fade(queue_line, not state.queued.is_empty(), 0.15)
     var racks_ready := state.ready_racks()
     packaging_ready = racks_ready > 0
+    if last_packed_total >= 0 and state.packed_total > last_packed_total and state.upgrades.has("dispatch_line"):
+        pack_flash_pending += state.packed_total - last_packed_total
+    last_packed_total = state.packed_total
     pack_label.text = Loc.t("sorting.plate.pack", self) % racks_ready
+    if state.upgrades.has("dispatch_line"):
+        pack_label.text += "\n" + Loc.t("sorting.depth.dispatch", self) % state.packed_total
     trophy_label.text = Loc.t("sorting.plate.collection", self) % state.collectibles_total
     if state.depth_active():
         trophy_label.text += "  ·  %d/%d" % [state.archive.size(), State.ARCHIVE_NAMES.size()]
     for i in range(trophy_chips.size()):
-        trophy_chips[i].visible = i < (state.archive.size() if state.depth_active() else state.collectibles_total)
+        trophy_chips[i].visible = state.archive.has(i)
+    for id in depth_modules:
+        depth_modules[id].visible = state.upgrades.has(id)
     for stock_id in store_stock:
         var stock_node := shop_body.get_node_or_null("EquipmentShowroom/Stock_" + str(stock_id)) as Node3D
         if stock_node != null:
@@ -1843,6 +1892,8 @@ func _refresh_hud() -> void:
     for lamp in task_lights:
         lamp.light_energy = 1.45 if state.upgrades.has("work_lighting") else 1.10
         lamp.light_color = Color("#c4dcff") if state.upgrades.has("showroom_finish") else (Color("#ffd199") if state.upgrades.has("luxury_lighting") else Color("#ffe4c5"))
+        if state.upgrades.has("heritage_finish"):
+            lamp.light_color = Color("#ffe4b2")
     machine_status_material.albedo_color = machine_light.light_color
     machine_status_material.emission = machine_light.light_color
     # Refit changed strings immediately; light animation runs in _process.
@@ -1912,6 +1963,7 @@ func _refresh_career_shop() -> void:
     var available_categories: Dictionary = {}
     var counts_by_category: Dictionary = {}
     var next_work: Dictionary = {}
+    var next_mastery: Dictionary = {}
     for category in shop_category_tabs:
         counts_by_category[category] = [0, 0, 0]
     for id in shop_cards:
@@ -1934,14 +1986,20 @@ func _refresh_career_shop() -> void:
                 var goal := state.unlock_work(str(id))
                 if goal > state.manual_total + state.machine_total:
                     next_work[category] = mini(int(next_work.get(category, goal)), goal)
+                elif spec.has("mastery") and not state.upgrade_mastery_met(str(id)) and not next_mastery.has(category):
+                    next_mastery[category] = spec
     for category in shop_category_tabs:
         var tally: Array = counts_by_category[category]
         var summary: Label = shop_category_summary[category]
         summary.text = Loc.t("sorting.shop.category_summary", self) % tally
         var next_label: Label = shop_next_unlock[category]
-        next_label.visible = next_work.has(category)
-        if next_label.visible:
+        next_label.visible = next_work.has(category) or next_mastery.has(category)
+        if next_work.has(category):
             next_label.text = Loc.t("sorting.tech.next", self) % int(next_work[category])
+        elif next_mastery.has(category):
+            var spec: Dictionary = next_mastery[category]
+            var metric := str(spec["mastery"])
+            next_label.text = Loc.t("sorting.depth.next_mastery", self) % [Loc.t("sorting.depth.metric." + metric, self), state.mastery_value(metric), int(spec["mastery_target"])]
         var empty: Label = shop_empty[category]
         empty.visible = tally[1] == 0
         shop_trees[category].refresh(state.upgrades)
@@ -2062,6 +2120,8 @@ func _reset_board(reposition: bool = true) -> void:
     machine_phase = 0.0
     machine_visual_speed = 0.0
     packaging_remaining = 0.0
+    pack_flash_pending = 0
+    last_packed_total = state.packed_total
     for sample in packaging_samples:
         sample.hide()
         sample.position.y = 0.61
@@ -2144,7 +2204,10 @@ func _next_shift() -> void:
     _reset_board()
     _set_shop(false)
     _feedback("sorting.shift_started")
-    _announce_shift(Loc.t("sorting.ui.shift_started", self) % state.shift, Loc.t("sorting.content.shift." + state.shift_type(), self))
+    var briefing := Loc.t("sorting.content.shift." + state.shift_type(), self)
+    if state.shift_focus() != "standard":
+        briefing += "\n" + Loc.t("sorting.depth.focus." + state.shift_focus(), self)
+    _announce_shift(Loc.t("sorting.ui.shift_started", self) % state.shift, briefing)
 
 func _restart() -> void:
     career_index = -1

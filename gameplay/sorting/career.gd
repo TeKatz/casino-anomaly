@@ -39,6 +39,8 @@ const QUESTS := [
     {"id":"crate_master", "target":5000, "route":"pack"},
     {"id":"signature_master", "target":1, "route":"shop", "upgrade":"showroom_finish"},
     {"id":"archive_complete", "target":12, "route":"chips"},
+    {"id":"production_master", "target":1, "route":"shop", "upgrade":"production_profile"},
+    {"id":"heritage_master", "target":1, "route":"shop", "upgrade":"heritage_finish"},
     {"id":"legacy_master", "target":2000000, "route":"chips"}
 ]
 
@@ -68,6 +70,11 @@ static func route(state, quest: Dictionary) -> String:
         var id := str(quest["upgrade"])
         var spec: Dictionary = State.UPGRADES[id]
         if not state.upgrade_milestone_met(id):
+            if state.manual_total + state.machine_total >= state.unlock_work(id) and not state.upgrade_mastery_met(id):
+                match str(spec.get("mastery", "")):
+                    "quality": return "quality"
+                    "pack": return "pack"
+                    "machine": return "machine"
             return "shift" if state.is_complete() else "chips"
         var requirement := str(spec["requires"])
         if not requirement.is_empty() and not state.upgrades.has(requirement):
