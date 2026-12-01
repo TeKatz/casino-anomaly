@@ -25,7 +25,7 @@ func _run() -> void:
     for id in range(layout.size()):
         var pos: Vector3 = layout[id].origin
         if id >= 360 and (absf(pos.x) > 2.20 or pos.z < 1.62 or pos.z > 11.55 or absf(absf(pos.x) - 1.57) < 0.079):
-            _fail("Floor chips overlap carpet edge or leave the work area")
+            _fail("Floor chips overlap carpet edge or leave the work area: chip %d at %s" % [id, str(pos)])
             return
         if id < 360 and (absf(pos.x + 3.55) > 0.445 or absf(pos.z - float([3.1, 6.6, 10.1][floori(float(id) / 120.0)])) > 1.42):
             _fail("Table chip outside felt surface")
@@ -321,6 +321,9 @@ func _run() -> void:
         var cells: Dictionary = {}
         for id in range(360, scatter.size()):
             var p := scatter[id].origin
+            if id < State.TOTAL and (absf(p.x) > 2.20 or p.z < 1.62 or p.z > 11.55 or absf(absf(p.x) - 1.57) < 0.079):
+                _fail("Relaxed spill escaped ground-floor work area at shift %d, chip %d: %s" % [seed, id, str(p)])
+                return
             var cell := Vector3i(floori(p.x / 0.14), floori(p.y / 0.14), floori(p.z / 0.14))
             for x in range(-1, 2):
                 for z in range(-1, 2):

@@ -88,7 +88,10 @@ static func _relaxed_spill(bounds: Rect2, amount: int, rng: RandomNumberGenerato
     return candidates
 
 static func floor_points(rng: RandomNumberGenerator) -> Array[Vector3]:
-    return _relaxed_spill(Rect2(-2.20, 1.62, 4.40, 9.93), 840, rng, true)
+    # Vector2/3 coordinates use float32; an exact decimal border such as
+    # -2.20 can round outside the strict work-area limits. Keep both the
+    # initial lattice and relaxation inside a small physical safety margin.
+    return _relaxed_spill(Rect2(-2.19, 1.63, 4.38, 9.91), 840, rng, true)
 
 static func poses(shift: int, wave: int, source_z: Array, expanded: bool = false) -> Array[Transform3D]:
     var rng := RandomNumberGenerator.new()

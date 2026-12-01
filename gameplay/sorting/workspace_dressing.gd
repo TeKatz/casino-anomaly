@@ -425,7 +425,7 @@ func build_sorter(parent: Node3D) -> Dictionary:
         vents.append(Transform3D(Basis.IDENTITY, Vector3(0.536, -0.365, -0.432 + float(i) * 0.016)))
     _batched_boxes(model, "AirIntakeSlots", vents, Vector3(0.012, 0.046, 0.006), steel)
     for side in [-1.0, 1.0]:
-        var pipe_z := side * 0.58
+        var pipe_z: float = float(side) * 0.58
         _bar(model, Vector3(-0.42, -0.40, pipe_z), Vector3(-0.42, 0.25, pipe_z), 0.025, brass)
         _bar(model, Vector3(-0.42, 0.25, pipe_z), Vector3(-0.20, 0.25, pipe_z), 0.025, brass)
         for y in [-0.30, 0.12]:
