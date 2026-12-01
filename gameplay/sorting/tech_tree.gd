@@ -2,7 +2,7 @@ extends Control
 ## A scrolling, dependency-linked tech canvas. Hidden future nodes do not
 ## consume scroll space or reveal their names. Draw only actual prerequisites.
 const State = preload("res://gameplay/sorting/state.gd")
-const Skin = preload("res://ui/menu_style.gd")
+const MenuSkin = preload("res://ui/menu_style.gd")
 const Motion = preload("res://gameplay/sorting/ui_motion.gd")
 const NODE_SIZE := Vector2(214, 172)
 const STEP := Vector2(264, 208)
@@ -48,7 +48,7 @@ func refresh(owned: Dictionary) -> void:
             if not styles.has(id) or bool(styles[id]) != owned_now:
                 var bg := Color("#172822") if owned_now else Color("#211e19")
                 var edge := Color("#559e7d") if owned_now else Color("#b38e50")
-                var style := Skin.flat_surface(bg, edge, 8, 2)
+                var style := MenuSkin.flat_surface(bg, edge, 8, 2)
                 style.content_margin_left = 9
                 style.content_margin_right = 9
                 style.content_margin_top = 9
