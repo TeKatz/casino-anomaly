@@ -112,18 +112,11 @@ func _run() -> void:
         if trainee.kind(id) == 0:
             trainee.pick(id)
             trainee.deposit(0)
-    if trainee.package_racks() != 1 or not trainee.station_open("cards") or Career.current(trainee) != 5:
-        _fail("First rack must introduce card work")
-        return
-    for id in range(8):
-        if not trainee.card_pick(id) or trainee.card_deposit(trainee.card_kind(id)) != id:
-            _fail("Card introduction failed")
-            return
-    if Career.current(trainee) != 6:
-        _fail("Card quest did not advance")
+    if trainee.package_racks() != 1 or trainee.station_open("cards") or Career.current(trainee) != 5:
+        _fail("First rack must lead directly to the next chip milestone")
         return
     var resumed := State.new()
-    if not resumed.restore(JSON.parse_string(JSON.stringify(trainee.snapshot()))) or Career.current(resumed) != 6 or not resumed.station_open("cards"):
+    if not resumed.restore(JSON.parse_string(JSON.stringify(trainee.snapshot()))) or Career.current(resumed) != 5 or resumed.station_open("cards"):
         _fail("Career continuity after save/load failed")
         return
     var state := State.new()
@@ -194,10 +187,10 @@ func _run() -> void:
     if state.process_one() != 0 or state.process_one() != 1 or state.process_one() != 2 or state.process_one() != -1 or state.wallet != retained_wallet + 3 * State.PAY:
         _fail("Sorter must process each chip exactly once and pay once")
         return
-    # A realistic economy, held chips, queued chips and optional cards
+    # A realistic economy, held chips and queued chips
     # survive round-trip JSON and disk backup recovery without double credit.
-    if not state.pick(3) or state.enqueue() != 1 or not state.pick(4) or not state.card_pick(0) or state.card_deposit(1) != -1 or state.card_deposit(0) != 0 or not state.card_pick(7):
-        _fail("Save fixture or suit sorting failed")
+    if not state.pick(3) or state.enqueue() != 1 or not state.pick(4) or state.card_pick(0):
+        _fail("Chip save fixture or retired card gate failed")
         return
     var snapshot: Dictionary = state.snapshot()
     var legacy := State.new()
@@ -228,7 +221,7 @@ func _run() -> void:
     var advanced := State.new()
     advanced.shift = 8
     advanced.call("_reset_batch")
-    if advanced.kinds.size() != State.TOTAL or advanced.quota(6) <= 0 or advanced.quota(7) <= 0 or advanced.card_count() != 52:
+    if advanced.kinds.size() != State.TOTAL or advanced.quota(6) <= 0 or advanced.quota(7) <= 0:
         _fail("Late shift content did not unlock")
         return
     advanced.upgrades["sorter"] = true
@@ -249,8 +242,8 @@ func _run() -> void:
     if advanced.enqueue() != 20 or advanced.held.size() != 15 or advanced.enqueue() != 0:
         _fail("Sorter must preserve overflow in hand")
         return
-    if not advanced.card_pick(51) or advanced.card_deposit(3) != 51:
-        _fail("Full deck suit mapping failed")
+    if advanced.card_pick(51) or advanced.card_deposit(3) != -1:
+        _fail("Retired cards must not be playable at late career tiers")
         return
     var packing := State.new()
     for i in range(State.TOTAL):
@@ -267,9 +260,18 @@ func _run() -> void:
     var side_test := State.new()
     side_test.upgrades["dice_station"] = true
     side_test.upgrades["cash_station"] = true
-    if not side_test.side_pick(0, 0) or side_test.side_pick(1, 0) or side_test.side_deposit(0, (side_test.side_kind(0, 0) + 1) % 3) != 0 or side_test.side_deposit(0, side_test.side_kind(0, 0)) != 1 or side_test.side_pick(0, 0):
-        _fail("Side job inventory isolation or duplicate reward failed")
+    side_test.upgrades["card_kit"] = true
+    if side_test.side_unlocked(0) or side_test.side_unlocked(1) or side_test.side_pick(0, 0) or side_test.station_open("cards"):
+        _fail("Legacy side licences must not reopen removed jobs")
         return
+    for retired in State.RETIRED_UPGRADES:
+        if side_test.upgrade_introduced(retired) or side_test.can_buy(retired):
+            _fail("Retired upgrade leaked into chip shop")
+            return
+    for retired_contract in State.RETIRED_CONTRACTS:
+        if side_test.contract_available(retired_contract) or side_test.claim_contract(retired_contract):
+            _fail("Retired contract leaked into chip career")
+            return
     var rejects := State.new()
     rejects.shift = 8
     rejects.call("_reset_batch")
@@ -444,7 +446,7 @@ func _run() -> void:
         _fail("Career navigation, timeline or notification missing")
         return
     var catalog: Dictionary = scene.get("shop_buttons")
-    if catalog.size() != State.UPGRADES.size():
+    if catalog.size() != State.UPGRADES.size() - State.RETIRED_UPGRADES.size():
         _fail("Equipment catalog dropped upgrades")
         return
     for id in catalog:
@@ -457,7 +459,7 @@ func _run() -> void:
         _fail("Sorting reset must use shared confirmation skin")
         return
     var workspace := hall.get_node("SortingWorkspace")
-    if workspace.get_node_or_null("ServiceDressing") == null or workspace.get_node_or_null("InteractionHalo") == null or workspace.find_children("ArtDecoCabinet", "Node3D", true, false).size() != 7:
+    if workspace.get_node_or_null("ServiceDressing") == null or workspace.get_node_or_null("InteractionHalo") == null or workspace.find_children("ArtDecoCabinet", "Node3D", true, false).size() != 5:
         _fail("Sorting workspace art-deco dressing missing")
         return
     var cabinets: Array[Node] = workspace.find_children("ArtDecoCabinet", "Node3D", true, false)
@@ -508,7 +510,8 @@ func _run() -> void:
         return
     for source_index in range(3):
         var source_table := workspace.get_node("SourceTable_%02d" % (source_index + 1)) as Node3D
-        if not is_equal_approx(source_table.position.z, ChipLayout.REAR_TABLE_Z) or not is_equal_approx(source_table.rotation.y, PI / 2.0):
+        var expected_table: Vector3 = ChipLayout.INTAKE_TABLES[source_index] + Vector3.UP * 0.47
+        if source_table.position.distance_to(expected_table) > 0.01 or not is_equal_approx(source_table.rotation.y, PI / 2.0):
             _fail("Intake tables block stair access")
             return
         for chip_index in range(source_index * 120, (source_index + 1) * 120):
@@ -519,11 +522,11 @@ func _run() -> void:
     var groups_by_career: Dictionary = scene.get("career_groups")
     var gates: Dictionary = scene.get("career_gates")
     var locked_sorter: StaticBody3D = scene.get("sorter_body")
-    if groups_by_career["cards"].visible or groups_by_career["pack"].visible or groups_by_career["quality"].visible or groups_by_career["sorter"].visible or locked_sorter.collision_layer != 0 or not gates["cards"].visible or gates["cards"].collision_layer == 0 or bins[6].collision_layer != 0:
+    if groups_by_career.has("cards") or groups_by_career["pack"].visible or groups_by_career["quality"].visible or groups_by_career["sorter"].visible or locked_sorter.collision_layer != 0 or not gates["staff"].visible or gates["staff"].collision_layer == 0 or bins[6].collision_layer != 0:
         _fail("Locked career objects must not render or collide")
         return
-    if scene.get("quest_marker") == null or scene.get("career_index") != 0:
-        _fail("Career waypoint or first objective missing")
+    if workspace.get_node_or_null("CareerWaypoint") != null or scene.get("career_index") != 0:
+        _fail("World waypoint survived or first objective missing")
         return
     var tray_labels: Array = scene.get("bin_labels")
     for tray_index in range(bins.size()):
@@ -562,7 +565,7 @@ func _run() -> void:
     var nav: Dictionary = scene.get("shop_nav")
     var pages: Dictionary = scene.get("shop_pages")
     var tabs: TabContainer = scene.get("career_tabs")
-    if tabs.tabs_visible or not nav["career"].visible or not nav["Automation"].visible or nav["Workspace"].visible:
+    if tabs.tabs_visible or not nav["career"].visible or not nav["Automation"].visible or nav["Workspace"].visible or scene.get("shop_cards")["turbo"].visible or scene.get("shop_cards")["heavy_cart"].visible:
         _fail("Shop navigation does not respect career unlocks")
         return
     scene.call("_select_shop_page", "Automation")
@@ -587,8 +590,8 @@ func _run() -> void:
     if workspace.get_node_or_null("UpperWorkshop/StairRampCollider") == null or workspace.get_node_or_null("UpperWorkshop/UpperFloor") == null or scene.get("feed_body").collision_layer != 0:
         _fail("Upper workshop or locked gravity intake missing")
         return
-    if not groups_by_career["sorter"].visible or locked_sorter.collision_layer == 0 or not groups_by_career["cards"].visible or gates["cards"].collision_layer != 0:
-        _fail("Career station installation or card gate did not update")
+    if not groups_by_career["sorter"].visible or locked_sorter.collision_layer == 0 or groups_by_career.has("cards") or gates["staff"].collision_layer == 0:
+        _fail("Career station installation or staff-only boundary failed")
         return
     if live.queued.size() != 1 or not live.held.is_empty():
         _fail("Physical sorter intake failed")
@@ -620,23 +623,23 @@ func _run() -> void:
     scene.call("_sort_one")
     var cards: Array = scene.get("cards")
     var card_bins: Array = scene.get("card_bins")
-    if cards.size() != State.CARD_IDS.size() or card_bins.size() != 4:
-        _fail("Missing physical card task")
+    if not cards.is_empty() or not card_bins.is_empty() or workspace.get_node_or_null("Career_cards") != null:
+        _fail("Retired physical card task survived")
         return
-    scene.call("_interact", cards[0])
-    scene.call("_interact", card_bins[1])
-    if live.card_held != 0 or cards[0].visible:
-        _fail("Wrong card tray accepted")
+    var cleaner: StaticBody3D = workspace.get_node("Career_quality/CleaningStation")
+    var inspector: StaticBody3D = workspace.get_node("Career_quality/InspectionStation")
+    var damaged: StaticBody3D = workspace.get_node("Career_returns/ChipReturnStation")
+    if minf(cleaner.global_position.y, minf(inspector.global_position.y, damaged.global_position.y)) < 3.2:
+        _fail("Quality stations must be upstairs")
         return
-    scene.call("_interact", card_bins[0])
-    if not live.card_sorted.has(0) or not cards[0].visible or cards[0].collision_layer != 0:
-        _fail("Card deposit failed")
+    if absf(scene.get("shop_body").position.x + 5.28) > 0.01:
+        _fail("Equipment desk not against wall")
         return
     scene.call("_restart")
     if not chips[0].visible or not chips[second_id].visible or scene.get("state").sorted.size() != 0 or not field.is_chip_visible(0) or field.transforms[0].origin != chips[0].position or not live.card_sorted.is_empty():
         _fail("Physical reset failed")
         return
-    if groups_by_career["cards"].visible or groups_by_career["sorter"].visible or locked_sorter.collision_layer != 0 or gates["cards"].collision_layer == 0 or scene.get("career_index") != 0:
+    if groups_by_career.has("cards") or groups_by_career["sorter"].visible or locked_sorter.collision_layer != 0 or gates["staff"].collision_layer == 0 or scene.get("career_index") != 0:
         _fail("Reset must restore initial career access")
         return
     if not _verify_quality_station_flow(scene):

@@ -118,11 +118,7 @@ func build(scene) -> void:
     scene._plate(root, Loc.t("sorting.upper.floor", scene), Vector3(-5.91, 3.55, STAIR_Z), PI / 2.0, Vector2(1.8, 0.25))
     scene._plate(root, Loc.t("sorting.upper.bulk", scene), Vector3(-23.42, 6.24, 7.0), -PI / 2.0, Vector2(2.40, 0.26))
     scene._plate(root, Loc.t("sorting.upper.annex", scene), Vector3(-28.85, 6.20, 12.85), PI, Vector2(2.5, 0.28))
-    # Work surfaces are outside all three deterministic spill rectangles.
-    for z in [2.4, 11.7]:
-        var bench := _solid(scene, root, Vector3(-19.0, 3.64, z), Vector3(3.0, 0.88, 0.85), dark, "UpperSupplyBench")
-        scene._box(bench, Vector3(0, 0.46, 0), Vector3(3.1, 0.07, 0.94), wood)
-        scene._box(bench, Vector3(0, 0.51, 0), Vector3(2.9, 0.025, 0.77), scene.felt)
+    # The live intake tables replace the old decorative supply benches.
     for x in [-32.5, -28.5]:
         var cabinet := _solid(scene, root, Vector3(x, 3.66, 10.8), Vector3(2.8, 0.92, 0.75), dark, "BulkStorage")
         scene._box(cabinet, Vector3(0, 0.48, 0), Vector3(2.9, 0.06, 0.84), wood)

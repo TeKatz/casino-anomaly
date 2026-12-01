@@ -8,17 +8,12 @@ const QUESTS := [
     {"id":"scoop", "target":1, "route":"shop", "upgrade":"scoop"},
     {"id":"packing_intro", "target":150, "route":"chips"},
     {"id":"first_rack", "target":1, "route":"pack"},
-    {"id":"first_cards", "target":8, "route":"cards"},
     {"id":"first_shift", "target":1, "route":"shift"},
     {"id":"cart", "target":1, "route":"shop", "upgrade":"cart"},
     {"id":"sorter", "target":1, "route":"shop", "upgrade":"sorter"},
     {"id":"machine_work", "target":50, "route":"machine"},
     {"id":"quality_intro", "target":3, "route":"shift_number"},
     {"id":"quality_work", "target":10, "route":"quality"},
-    {"id":"dice_station", "target":1, "route":"shop", "upgrade":"dice_station"},
-    {"id":"dice_work", "target":12, "route":"dice"},
-    {"id":"cash_station", "target":1, "route":"shop", "upgrade":"cash_station"},
-    {"id":"cash_work", "target":15, "route":"cash"},
     {"id":"turbo", "target":1, "route":"shop", "upgrade":"turbo"},
     {"id":"gravity_feed", "target":1, "route":"shop", "upgrade":"gravity_feed"},
     {"id":"industrial_sorter", "target":1, "route":"shop", "upgrade":"industrial_sorter"},
@@ -43,13 +38,10 @@ static func progress(state, quest: Dictionary) -> int:
     match str(quest["id"]):
         "first_chips", "packing_intro", "chip_master", "director", "veteran", "executive", "legend": return state.manual_total + state.machine_total
         "first_rack": return state.packed_total
-        "first_cards": return state.cards_total
         "first_shift": return 1 if state.completed_shifts > 0 or (state.large_schedule_after != State.LEGACY_SCHEDULE and state.manual_total + state.machine_total >= 1000) else 0
         "machine_work", "machine_master": return state.machine_total
         "quality_intro": return state.content_tier()
         "quality_work", "quality_master": return state.career_quality
-        "dice_work": return state.side_totals[0]
-        "cash_work": return state.side_totals[1]
     return 0
 
 static func current(state) -> int:

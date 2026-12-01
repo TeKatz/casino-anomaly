@@ -179,6 +179,12 @@ func tray_details(parent: Node3D, _color: Material, _value: String) -> StandardM
         _box(parent, Vector3(-0.481, 0.062, z), Vector3(0.016, 0.022, 0.035), status)
     return status
 
+func collection_six_details(parent: Node3D) -> void:
+    # External cabinet fascia only; no extra label, collision or chip overlap.
+    for z in [-0.38, 0.38]:
+        _box(parent, Vector3(-0.488, -0.023, z), Vector3(0.019, 0.07, 0.028), brass)
+    _box(parent, Vector3(-0.488, -0.062, 0), Vector3(0.020, 0.012, 0.79), brass)
+
 func card_tray_details(parent: Node3D, suit: int) -> void:
     var accent := _material(Color("#8d343c") if suit < 2 else Color("#343c49"), 0.42, 0.12)
     _box(parent, Vector3(-0.435, 0.013, 0), Vector3(0.018, 0.085, 0.36), accent)
@@ -307,15 +313,18 @@ func build_shop_wings(parent: Node3D) -> Dictionary:
         var ids := ["pouch", "basket", "cart"] if side < 0 else ["scoop", "vacuum", "industrial_vacuum"]
         for i in range(ids.size()):
             var item_z := z + (float(i) - 1.0) * 0.27
+            var item := Node3D.new()
+            item.name = "Stock_" + str(ids[i])
+            display.add_child(item)
             var accent := _emissive(Color("#675b4b"), 0.3)
             stock[ids[i]] = accent
-            _box(display, Vector3(-0.17, 0.64, item_z), Vector3(0.022, 0.027, 0.15), accent)
+            _box(item, Vector3(-0.17, 0.64, item_z), Vector3(0.022, 0.027, 0.15), accent)
             if side < 0:
-                _bevel_case(display, Vector3(0.12, 0.73, item_z), Vector3(0.27, 0.18, 0.22), 0.04, felt)
-                _bar(display, Vector3(0.08, 0.80, item_z - 0.07), Vector3(0.08, 0.80, item_z + 0.07), 0.02, brass)
+                _bevel_case(item, Vector3(0.12, 0.73, item_z), Vector3(0.27, 0.18, 0.22), 0.04, felt)
+                _bar(item, Vector3(0.08, 0.80, item_z - 0.07), Vector3(0.08, 0.80, item_z + 0.07), 0.02, brass)
             else:
-                _bevel_case(display, Vector3(0.11, 0.70, item_z), Vector3(0.22, 0.09, 0.19), 0.03, steel)
-                _bar(display, Vector3(0.02, 0.72, item_z), Vector3(0.28, 0.91, item_z), 0.024, rubber)
+                _bevel_case(item, Vector3(0.11, 0.70, item_z), Vector3(0.22, 0.09, 0.19), 0.03, steel)
+                _bar(item, Vector3(0.02, 0.72, item_z), Vector3(0.28, 0.91, item_z), 0.024, rubber)
         _label(display, "TRANSPORT" if side < 0 else "TOOLS", Vector3(-0.17, 1.12, z), -PI / 2.0, 0.0021)
     _bevel_case(display, Vector3(0.29, 1.58, 0), Vector3(0.42, 0.18, 3.32), 0.04, DARK_WOOD)
     _box(display, Vector3(0.055, 1.58, 0), Vector3(0.018, 0.065, 3.16), brass)

@@ -100,9 +100,10 @@ func begin_streaming_population() -> void:
     _population_jobs.append(_display_plinth.bind(Vector3(-44.20, 0.005, -1.35), 0.74, 0.88))
     _population_jobs.append(_place.bind("horse_statue_01", "HorseStatueDisplay",
         Vector3(-44.20, 0.745, -1.35), 1.10, -PI / 2.0, false, false, "", 0.85))
-    for pos in [Vector3(-2.75, 0.005, 12.15), Vector3(-40.5, 0.005, -1.2)]:
-        _population_jobs.append(_pedestal.bind(pos))
-        _population_jobs.append(_place.bind("marble_bust_01", "MarbleBust", pos + Vector3(0, 1.02, 0), 0.87, PI, false))
+    if not hall.has_meta("_sorting_mode"):
+        for pos in [Vector3(-2.75, 0.005, 12.15), Vector3(-40.5, 0.005, -1.2)]:
+            _population_jobs.append(_pedestal.bind(pos))
+            _population_jobs.append(_place.bind("marble_bust_01", "MarbleBust", pos + Vector3(0, 1.02, 0), 0.87, PI, false))
     for x in [-17.4, -29.4, -40.7]:
         _population_jobs.append(_place.bind("fancy_picture_frame_01", "FramedPainting",
             Vector3(x, 2.65, -0.16), 1.22, PI, false, true))

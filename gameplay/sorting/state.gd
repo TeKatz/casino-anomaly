@@ -83,6 +83,10 @@ const SIDE_COUNTS := [24, 30]
 const SIDE_NAMES := ["Dice", "Banknotes"]
 const SIDE_LICENSES := ["dice_station", "cash_station"]
 const SIDE_UPGRADES := ["dice_batch", "cash_batch"]
+# Reserved schema-6 IDs: keep decoding historical purchases and earned credits.
+# Never introduced, purchasable or playable in the chip-only career.
+const RETIRED_UPGRADES := ["card_kit", "card_kit_plus", "dice_station", "dice_batch", "cash_station", "cash_batch"]
+const RETIRED_CONTRACTS := [2, 5, 8, 9]
 
 var kinds: Array[int] = []
 var held: Array[int] = []
@@ -341,8 +345,9 @@ func package_deck() -> bool:
     _bonus(80 if card_count() == 52 else 30)
     return true
 
-func side_unlocked(job: int) -> bool:
-    return job >= 0 and job < SIDE_LICENSES.size() and upgrades.has(SIDE_LICENSES[job])
+func side_unlocked(_job: int) -> bool:
+    # Historical licences are retained in saves, not active gameplay.
+    return false
 
 func side_kind(job: int, id: int) -> int:
     if job < 0 or job >= SIDE_COUNTS.size() or id < 0 or id >= SIDE_COUNTS[job]:
@@ -498,7 +503,7 @@ func contract_reward(index: int) -> int:
     return CONTRACT_REWARDS[index] + scale_bonus + (140 if index == 2 and card_count() > 16 else 0) + (50 if upgrades.has("contract_bonus") else 0) + (100 if upgrades.has("contract_bonus_plus") else 0)
 
 func contract_available(index: int) -> bool:
-    if index < 0 or index >= CONTRACT_TARGETS.size():
+    if index < 0 or index >= CONTRACT_TARGETS.size() or index in RETIRED_CONTRACTS:
         return false
     match index:
         6: return shift >= 2
@@ -535,13 +540,11 @@ func _bonus(amount: int) -> void:
 func station_open(station: String) -> bool:
     match station:
         "pack": return manual_total + machine_total >= 150 or shift >= 2 or packed_total > 0
-        "cards": return packed_total > 0 or manual_total + machine_total >= 300 or shift >= 2 or cards_total > 0
+        "cards", "dice", "cash": return false
         "sorter": return upgrades.has("sorter")
         "quality": return content_tier() >= 3 or career_quality > 0
         "returns": return content_tier() >= 4 or rejected_total > 0
         "collection": return content_tier() >= 5 or collectibles_total > 0
-        "dice": return side_unlocked(0)
-        "cash": return side_unlocked(1)
     return false
 
 func unlock_work(id: String) -> int:
@@ -569,22 +572,23 @@ func ready_contract_count() -> int:
     return amount
 
 func upgrade_introduced(id: String) -> bool:
+    if id in RETIRED_UPGRADES or not UPGRADES.has(id):
+        return false
     if upgrades.has(id):
         return true
-    if not UPGRADES.has(id):
+    if not upgrade_milestone_met(id):
         return false
     var spec: Dictionary = UPGRADES[id]
-    if not upgrade_milestone_met(id):
+    var requirement: String = spec["requires"]
+    if not requirement.is_empty() and not upgrades.has(requirement):
         return false
     match id:
         "pouch": return true
         "scoop", "basket": return upgrades.has("pouch") or shift >= 2
-        "large_basket", "cart": return manual_total >= 150 or shift >= 2
+        "large_basket", "cart": return manual_total + machine_total >= 150 or shift >= 2
         "cleaner", "inspection", "cleaner_plus", "inspection_plus": return station_open("quality")
         "packaging", "packaging_plus": return station_open("pack")
-        "card_kit", "card_kit_plus": return station_open("cards")
-    var requirement: String = spec["requires"]
-    return requirement.is_empty() or upgrades.has(requirement)
+    return true
 
 func can_buy(id: String) -> bool:
     if not UPGRADES.has(id) or upgrades.has(id) or not upgrade_introduced(id):
@@ -1015,7 +1019,7 @@ func card_pick(id: int) -> bool:
     return true
 
 func card_deposit(suit: int) -> int:
-    if card_held < 0 or card_kind(card_held) != suit:
+    if not station_open("cards") or card_held < 0 or card_kind(card_held) != suit:
         return -1
     var id := card_held
     card_sorted[id] = true

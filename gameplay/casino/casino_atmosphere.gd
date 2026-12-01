@@ -72,8 +72,9 @@ func _build() -> void:
             Vector3(-28.6, 0.65, -2.75), 0.85)
         _spot("HorseHighlight", Vector3(-44.1, 4.8, -3.1),
             Vector3(-44.2, 1.1, -1.35), 1.05)
-        _spot("BustHighlight", Vector3(-3.5, 4.8, 10.8),
-            Vector3(-2.75, 1.35, 12.15), 0.75)
+        if not get_parent().has_meta("_sorting_mode"):
+            _spot("BustHighlight", Vector3(-3.5, 4.8, 10.8),
+                Vector3(-2.75, 1.35, 12.15), 0.75)
     else:
         # Animate the saved materials rather than creating a second neon layer.
         for label in ["EntrySignTop", "BarSignTop"]:

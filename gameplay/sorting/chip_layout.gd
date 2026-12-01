@@ -3,8 +3,9 @@ extends RefCounted
 ## Chips stay flat, separated, and individually selectable.
 const State = preload("res://gameplay/sorting/state.gd")
 const GAP := 0.145
-const REAR_TABLE_X := [-3.60, 0.0, 3.60]
-const REAR_TABLE_Z := 12.60
+# Shared by the visual benches and deterministic chip layout.
+# Each centre is the floor position; the last two are in separate upper bays.
+const INTAKE_TABLES := [Vector3(0, 0, 12.60), Vector3(-19.0, 3.20, 2.40), Vector3(-28.9, 3.20, 8.85)]
 
 static func _shuffle(points: Array[Vector3], rng: RandomNumberGenerator) -> void:
     for i in range(points.size() - 1, 0, -1):
@@ -82,7 +83,8 @@ static func poses(shift: int, wave: int, source_z: Array, expanded: bool = false
         for point in table_points(center, rng):
             var at := point
             if expanded:
-                at = Vector3(float(REAR_TABLE_X[station]) + point.z - center, point.y, REAR_TABLE_Z - (point.x + 3.55))
+                var table: Vector3 = INTAKE_TABLES[station]
+                at = table + Vector3(point.z - center, point.y, -(point.x + 3.55))
             output.append(Transform3D(Basis(Vector3.UP, rng.randf_range(-PI, PI)), at))
     for point in floor_points(rng):
         output.append(Transform3D(Basis(Vector3.UP, rng.randf_range(-PI, PI)), point))
