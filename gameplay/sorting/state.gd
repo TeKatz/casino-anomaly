@@ -480,12 +480,27 @@ func package_racks() -> int:
         grant_mastery()
     return packed
 
+var rejected_kind_cache: Array[int] = []
+var rejected_cache_size := -1
+
 func rejected_by_kind(k: int) -> int:
-    var amount := 0
-    for id in rejected:
-        if kind(int(id)) == k:
-            amount += 1
-    return amount
+    if rejected_cache_size != rejected.size() or rejected_kind_cache.size() != VALUES.size():
+        rejected_kind_cache.resize(VALUES.size())
+        rejected_kind_cache.fill(0)
+        for id in rejected:
+            var denomination := kind(int(id))
+            if denomination >= 0:
+                rejected_kind_cache[denomination] += 1
+        rejected_cache_size = rejected.size()
+    return rejected_kind_cache[k] if k >= 0 and k < VALUES.size() else 0
+
+func _record_rejection(id: int) -> void:
+    if rejected.has(id):
+        return
+    rejected_by_kind(0)
+    rejected[id] = true
+    rejected_kind_cache[kind(id)] += 1
+    rejected_cache_size = rejected.size()
 
 func can_package_deck() -> bool:
     return station_open("pack") and station_open("cards") and not deck_packed and card_sorted.size() == card_count()
@@ -637,7 +652,7 @@ func service_held(service: String = "", eligible: Array[int] = []) -> int:
         quality_shift += 1
         career_quality += 1
         if condition_name in ["Counterfeit", "Damaged", "Foreign"]:
-            rejected[id] = true
+            _record_rejection(id)
             rejected_total += 1
             _mark_sorted(id)
         else:
@@ -917,7 +932,7 @@ func process_one() -> int:
         quality_shift += 1
         career_quality += 1
         if condition(id) in ["Counterfeit", "Damaged", "Foreign"]:
-            rejected[id] = true
+            _record_rejection(id)
             rejected_total += 1
     _mark_sorted(id, true)
     return id
@@ -993,6 +1008,7 @@ func _reset_batch(new_shift: bool = true) -> void:
     packed_counts.resize(VALUES.size())
     packed_counts.fill(0)
     rejected.clear()
+    rejected_cache_size = -1
     treated.clear()
     held.clear()
     queued.clear()
@@ -1247,6 +1263,7 @@ func restore(data: Variant) -> bool:
         counts[kind(id)] += 1
     value25_shift = counts[3] if old_schedule else int(data["value25_shift"])
     rejected = clean_rejected
+    rejected_cache_size = -1
     rejected_total = int(next_rejected_total)
     collectibles_total = int(next_collectibles)
     vip_total = int(next_vip)

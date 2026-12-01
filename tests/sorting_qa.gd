@@ -315,6 +315,22 @@ func _run() -> void:
     if mega_layout.size() != State.MAX_BATCH or mega_layout != ChipLayout.poses(1, 1, [3.1, 6.6, 10.1], true):
         _fail("Expanded layout is incomplete or non-deterministic")
         return
+    # Every floor bay remains inside its previous footprint and separated.
+    for seed in [1, 7, 29]:
+        var scatter := ChipLayout.poses(seed, 3, [3.1, 6.6, 10.1], true)
+        var cells: Dictionary = {}
+        for id in range(360, scatter.size()):
+            var p := scatter[id].origin
+            var cell := Vector3i(floori(p.x / 0.14), floori(p.y / 0.14), floori(p.z / 0.14))
+            for x in range(-1, 2):
+                for z in range(-1, 2):
+                    for other in cells.get(cell + Vector3i(x, 0, z), []):
+                        if p.distance_to(other) < 0.134:
+                            _fail("Relaxed spill contains overlapping chips")
+                            return
+            if not cells.has(cell):
+                cells[cell] = []
+            cells[cell].append(p)
     var restored_large := State.new()
     if not restored_large.restore(JSON.parse_string(JSON.stringify(large_career.snapshot()))) or restored_large.kinds != large_career.kinds:
         _fail("Expanded career save round-trip failed")
@@ -589,11 +605,21 @@ func _run() -> void:
         if tray_labels[tray_index].get_parent().get_parent() != bins[tray_index] or bins[tray_index].find_children("*", "Label3D", true, false).size() != 1:
             _fail("Tray needs exactly one integrated denomination display")
             return
+    scene.call("_update_marker_visibility")
+    if scene.get("special_labels").size() + scene.get("marker_pool").size() > 48:
+        _fail("Quality markers exceeded bounded pool")
+        return
     var first_kind: int = scene.get("state").kind(0)
     scene.call("_interact", chips[0])
     scene.call("_interact", bins[(first_kind + 1) % State.VALUES.size()])
     if chips[0].visible or field.is_chip_visible(0) or int(chips[0].collision_layer) != 0 or scene.get("state").held != [0]:
         _fail("Wrong physical tray must retain held chip")
+        return
+    var visible_slots := 0
+    for ids in field.live_ids:
+        visible_slots += ids.size()
+    if visible_slots != State.MAX_BATCH - 1:
+        _fail("Held chips must leave visible multimesh slots")
         return
     var second_id := -1
     for i in range(1, State.TOTAL):

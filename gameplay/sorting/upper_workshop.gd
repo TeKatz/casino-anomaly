@@ -148,6 +148,13 @@ func build_feed(scene) -> Dictionary:
     for side in [-1.0, 1.0]:
         scene._box(intake, Vector3(float(side) * 0.42, 0.53, 0), Vector3(0.07, 0.24, 0.94), brass)
         scene._box(intake, Vector3(0, 0.53, float(side) * 0.42), Vector3(0.78, 0.24, 0.07), brass)
+    scene._box(intake, Vector3(0, -0.48, 0), Vector3(0.91, 0.10, 0.91), brass)
+    scene._box(intake, Vector3(-0.426, -0.12, 0), Vector3(0.030, 0.38, 0.67), brass)
+    scene._box(intake, Vector3(-0.448, -0.12, 0), Vector3(0.018, 0.32, 0.60), dark)
+    for z in [-0.24, 0.24]:
+        scene._box(intake, Vector3(-0.465, -0.12, z), Vector3(0.022, 0.22, 0.03), brass)
+    for side in [-1.0, 1.0]:
+        _pipe(intake, Vector3(0.28, -0.38, side * 0.44), Vector3(0.28, 0.35, side * 0.44), 0.025, brass)
     var label: Label3D = scene._plate(intake, Loc.t("sorting.upper.chute", scene), Vector3(-0.425, 0.16, 0), -PI / 2.0, Vector2(0.74, 0.18), Color("#75c899"), true)
     var points := [Vector3(-12.90, 3.70, 2.15), Vector3(-12.0, 3.55, 2.15), Vector3(-5.30, 2.12, 1.22), Vector3(-5.10, 1.47, 1.22)]
     for i in range(points.size() - 1):

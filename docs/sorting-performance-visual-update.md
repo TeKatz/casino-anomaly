@@ -1,0 +1,8 @@
+# Sorting — Performance and workshop visual update
+
+- Deterministic clustered spills now use weighted selection and randomized spatial-hash relaxation on all four floor bays, retaining existing bounds, chip IDs, batch sizes and collision clearance. Reloads reproduce positions for a given shift/delivery; pre-update positions may change once.
+- Dense MultiMesh slots: held/queued chips are removed from visible instance ranges by swap-removal and restored on deposit/return. Denomination text meshes and repeated primitive meshes are reused; the visible chip geometry and texture resolution are unchanged.
+- Quality markers use a bounded nearest-chip pool (48), not a Label3D per chip. Existing focus prompts and tint remain. Sorter HUD updates coalesce to about 12.5 Hz while automatic processing runs, with immediate updates on manual interactions and completion.
+- Rejection counts are cached per denomination; rejected-chip display is capped at 48 and service updates only changed output chips. The full logical ledger remains intact.
+- Equipment checkout gains a keyboard, receipt printer, cabinet locks, illuminated display shelves and distinct pouch, basket, cart, scoop and vacuum models. Sorter gains analog dials, ventilation and pipework; cleaner and scanner gain distinct instrumentation, packaging gains a press bridge and actuator details, and returns and gravity feed gain finished facades.
+- Repeated microgeometry uses shared meshes or local MultiMeshes; no new texture downloads or changes to shared anomaly halls. QA checks scatter clearance, dense slots and marker budget. Real FPS and visual acceptance still require in-engine testing.

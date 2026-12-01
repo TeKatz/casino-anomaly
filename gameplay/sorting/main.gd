@@ -107,6 +107,11 @@ var quality_styles: Array[StyleBoxFlat] = []
 const QUALITY_COLORS := {"Dirty": Color("#e6a961"), "Suspect": Color("#b2b9f4"), "Reject": Color("#e3918b")}
 var task_lights: Array[OmniLight3D] = []
 var special_labels: Dictionary = {}
+var marker_pool: Array[Label3D] = []
+var machine_hud_elapsed := 0.0
+var machine_hud_pending := false
+var shared_box_meshes: Dictionary = {}
+const MAX_MARKERS := 48
 var commercial_module: Node3D
 var industrial_module: Node3D
 var milestone_label: Label
@@ -291,9 +296,11 @@ func _material(color: Color, roughness: float, metallic: float = 0.0) -> Standar
 
 func _box(parent: Node3D, at: Vector3, size: Vector3, material: Material) -> MeshInstance3D:
     var instance := MeshInstance3D.new()
-    var mesh := BoxMesh.new()
-    mesh.size = size
-    instance.mesh = mesh
+    if not shared_box_meshes.has(size):
+        var mesh := BoxMesh.new()
+        mesh.size = size
+        shared_box_meshes[size] = mesh
+    instance.mesh = shared_box_meshes[size]
     instance.material_override = material
     instance.position = at
     parent.add_child(instance)
@@ -496,6 +503,11 @@ func _build_stations() -> void:
 func _stack_chip(id: int, k: int, index: int) -> void:
     if state.rejected.has(id):
         var slot := state.rejected.keys().find(id)
+        # Rejection container has bounded visible capacity, not a tower of
+        # hundreds of chips. All rejected IDs remain in the work ledger.
+        if slot >= 48:
+            field.show_chip(id, false)
+            return
         var reject_position := work.to_local(reject_body.global_position) + Vector3((float(slot % 6) - 2.5) * 0.16, 0.59 + floorf(float(slot) / 24.0) * 0.022, (float(floori(float(slot) / 6.0) % 4) - 1.5) * 0.15)
         field.set_chip(id, Transform3D(Basis.IDENTITY, reject_position))
         return
@@ -520,6 +532,8 @@ func _index_chip_cells() -> void:
 
 func _sync_board(reconfigure: bool = true) -> void:
     if reconfigure:
+        for id in special_labels.keys():
+            _release_marker(id)
         field.configure(visuals, state)
         source_poses = ChipLayout.poses(state.shift, state.wave, SOURCE_Z, true)
         for id in range(chips.size()):
@@ -543,30 +557,59 @@ func _sync_board(reconfigure: bool = true) -> void:
             positions[k] += 1
 
 
-func _sync_special_marker(id: int, available: bool) -> void:
-    var condition_name: String = state.condition_hint(id) if available and not state.treated.has(id) else ""
-    if condition_name.is_empty():
-        if special_labels.has(id):
-            var old: Label3D = special_labels[id]
-            old.queue_free()
-            special_labels.erase(id)
-        return
-    if not special_labels.has(id) and available:
-        var marker := _sign(chips[id], condition_name, Vector3(0, 0.055, 0), 0.0, 0.0010)
-        marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
-        special_labels[id] = marker
+func _release_marker(id: int) -> void:
     if special_labels.has(id):
-        var marker: Label3D = special_labels[id]
-        marker.text = {"Dirty": "D", "Suspect": "?", "Damaged": "!", "Foreign": "F", "VIP": "VIP", "Commemorative": "★"}.get(condition_name, condition_name)
-        marker.modulate = Color("#ecc76f") if condition_name in ["VIP", "Commemorative"] else Color("#ffb992")
-        marker.visible = available and is_instance_valid(player) and player.global_position.distance_squared_to(chips[id].global_position) <= MARKER_RANGE * MARKER_RANGE
+        var label: Label3D = special_labels[id]
+        label.hide()
+        marker_pool.append(label)
+        special_labels.erase(id)
+
+func _sync_special_marker(id: int, available: bool) -> void:
+    if not available or state.treated.has(id):
+        _release_marker(id)
 
 func _update_marker_visibility() -> void:
-    var at := player.global_position
-    for chip_id in special_labels:
-        var marker: Label3D = special_labels[chip_id]
-        if is_instance_valid(marker):
-            marker.visible = chips[chip_id].collision_layer == 2 and at.distance_squared_to(chips[chip_id].global_position) <= MARKER_RANGE * MARKER_RANGE
+    if not is_instance_valid(player):
+        return
+    var at := work.to_local(player.global_position)
+    var cell := _chip_cell(at)
+    var radius := ceili(MARKER_RANGE / CHIP_CELL_SIZE)
+    var candidates: Array[int] = []
+    var distances: Dictionary = {}
+    for dx in range(-radius, radius + 1):
+        for dy in range(-2, 2):
+            for dz in range(-radius, radius + 1):
+                for id in chip_cells.get(cell + Vector3i(dx, dy, dz), []):
+                    if chips[id].collision_layer != 2 or state.treated.has(id):
+                        continue
+                    var distance := at.distance_squared_to(chips[id].position)
+                    if distance <= MARKER_RANGE * MARKER_RANGE and not state.condition_hint(id).is_empty():
+                        candidates.append(id)
+                        distances[id] = distance
+    candidates.sort_custom(func(a: int, b: int) -> bool: return float(distances[a]) < float(distances[b]))
+    candidates.resize(mini(candidates.size(), MAX_MARKERS))
+    var wanted: Dictionary = {}
+    for id in candidates:
+        wanted[id] = true
+    for id in special_labels.keys():
+        if not wanted.has(id):
+            _release_marker(id)
+    for id in candidates:
+        var condition_name: String = state.condition_hint(id)
+        var marker: Label3D
+        if special_labels.has(id):
+            marker = special_labels[id]
+        elif not marker_pool.is_empty():
+            marker = marker_pool.pop_back()
+            special_labels[id] = marker
+        else:
+            marker = _sign(work, "", Vector3.ZERO, 0.0, 0.0010)
+            marker.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+            special_labels[id] = marker
+        marker.position = chips[id].position + Vector3(0, 0.055, 0)
+        marker.text = {"Dirty": "D", "Suspect": "?", "Damaged": "!", "Foreign": "F", "VIP": "VIP", "Commemorative": "★"}.get(condition_name, condition_name)
+        marker.modulate = Color("#ecc76f") if condition_name in ["VIP", "Commemorative"] else Color("#ffb992")
+        marker.show()
 
 func _build_equipment() -> void:
     var shop := _body(work, Vector3(-5.28, 0.61, 4.35), Vector3(1.20, 1.22, 3.36), 3)
@@ -697,6 +740,7 @@ func _build_returns() -> void:
     for side in [-1.0, 1.0]:
         _box(reject_body, Vector3(side * 0.60, 0.66, 0), Vector3(0.035, 0.18, 0.69), gold)
         _box(reject_body, Vector3(0, 0.66, side * 0.34), Vector3(1.16, 0.18, 0.035), gold)
+    dressing.returns_details(reject_body)
     _plate(reject_body, Loc.t("sorting.plate.returns", self), Vector3(0, 0.34, 0.394), 0.0, Vector2(1.22, 0.20), Color("#d98272"))
 
 func _build_trophy_display() -> void:
@@ -1349,11 +1393,19 @@ func _physics_process(delta: float) -> void:
             _sort_one(false)
             steps += 1
         if steps > 0:
-            _refresh_hud()
+            machine_hud_pending = true
             if state.is_complete():
+                _refresh_hud()
+                machine_hud_pending = false
                 _delivery_feedback()
     else:
         sorter_elapsed = 0.0
+    if machine_hud_pending:
+        machine_hud_elapsed += delta
+        if machine_hud_elapsed >= 0.08 or state.queued.is_empty():
+            machine_hud_elapsed = 0.0
+            machine_hud_pending = false
+            _refresh_hud()
 
 func _process(delta: float) -> void:
     if save_dirty:
@@ -1532,6 +1584,7 @@ func _pick_one(id: int) -> bool:
     chips[id].hide()
     chips[id].collision_layer = 0
     field.show_chip(id, false)
+    _release_marker(id)
     if pickup_fx_count < 3:
         _animate_pickup(id)
         pickup_fx_count += 1
@@ -1725,7 +1778,10 @@ func _finish_service(service: String, ids: Array[int]) -> void:
     if quality_fx.stations.has(service):
         quality_fx.complete(service, state.rejected_total - before)
     if state.rejected_total > before:
-        _sync_board(false)
+        # Only changed rejected chips need their output transforms rebuilt.
+        for id in state.rejected:
+            if not field.is_chip_visible(id) and state.rejected.keys().find(id) < 48:
+                _stack_chip(id, state.kind(id), 0)
     _mark_dirty()
     sfx.play_event("clean_done" if service == "Dirty" else ("scan_done" if service == "Suspect" else "reject"))
     _refresh_hud()
@@ -1747,7 +1803,7 @@ func _sort_one(refresh: bool = true) -> void:
     else:
         chips[id].hide()
         chips[id].collision_layer = 0
-        field.show_chip(id, false)
+        _stack_chip(id, k, 0)
         _sync_special_marker(id, false)
     _mark_dirty()
     sfx.play_event("machine_tick", true)
@@ -1842,8 +1898,13 @@ func _refresh_hud() -> void:
     if last_hand_counts.size() != State.VALUES.size():
         last_hand_counts.resize(State.VALUES.size())
         last_hand_counts.fill(0)
+    var hand_counts: Array[int] = []
+    hand_counts.resize(State.VALUES.size())
+    hand_counts.fill(0)
+    for id in state.held:
+        hand_counts[state.kind(id)] += 1
     for k in range(State.VALUES.size()):
-        var count := state.matching(k)
+        var count := hand_counts[k]
         denomination_counts[k].text = "%s × %d" % [State.VALUES[k], count]
         if count > last_hand_counts[k] and motion_ready:
             Motion.pulse(denomination_counts[k], Color(1.35, 1.25, 1.05), 0.28)
@@ -2147,6 +2208,8 @@ func _reset_board(reposition: bool = true) -> void:
     last_progress = -1
     bin_flash.fill(0.0)
     sorter_elapsed = 0.0
+    machine_hud_elapsed = 0.0
+    machine_hud_pending = false
     for ghost in active_pickup_fx:
         if is_instance_valid(ghost):
             ghost.queue_free()

@@ -30,49 +30,65 @@ static func table_points(center: float, rng: RandomNumberGenerator) -> Array[Vec
 static func _floor_y(x: float) -> float:
     return 0.047 if absf(x) <= 1.57 else 0.019
 
-static func floor_points(rng: RandomNumberGenerator) -> Array[Vector3]:
-    var points: Array[Vector3] = []
-    var cells: Dictionary = {}
+# Dense spills need more than independent random darts: a relaxed packing
+# retains clearance while removing obvious straight rows. Every point is
+# moved against a spatial hash, including in the bounded fallback.
+static func _relaxed_spill(bounds: Rect2, amount: int, rng: RandomNumberGenerator, carpet: bool = false) -> Array[Vector3]:
+    var candidates: Array[Vector3] = []
+    var weights: Dictionary = {}
     var pools: Array[Vector2] = []
-    for i in range(7):
-        pools.append(Vector2(rng.randf_range(-1.6, 1.6), 2.2 + float(i) * 1.35 + rng.randf_range(-0.45, 0.45)))
-    for attempt in range(65000):
-        if points.size() == 840:
-            return points
-        var p := Vector2(rng.randf_range(-2.20, 2.20), rng.randf_range(1.62, 11.55))
-        if absf(absf(p.x) - 1.57) < 0.08:
-            continue
-        # Some chips form loose spill clusters while the outer areas stay sparse.
-        var density := 0.0
-        for center in pools:
-            density = maxf(density, exp(-p.distance_squared_to(center) / 1.6))
-        if rng.randf() > 0.27 + density * 0.73:
-            continue
-        var cell := Vector2i(floori(p.x / GAP), floori(p.y / GAP))
-        var clear := true
-        for x in range(-1, 2):
-            for z in range(-1, 2):
-                var neighbor := cell + Vector2i(x, z)
-                if cells.has(neighbor):
-                    var previous: Vector2 = cells[neighbor]
-                    if previous.distance_squared_to(p) < GAP * GAP:
-                        clear = false
-        if not clear or cells.has(cell):
-            continue
-        cells[cell] = p
-        points.append(Vector3(p.x, _floor_y(p.x), p.y))
-    # Guaranteed bounded fallback: enough hex cells even without the carpet seam.
-    points.clear()
-    for row in range(65):
-        for col in range(29):
-            var x := -2.17 + float(col) * 0.152 + float(row % 2) * 0.076
-            if x > 2.20 or absf(absf(x) - 1.57) < 0.08:
+    for i in range(5):
+        pools.append(bounds.position + Vector2(rng.randf(), rng.randf()) * bounds.size)
+    var spacing := 0.151
+    var pitch := spacing * 0.8660254
+    var rows := floori(bounds.size.y / pitch) + 1
+    var cols := floori(bounds.size.x / spacing) + 1
+    for row in range(rows):
+        for col in range(cols):
+            var p := bounds.position + Vector2((float(col) + 0.5 * float(row % 2)) * spacing, float(row) * pitch)
+            if not bounds.has_point(p) or (carpet and absf(absf(p.x) - 1.57) < 0.08):
                 continue
-            var z := 1.65 + float(row) * 0.153
-            points.append(Vector3(x, _floor_y(x), z))
-    _shuffle(points, rng)
-    points.resize(840)
-    return points
+            var point := Vector3(p.x, _floor_y(p.x) if carpet else 3.225, p.y)
+            var density := 0.0
+            for center in pools:
+                density = maxf(density, exp(-p.distance_squared_to(center) / 1.3))
+            weights[point] = rng.randf() / (0.25 + 0.75 * density)
+            candidates.append(point)
+    candidates.sort_custom(func(a: Vector3, b: Vector3) -> bool: return float(weights[a]) < float(weights[b]))
+    assert(candidates.size() >= amount)
+    candidates.resize(amount)
+    _shuffle(candidates, rng)
+    var cells: Dictionary = {}
+    var clearance := 0.141
+    var cell_size := clearance * 0.70
+    for i in range(candidates.size()):
+        var p := candidates[i]
+        var key := Vector2i(floori(p.x / cell_size), floori(p.z / cell_size))
+        cells[key] = i
+    for iteration in range(5):
+        for i in range(candidates.size()):
+            var old := candidates[i]
+            var old_key := Vector2i(floori(old.x / cell_size), floori(old.z / cell_size))
+            var p := Vector2(old.x, old.z) + Vector2(rng.randf_range(-0.09, 0.09), rng.randf_range(-0.09, 0.09))
+            if not bounds.has_point(p) or (carpet and absf(absf(p.x) - 1.57) < 0.08):
+                continue
+            var key := Vector2i(floori(p.x / cell_size), floori(p.y / cell_size))
+            var clear := true
+            for x in range(-2, 3):
+                for z in range(-2, 3):
+                    var other: int = cells.get(key + Vector2i(x, z), -1)
+                    if other >= 0 and other != i:
+                        var previous := candidates[other]
+                        if Vector2(previous.x, previous.z).distance_squared_to(p) < clearance * clearance or key == Vector2i(floori(previous.x / cell_size), floori(previous.z / cell_size)):
+                            clear = false
+            if clear:
+                cells.erase(old_key)
+                cells[key] = i
+                candidates[i] = Vector3(p.x, _floor_y(p.x) if carpet else 3.225, p.y)
+    return candidates
+
+static func floor_points(rng: RandomNumberGenerator) -> Array[Vector3]:
+    return _relaxed_spill(Rect2(-2.20, 1.62, 4.40, 9.93), 840, rng, true)
 
 static func poses(shift: int, wave: int, source_z: Array, expanded: bool = false) -> Array[Transform3D]:
     var rng := RandomNumberGenerator.new()
@@ -89,21 +105,8 @@ static func poses(shift: int, wave: int, source_z: Array, expanded: bool = false
     for point in floor_points(rng):
         output.append(Transform3D(Basis(Vector3.UP, rng.randf_range(-PI, PI)), point))
     if expanded:
-        var upper: Array[Vector3] = []
-        for row in range(30):
-            for col in range(40):
-                upper.append(Vector3(-20.9 + float(col) * 0.17 + rng.randf_range(-0.012, 0.012), 3.225, 4.0 + float(row) * 0.17 + rng.randf_range(-0.012, 0.012)))
-        _shuffle(upper, rng)
-        for point in upper:
-            output.append(Transform3D(Basis(Vector3.UP, rng.randf_range(-PI, PI)), point))
-        # Two separate spill bays. Keep their access aisles clear and preserve
-        # the previous 2400 IDs for migrated deliveries.
-        for bay in [Vector2(-32.8, 2.2), Vector2(-32.8, 14.0)]:
-            var points: Array[Vector3] = []
-            for row in range(30):
-                for col in range(40):
-                    points.append(Vector3(bay.x + float(col) * 0.17 + rng.randf_range(-0.012, 0.012), 3.225, bay.y + float(row) * 0.17 + rng.randf_range(-0.012, 0.012)))
-            _shuffle(points, rng)
+        for bay in [Vector2(-20.9, 4.0), Vector2(-32.8, 2.2), Vector2(-32.8, 14.0)]:
+            var points := _relaxed_spill(Rect2(bay, Vector2(6.63, 4.93)), 1200, rng)
             for point in points:
                 output.append(Transform3D(Basis(Vector3.UP, rng.randf_range(-PI, PI)), point))
     return output

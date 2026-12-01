@@ -13,6 +13,11 @@ var rubber: StandardMaterial3D
 var ivory: StandardMaterial3D
 var glass: StandardMaterial3D
 var lamp: StandardMaterial3D
+var mesh_cache: Dictionary = {}
+var brushed_black: StandardMaterial3D
+var cream_enamel: StandardMaterial3D
+var ruby_signal: StandardMaterial3D
+var mint_signal: StandardMaterial3D
 
 func _material(color: Color, roughness: float, metallic: float = 0.0) -> StandardMaterial3D:
     var m := StandardMaterial3D.new()
@@ -48,6 +53,10 @@ func configure(gold: Material, fabric: Material, top: Material, wall: Material) 
     ivory = _material(Color("#e6d9bb"), 0.84)
     glass = _material(Color("#15262b"), 0.20, 0.28)
     lamp = _emissive(Color("#ffe3b4"), 1.65)
+    brushed_black = _material(Color("#303638"), 0.31, 0.72)
+    cream_enamel = _material(Color("#d8c6a1"), 0.48, 0.12)
+    ruby_signal = _emissive(Color("#bb493c"), 0.55)
+    mint_signal = _emissive(Color("#73bca1"), 0.65)
 
 func _emissive(color: Color, energy: float) -> StandardMaterial3D:
     var m := _material(color, 0.35)
@@ -66,18 +75,25 @@ func _mesh(parent: Node3D, model: Mesh, at: Vector3, material: Material) -> Mesh
     return node
 
 func _box(parent: Node3D, at: Vector3, size: Vector3, material: Material) -> MeshInstance3D:
-    var mesh := BoxMesh.new()
-    mesh.size = size
-    return _mesh(parent, mesh, at, material)
+    if not mesh_cache.has(size):
+        var mesh := BoxMesh.new()
+        mesh.size = size
+        mesh_cache[size] = mesh
+    return _mesh(parent, mesh_cache[size], at, material)
 
 func _cylinder(parent: Node3D, at: Vector3, radius: float, height: float, material: Material, top_radius: float = -1.0) -> MeshInstance3D:
-    var mesh := CylinderMesh.new()
-    mesh.bottom_radius = radius
-    mesh.top_radius = radius if top_radius < 0.0 else top_radius
-    mesh.height = height
-    mesh.radial_segments = 20
-    mesh.rings = 0
-    return _mesh(parent, mesh, at, material)
+    var key := Vector3(radius, height, top_radius)
+    # Separate cache namespace for cylinder dimensions.
+    var cache_key := "cylinder:" + str(key)
+    if not mesh_cache.has(cache_key):
+        var mesh := CylinderMesh.new()
+        mesh.bottom_radius = radius
+        mesh.top_radius = radius if top_radius < 0.0 else top_radius
+        mesh.height = height
+        mesh.radial_segments = 20
+        mesh.rings = 0
+        mesh_cache[cache_key] = mesh
+    return _mesh(parent, mesh_cache[cache_key], at, material)
 
 func _bar(parent: Node3D, a: Vector3, b: Vector3, radius: float, material: Material) -> void:
     var offset := b - a
@@ -287,6 +303,20 @@ func build_shop(parent: Node3D) -> void:
     for z in [-0.37, 0.03]:
         _bevel_case(model, Vector3(0.21, 0.963, z), Vector3(0.23, 0.08, 0.22), 0.04, steel)
         _bar(model, Vector3(0.12, 0.985, z), Vector3(0.025, 1.08, z), 0.022, rubber)
+    # Recessed keyboard, ticket printer, drawer lock and decorative desk blotter.
+    _bevel_case(model, Vector3(-0.32, 0.477, 0.28), Vector3(0.25, 0.036, 0.36), 0.018, brushed_black)
+    var keys: Array[Transform3D] = []
+    for row in range(4):
+        for col in range(8):
+            keys.append(Transform3D(Basis.IDENTITY, Vector3(-0.405 + float(row) * 0.047, 0.502, 0.125 + float(col) * 0.042)))
+    _batched_boxes(model, "TerminalKeys", keys, Vector3(0.032, 0.012, 0.030), cream_enamel)
+    _bevel_case(model, Vector3(-0.18, 0.535, -0.02), Vector3(0.24, 0.16, 0.18), 0.025, brushed_black)
+    _box(model, Vector3(-0.18, 0.616, -0.02), Vector3(0.15, 0.004, 0.025), rubber)
+    _box(model, Vector3(-0.18, 0.627, -0.02), Vector3(0.12, 0.018, 0.06), ivory)
+    _box(model, Vector3(-0.296, 0.56, -0.02), Vector3(0.009, 0.013, 0.045), mint_signal)
+    for z in [-0.29, 0.29]:
+        var lock := _cylinder(model, Vector3(-0.54, -0.22, z), 0.024, 0.014, brass)
+        lock.rotation.z = PI / 2.0
     # Receipt pad beside terminal.
     _box(model, Vector3(-0.20, 0.459, -0.31), Vector3(0.25, 0.016, 0.30), dark)
     _box(model, Vector3(-0.20, 0.471, -0.31), Vector3(0.22, 0.006, 0.27), ivory)
@@ -319,12 +349,12 @@ func build_shop_wings(parent: Node3D) -> Dictionary:
             var accent := _emissive(Color("#675b4b"), 0.3)
             stock[ids[i]] = accent
             _box(item, Vector3(-0.17, 0.64, item_z), Vector3(0.022, 0.027, 0.15), accent)
-            if side < 0:
-                _bevel_case(item, Vector3(0.12, 0.73, item_z), Vector3(0.27, 0.18, 0.22), 0.04, felt)
-                _bar(item, Vector3(0.08, 0.80, item_z - 0.07), Vector3(0.08, 0.80, item_z + 0.07), 0.02, brass)
-            else:
-                _bevel_case(item, Vector3(0.11, 0.70, item_z), Vector3(0.22, 0.09, 0.19), 0.03, steel)
-                _bar(item, Vector3(0.02, 0.72, item_z), Vector3(0.28, 0.91, item_z), 0.024, rubber)
+            _stock_model(item, str(ids[i]), Vector3(0.13, 0.63, item_z))
+        for y in [0.59, 1.02]:
+            _box(display, Vector3(0.18, y + 0.055, z - 0.47), Vector3(0.50, 0.016, 0.016), lamp)
+            _box(display, Vector3(0.18, y + 0.055, z + 0.47), Vector3(0.50, 0.016, 0.016), lamp)
+        for edge in [-0.49, 0.49]:
+            _box(display, Vector3(0.39, 0.98, z + edge), Vector3(0.065, 0.92, 0.035), brass)
         _label(display, "TRANSPORT" if side < 0 else "TOOLS", Vector3(-0.17, 1.12, z), -PI / 2.0, 0.0021)
     _bevel_case(display, Vector3(0.29, 1.58, 0), Vector3(0.42, 0.18, 3.32), 0.04, DARK_WOOD)
     _box(display, Vector3(0.055, 1.58, 0), Vector3(0.018, 0.065, 3.16), brass)
@@ -386,6 +416,20 @@ func build_sorter(parent: Node3D) -> Dictionary:
         _box(model, Vector3(0.0, 0.12, side * 0.64), Vector3(0.62, 0.024, 0.018), brass)
     _box(model, Vector3(0.512, -0.432, 0), Vector3(0.023, 0.055, 0.30), dark)
     _box(model, Vector3(0.531, -0.432, 0), Vector3(0.012, 0.025, 0.20), light_green)
+    # Analog control bank and mechanical service detail below the display.
+    for z in [-0.30, 0.0, 0.30]:
+        _dial(model, Vector3(0.522, -0.035, z), Color("#e1c38a"))
+    _box(model, Vector3(0.517, -0.365, -0.37), Vector3(0.025, 0.066, 0.16), brushed_black)
+    var vents: Array[Transform3D] = []
+    for i in range(9):
+        vents.append(Transform3D(Basis.IDENTITY, Vector3(0.536, -0.365, -0.432 + float(i) * 0.016)))
+    _batched_boxes(model, "AirIntakeSlots", vents, Vector3(0.012, 0.046, 0.006), steel)
+    for side in [-1.0, 1.0]:
+        var pipe_z := side * 0.58
+        _bar(model, Vector3(-0.42, -0.40, pipe_z), Vector3(-0.42, 0.25, pipe_z), 0.025, brass)
+        _bar(model, Vector3(-0.42, 0.25, pipe_z), Vector3(-0.20, 0.25, pipe_z), 0.025, brass)
+        for y in [-0.30, 0.12]:
+            _cylinder(model, Vector3(-0.42, y, pipe_z), 0.037, 0.030, steel)
     return {"rotor": rotor, "status": status}
 
 # The top automation tier is a visible retrofit on the existing cabinet.
@@ -415,6 +459,16 @@ func packaging_details(parent: Node3D) -> StandardMaterial3D:
     for i in range(4):
         var x := (float(i) - 1.5) * 0.28
         _box(parent, Vector3(x, 0.598, 0.215), Vector3(0.16, 0.016, 0.019), status)
+    # Real-looking rack press bridge, guide rails and actuator.
+    for x in [-0.61, 0.61]:
+        _bevel_case(parent, Vector3(x, 0.70, -0.12), Vector3(0.11, 0.30, 0.16), 0.02, brushed_black)
+        _bar(parent, Vector3(x, 0.59, -0.08), Vector3(x, 0.86, -0.08), 0.022, steel)
+    _bevel_case(parent, Vector3(0, 0.87, -0.12), Vector3(1.32, 0.12, 0.19), 0.025, frame)
+    _box(parent, Vector3(0, 0.87, -0.016), Vector3(1.13, 0.025, 0.012), brass)
+    for i in range(4):
+        var x := (float(i) - 1.5) * 0.28
+        _cylinder(parent, Vector3(x, 0.777, -0.12), 0.033, 0.09, steel)
+        _box(parent, Vector3(x, 0.727, -0.12), Vector3(0.17, 0.023, 0.11), brushed_black)
     return status
 
 func decorate_workspace(parent: Node3D) -> void:
@@ -518,5 +572,102 @@ func build_quality(parent: Node3D, cleaning: bool) -> Dictionary:
             _box(model, Vector3((float(i) - 2.0) * 0.13, 0.465, 0.015), Vector3(0.006, 0.002, 0.49), brushed)
         sweep = _box(model, Vector3(0, 0.469, -0.23), Vector3(0.72, 0.004, 0.018), active)
         sweep.name = "ScanSweep"
+    # Separate instrument and plumbing treatment for each workstation.
+    if cleaning:
+        for x in [-0.47, 0.47]:
+            _bar(model, Vector3(x, 0.46, -0.36), Vector3(x, 0.72, -0.36), 0.019, brass)
+            _bar(model, Vector3(x, 0.72, -0.36), Vector3(x * 0.62, 0.72, -0.36), 0.019, steel)
+        _bevel_case(model, Vector3(-0.44, 0.57, 0.20), Vector3(0.16, 0.18, 0.18), 0.02, enamel)
+        _dial(model, Vector3(-0.349, 0.58, 0.20), Color("#e6a961"))
+        for i in range(3):
+            _box(model, Vector3(-0.28 + float(i) * 0.06, 0.497, -0.33), Vector3(0.018, 0.035, 0.035), brass)
+    else:
+        for x in [-0.27, 0.27]:
+            _cylinder(model, Vector3(x, 0.748, -0.22), 0.048, 0.044, brushed_black)
+            _cylinder(model, Vector3(x, 0.722, -0.22), 0.033, 0.010, glass)
+        _bevel_case(model, Vector3(0.43, 0.57, 0.19), Vector3(0.18, 0.16, 0.20), 0.025, enamel)
+        _box(model, Vector3(0.43, 0.657, 0.19), Vector3(0.12, 0.008, 0.13), glass)
+        for i in range(3):
+            _box(model, Vector3(0.39 + float(i) * 0.04, 0.665, 0.19), Vector3(0.021, 0.007, 0.045), mint_signal if i < 2 else ruby_signal)
     sweep.hide()
     return {"root": model, "status": status, "active": active, "moving": moving, "sweep": sweep, "accent": accent}
+
+# Repeated micro-detail is rendered as one local batch, never as individual
+# shadow-casting nodes. Parent visibility still follows the existing station.
+func _batched_boxes(parent: Node3D, name: String, poses: Array[Transform3D], size: Vector3, material: Material) -> void:
+    var mesh := BoxMesh.new()
+    mesh.size = size
+    var mm := MultiMesh.new()
+    mm.transform_format = MultiMesh.TRANSFORM_3D
+    mm.mesh = mesh
+    mm.instance_count = poses.size()
+    for i in range(poses.size()):
+        mm.set_instance_transform(i, poses[i])
+    var instance := MultiMeshInstance3D.new()
+    instance.name = name
+    instance.multimesh = mm
+    instance.material_override = material
+    instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+    parent.add_child(instance)
+
+func _dial(parent: Node3D, at: Vector3, color: Color) -> void:
+    var bezel := _cylinder(parent, at, 0.045, 0.024, brass)
+    bezel.rotation.z = PI / 2.0
+    var face := _cylinder(parent, at + Vector3(0.016, 0, 0), 0.036, 0.010, ivory)
+    face.rotation.z = PI / 2.0
+    var needle := _box(parent, at + Vector3(0.023, 0.010, 0), Vector3(0.005, 0.040, 0.006), dark)
+    needle.rotation.x = -0.55
+    var dot := _cylinder(parent, at + Vector3(0.025, 0, 0), 0.007, 0.007, _material(color, 0.4))
+    dot.rotation.z = PI / 2.0
+
+func _stock_model(parent: Node3D, id: String, at: Vector3) -> void:
+    var model := Node3D.new()
+    model.position = at
+    model.name = "ProductModel"
+    parent.add_child(model)
+    match id:
+        "pouch":
+            _bevel_case(model, Vector3(0, 0.105, 0), Vector3(0.21, 0.20, 0.20), 0.055, felt)
+            _bevel_case(model, Vector3(0, 0.207, 0), Vector3(0.16, 0.035, 0.15), 0.025, DARK_WOOD)
+            _bar(model, Vector3(-0.075, 0.20, -0.07), Vector3(-0.075, 0.20, 0.07), 0.009, brass)
+            _box(model, Vector3(-0.108, 0.12, 0), Vector3(0.012, 0.048, 0.067), cream_enamel)
+        "basket", "cart":
+            _bevel_case(model, Vector3(0, 0.035, 0), Vector3(0.25, 0.06, 0.22), 0.025, DARK_WOOD)
+            for x in [-0.115, 0.115]:
+                _box(model, Vector3(x, 0.095, 0), Vector3(0.015, 0.10, 0.22), steel)
+            for z in [-0.10, 0.10]:
+                _box(model, Vector3(0, 0.095, z), Vector3(0.22, 0.10, 0.015), steel)
+            if id == "basket":
+                for z in [-0.065, 0.065]:
+                    _bar(model, Vector3(-0.09, 0.14, z), Vector3(-0.09, 0.24, z), 0.009, brass)
+                _bar(model, Vector3(-0.09, 0.24, -0.065), Vector3(-0.09, 0.24, 0.065), 0.012, brass)
+            else:
+                for x in [-0.09, 0.09]:
+                    for z in [-0.078, 0.078]:
+                        var wheel := _cylinder(model, Vector3(x, 0.018, z), 0.026, 0.016, rubber)
+                        wheel.rotation.x = PI / 2.0
+                _bar(model, Vector3(0.10, 0.11, 0), Vector3(0.15, 0.25, 0), 0.012, steel)
+                _bar(model, Vector3(0.15, 0.25, -0.07), Vector3(0.15, 0.25, 0.07), 0.015, rubber)
+        "scoop":
+            _box(model, Vector3(-0.045, 0.025, 0), Vector3(0.17, 0.025, 0.18), steel)
+            for z in [-0.085, 0.085]:
+                _box(model, Vector3(-0.045, 0.056, z), Vector3(0.17, 0.065, 0.012), steel)
+            _bar(model, Vector3(0.02, 0.045, 0), Vector3(0.15, 0.17, 0), 0.020, rubber)
+        _:
+            var industrial := id == "industrial_vacuum"
+            _bevel_case(model, Vector3(0.025, 0.10, 0), Vector3(0.20, 0.18 if industrial else 0.13, 0.19), 0.035, brushed_black)
+            _cylinder(model, Vector3(0.025, 0.19, 0), 0.055, 0.045, brass)
+            _bar(model, Vector3(-0.045, 0.10, 0), Vector3(-0.14, 0.04, 0), 0.028, rubber)
+            _box(model, Vector3(-0.145, 0.028, 0), Vector3(0.10, 0.035, 0.14), steel)
+            _box(model, Vector3(-0.081, 0.125, 0), Vector3(0.012, 0.025, 0.070), mint_signal)
+    _box(model, Vector3(0, 0.005, 0), Vector3(0.31, 0.016, 0.235), dark)
+
+func returns_details(parent: Node3D) -> void:
+    var enamel := _material(Color("#592d38"), 0.43, 0.30)
+    _bevel_case(parent, Vector3(0, -0.08, 0.40), Vector3(1.23, 0.56, 0.060), 0.04, enamel)
+    for x in [-0.33, 0.33]:
+        _box(parent, Vector3(x, -0.10, 0.439), Vector3(0.50, 0.37, 0.017), dark)
+        _box(parent, Vector3(x, -0.10, 0.452), Vector3(0.45, 0.31, 0.012), enamel)
+        _bar(parent, Vector3(x - 0.12, 0.01, 0.468), Vector3(x + 0.12, 0.01, 0.468), 0.013, brass)
+    _box(parent, Vector3(0, 0.69, -0.27), Vector3(1.12, 0.17, 0.11), brushed_black)
+    _box(parent, Vector3(0, 0.69, -0.204), Vector3(0.94, 0.025, 0.012), ruby_signal)
