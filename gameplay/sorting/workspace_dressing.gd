@@ -287,6 +287,40 @@ func build_shop(parent: Node3D) -> void:
     for i in range(5):
         _box(model, Vector3(-0.20, 0.476, -0.40 + float(i) * 0.034), Vector3(0.16, 0.002, 0.006), dark)
 
+# Separate product display bays flank the checkout. All are visual
+# parts of the existing single Equipment interaction body.
+func build_shop_wings(parent: Node3D) -> Dictionary:
+    var display := Node3D.new()
+    display.name = "EquipmentShowroom"
+    parent.add_child(display)
+    var stock: Dictionary = {}
+    for side in [-1.0, 1.0]:
+        var z: float = float(side) * 1.12
+        _bevel_case(display, Vector3(0, -0.10, z), Vector3(1.07, 0.78, 1.03), 0.06, DARK_WOOD)
+        _bevel_case(display, Vector3(0, 0.411, z), Vector3(1.12, 0.072, 1.04), 0.05, wood)
+        _box(display, Vector3(0.46, 0.91, z), Vector3(0.12, 1.07, 1.02), VENEER)
+        _box(display, Vector3(0.37, 1.45, z), Vector3(0.29, 0.07, 1.03), brass)
+        for y in [0.59, 1.02]:
+            _box(display, Vector3(0.17, y, z), Vector3(0.60, 0.045, 0.96), wood)
+            _box(display, Vector3(-0.145, y, z), Vector3(0.025, 0.025, 0.96), brass)
+        _cabinet_plate(display, -0.542, -0.06, z, 0.83, 0.55, -1.0)
+        var ids := ["pouch", "basket", "cart"] if side < 0 else ["scoop", "vacuum", "industrial_vacuum"]
+        for i in range(ids.size()):
+            var item_z := z + (float(i) - 1.0) * 0.27
+            var accent := _emissive(Color("#675b4b"), 0.3)
+            stock[ids[i]] = accent
+            _box(display, Vector3(-0.17, 0.64, item_z), Vector3(0.022, 0.027, 0.15), accent)
+            if side < 0:
+                _bevel_case(display, Vector3(0.12, 0.73, item_z), Vector3(0.27, 0.18, 0.22), 0.04, felt)
+                _bar(display, Vector3(0.08, 0.80, item_z - 0.07), Vector3(0.08, 0.80, item_z + 0.07), 0.02, brass)
+            else:
+                _bevel_case(display, Vector3(0.11, 0.70, item_z), Vector3(0.22, 0.09, 0.19), 0.03, steel)
+                _bar(display, Vector3(0.02, 0.72, item_z), Vector3(0.28, 0.91, item_z), 0.024, rubber)
+        _label(display, "TRANSPORT" if side < 0 else "TOOLS", Vector3(-0.17, 1.12, z), -PI / 2.0, 0.0021)
+    _bevel_case(display, Vector3(0.29, 1.58, 0), Vector3(0.42, 0.18, 3.32), 0.04, DARK_WOOD)
+    _box(display, Vector3(0.055, 1.58, 0), Vector3(0.018, 0.065, 3.16), brass)
+    return stock
+
 func build_sorter(parent: Node3D) -> Dictionary:
     var model := Node3D.new()
     model.name = "ChipSorterModel"
@@ -381,7 +415,7 @@ func decorate_workspace(parent: Node3D) -> void:
     group.name = "ServiceDressing"
     parent.add_child(group)
     for side in [-1.0, 1.0]:
-        var at := Vector3(side * 4.93, 0.0, 11.9)
+        var at := Vector3(side * 4.93, 0.0, -0.85)
         var cart := Node3D.new()
         cart.position = at
         cart.name = "ServiceCart"

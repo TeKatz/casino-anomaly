@@ -303,12 +303,23 @@ func _run() -> void:
         return
     var large_career := State.new()
     large_career.start_expanded_career()
-    if large_career.batch_size() != State.MAX_BATCH or large_career.shift_total() != 2400 or large_career.kinds.size() != State.MAX_BATCH:
+    if large_career.batch_size() != State.MAX_BATCH or large_career.shift_total() != 4800 or large_career.kinds.size() != State.MAX_BATCH:
         _fail("Large career does not spawn the full first delivery")
         return
     var restored_large := State.new()
     if not restored_large.restore(JSON.parse_string(JSON.stringify(large_career.snapshot()))) or restored_large.kinds != large_career.kinds:
         _fail("Expanded career save round-trip failed")
+        return
+    var part_one := State.new()
+    part_one.start_expanded_career()
+    part_one.mega_schedule_after = State.LEGACY_SCHEDULE
+    part_one.call("_reset_batch")
+    var part_one_data := part_one.snapshot()
+    part_one_data["schema"] = 5
+    part_one_data.erase("mega_schedule_after")
+    var part_one_migrated := State.new()
+    if not part_one_migrated.restore(part_one_data) or part_one_migrated.kinds != part_one.kinds or part_one_migrated.batch_size() != State.EXPANDED_BATCH:
+        _fail("Part one save migration changed active delivery")
         return
     var expanded := State.new()
     expanded.shift = 18
@@ -326,7 +337,7 @@ func _run() -> void:
     old_v3["schema"] = 3
     old_v3.erase("expansion_after")
     var migration := State.new()
-    if not migration.restore(old_v3) or migration.snapshot()["schema"] != 5 or migration.expansion_after != 12:
+    if not migration.restore(old_v3) or migration.snapshot()["schema"] != 6 or migration.expansion_after != 12:
         _fail("V3 expansion migration failed")
         return
     # A real v3 late-career snapshot retains its old delivery size and IDs.
@@ -485,9 +496,22 @@ func _run() -> void:
     var bins: Array = scene.get("bins")
     var field = scene.get("field")
     var groups: Dictionary = scene.get("source_groups")
-    if chips.size() != State.MAX_BATCH or bins.size() != State.VALUES.size() or field.batch_count != State.VALUES.size() * 4 or groups["floor"].size() != 840 or groups["upper_floor"].size() != 1200 or groups.has("crate_0") or groups.has("crate_1") or groups["table_0"].size() != 120 or workspace.get_node_or_null("IntakeCrate_0") != null or workspace.get_node_or_null("IntakeCrate_1") != null:
+    if chips.size() != State.MAX_BATCH or bins.size() != State.VALUES.size() or field.batch_count != State.VALUES.size() * 4 or groups["floor"].size() != 840 or groups["upper_floor"].size() != 1200 or groups["upper_west"].size() != 1200 or groups["upper_annex"].size() != 1200 or groups.has("crate_0") or groups.has("crate_1") or groups["table_0"].size() != 120 or workspace.get_node_or_null("IntakeCrate_0") != null or workspace.get_node_or_null("IntakeCrate_1") != null:
         _fail("Physical chip/tray count wrong")
         return
+    if workspace.get_node_or_null("UpperWorkshop/AnnexFloor") == null or workspace.get_node_or_null("EquipmentDesk/EquipmentShowroom") == null or hall.has_node("Decor/Plant_01") or hall.has_node("ModelInteriors/BustPedestal_01"):
+        _fail("Expanded workshop or intake clearance missing")
+        return
+    for source_index in range(3):
+        var source_table := workspace.get_node("SourceTable_%02d" % (source_index + 1)) as Node3D
+        if not is_equal_approx(source_table.position.z, ChipLayout.REAR_TABLE_Z) or not is_equal_approx(source_table.rotation.y, PI / 2.0):
+            _fail("Intake tables block stair access")
+            return
+        for chip_index in range(source_index * 120, (source_index + 1) * 120):
+            var local_point: Vector3 = source_table.to_local(chips[chip_index].global_position)
+            if absf(local_point.x) > 0.46 or absf(local_point.z) > 1.42:
+                _fail("Relocated chip outside intake table")
+                return
     var groups_by_career: Dictionary = scene.get("career_groups")
     var gates: Dictionary = scene.get("career_gates")
     var locked_sorter: StaticBody3D = scene.get("sorter_body")

@@ -79,34 +79,65 @@ func build(scene) -> void:
         _solid(scene, root, Vector3(-9.1, 3.0, z), Vector3(6.3, 6.0, 0.18), wall, "StairEnclosure")
         _pipe(root, Vector3(STAIR_RIGHT, 0.92, z - float(side) * 0.13), Vector3(STAIR_LEFT, TOP + 0.92, z - float(side) * 0.13), 0.045, brass)
     _solid(scene, root, Vector3(-9.10, 6.20, STAIR_Z), Vector3(6.3, 0.20, 2.65), CEILING, "StairCeiling")
-    _solid(scene, root, Vector3(-17.15, TOP - 0.15, 7.0), Vector3(9.8, 0.30, 12.0), FLOOR, "UpperFloor")
-    _solid(scene, root, Vector3(-17.15, 6.55, 7.0), Vector3(10.2, 0.20, 12.4), CEILING, "UpperCeiling")
-    _solid(scene, root, Vector3(-22.12, 4.85, 7.0), Vector3(0.24, 3.30, 12.2), wall, "UpperWestWall")
-    for z in [0.90, 13.10]:
-        _solid(scene, root, Vector3(-17.15, 4.85, z), Vector3(10.2, 3.30, 0.24), wall, "UpperEndWall")
+    # Main gallery and a perpendicular annex: separate slabs meet at
+    # their edges, never with coincident top faces.
+    _solid(scene, root, Vector3(-23.15, TOP - 0.15, 7.0), Vector3(21.8, 0.30, 12.0), FLOOR, "UpperFloor")
+    _solid(scene, root, Vector3(-28.9, TOP - 0.15, 16.5), Vector3(10.3, 0.30, 7.0), FLOOR, "AnnexFloor")
+    _solid(scene, root, Vector3(-23.15, 6.80, 7.0), Vector3(22.0, 0.20, 12.2), CEILING, "UpperCeiling")
+    _solid(scene, root, Vector3(-28.9, 6.80, 16.6), Vector3(10.5, 0.20, 7.0), CEILING, "AnnexCeiling")
+    _solid(scene, root, Vector3(-34.17, 4.95, 10.5), Vector3(0.24, 3.5, 19.2), wall, "UpperWestWall")
+    _solid(scene, root, Vector3(-23.15, 4.95, 0.88), Vector3(22.0, 3.5, 0.24), wall, "UpperNorthWall")
+    _solid(scene, root, Vector3(-18.05, 4.95, 13.12), Vector3(11.7, 3.5, 0.24), wall, "GallerySouthWall")
+    _solid(scene, root, Vector3(-23.63, 4.95, 16.56), Vector3(0.24, 3.5, 7.12), wall, "AnnexEastWall")
+    _solid(scene, root, Vector3(-28.9, 4.95, 20.12), Vector3(10.5, 3.5, 0.24), wall, "AnnexEndWall")
     for segment in [Vector2(1.0, stair_min), Vector2(stair_max, 13.0)]:
         var depth: float = segment.y - segment.x
-        _solid(scene, root, Vector3(-12.15, 4.85, (segment.x + segment.y) * 0.5), Vector3(0.24, 3.30, depth), wall, "UpperEastWall")
-    for z in [1.10, 12.90]:
-        scene._box(root, Vector3(-17.15, 3.72, z), Vector3(9.65, 1.04, 0.10), panel)
-        scene._box(root, Vector3(-17.15, 4.27, z), Vector3(9.65, 0.035, 0.13), brass)
-    scene._box(root, Vector3(-21.96, 3.72, 7), Vector3(0.10, 1.04, 11.6), panel)
-    for x in [-19.8, -15.0]:
+        _solid(scene, root, Vector3(-12.15, 4.95, (segment.x + segment.y) * 0.5), Vector3(0.24, 3.5, depth), wall, "UpperEastWall")
+    # Open three-bay colonnade separates the intake gallery from the
+    # bulk hall. Columns sit in the dedicated circulation strip.
+    for z in [1.32, 7.65, 12.68]:
+        _solid(scene, root, Vector3(-23.1, 4.95, z), Vector3(0.48, 3.5, 0.48), dark, "GalleryPier")
+        scene._box(root, Vector3(-23.1, 3.36, z), Vector3(0.69, 0.24, 0.69), wood)
+        scene._box(root, Vector3(-23.1, 6.48, z), Vector3(0.73, 0.15, 0.73), brass)
+    scene._box(root, Vector3(-23.1, 6.52, 7.0), Vector3(0.62, 0.35, 11.6), dark)
+    for x in [-32.8, -24.9]:
+        _solid(scene, root, Vector3(x, 4.95, 13.15), Vector3(0.50, 3.5, 0.50), dark, "AnnexPortalPier")
+        scene._box(root, Vector3(x, 6.42, 13.15), Vector3(0.68, 0.16, 0.68), brass)
+    scene._box(root, Vector3(-28.85, 6.45, 13.15), Vector3(8.35, 0.48, 0.55), wood)
+    # Continuous low wall panels and contrasting ceiling coffers.
+    scene._box(root, Vector3(-34.00, 3.73, 10.5), Vector3(0.10, 1.04, 19.0), panel)
+    scene._box(root, Vector3(-33.94, 4.27, 10.5), Vector3(0.045, 0.035, 19.0), brass)
+    scene._box(root, Vector3(-23.15, 3.73, 1.05), Vector3(21.6, 1.04, 0.10), panel)
+    scene._box(root, Vector3(-28.9, 3.73, 19.95), Vector3(10.2, 1.04, 0.10), panel)
+    for x in [-32.0, -28.0, -18.0, -14.0]:
+        scene._box(root, Vector3(x, 6.58, 7.0), Vector3(0.20, 0.24, 11.8), wood)
         for z in [3.0, 10.5]:
-            var lamp := OmniLight3D.new()
-            lamp.position = Vector3(x, 5.65, z)
-            lamp.light_color = Color("#ffe1b4")
-            lamp.light_energy = 1.6
-            lamp.omni_range = 6.0
-            root.add_child(lamp)
-            scene.dressing.task_fixture(root, Vector3(x, 5.65, z))
-    scene._plate(root, Loc.t("sorting.upper.floor", scene), Vector3(-21.94, 4.90, 8.5), PI / 2.0, Vector2(2.4, 0.28))
+            _lamp(scene, root, Vector3(x, 5.85, z))
+    for x in [-31.5, -26.0]:
+        _lamp(scene, root, Vector3(x, 5.85, 17.0))
     scene._plate(root, Loc.t("sorting.upper.floor", scene), Vector3(-5.91, 3.55, STAIR_Z), PI / 2.0, Vector2(1.8, 0.25))
-    # Upper work area stays open; low perimeter benches do not overlap chip positions.
+    scene._plate(root, Loc.t("sorting.upper.bulk", scene), Vector3(-23.42, 6.24, 7.0), -PI / 2.0, Vector2(2.40, 0.26))
+    scene._plate(root, Loc.t("sorting.upper.annex", scene), Vector3(-28.85, 6.20, 12.85), PI, Vector2(2.5, 0.28))
+    # Work surfaces are outside all three deterministic spill rectangles.
     for z in [2.4, 11.7]:
         var bench := _solid(scene, root, Vector3(-19.0, 3.64, z), Vector3(3.0, 0.88, 0.85), dark, "UpperSupplyBench")
         scene._box(bench, Vector3(0, 0.46, 0), Vector3(3.1, 0.07, 0.94), wood)
         scene._box(bench, Vector3(0, 0.51, 0), Vector3(2.9, 0.025, 0.77), scene.felt)
+    for x in [-32.5, -28.5]:
+        var cabinet := _solid(scene, root, Vector3(x, 3.66, 10.8), Vector3(2.8, 0.92, 0.75), dark, "BulkStorage")
+        scene._box(cabinet, Vector3(0, 0.48, 0), Vector3(2.9, 0.06, 0.84), wood)
+        for drawer in range(3):
+            scene._box(cabinet, Vector3((float(drawer) - 1.0) * 0.85, 0.08, -0.39), Vector3(0.76, 0.48, 0.035), panel)
+            scene._box(cabinet, Vector3((float(drawer) - 1.0) * 0.85, 0.21, -0.42), Vector3(0.26, 0.035, 0.035), brass)
+
+func _lamp(scene, root: Node3D, at: Vector3) -> void:
+    var lamp := OmniLight3D.new()
+    lamp.position = at
+    lamp.light_color = Color("#ffe1b4")
+    lamp.light_energy = 1.55
+    lamp.omni_range = 6.0
+    root.add_child(lamp)
+    scene.dressing.task_fixture(root, at)
 
 func build_feed(scene) -> Dictionary:
     var root := Node3D.new()

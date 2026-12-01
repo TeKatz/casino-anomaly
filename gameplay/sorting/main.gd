@@ -183,6 +183,12 @@ var feed_body: StaticBody3D
 var feed_label: Label3D
 var contract_summary: Label
 var service_jobs: Dictionary = {}
+var shop_filter := 0
+var shop_filter_buttons: Array[Button] = []
+var shop_category_summary: Dictionary = {}
+var shop_unlock_bars: Dictionary = {}
+var shop_empty: Dictionary = {}
+var store_stock: Dictionary = {}
 
 func _ready() -> void:
     state.start_expanded_career()
@@ -229,6 +235,7 @@ func _ready() -> void:
     source_shape.radius = 0.070
     source_shape.height = 0.042
     add_child(sfx)
+    _clear_sorting_intake_props()
     _build_partition()
     upper.build(self)
     _build_stations()
@@ -366,6 +373,12 @@ func _sync_career_world() -> void:
         bins[k].visible = state.quota(k) > 0
         bins[k].collision_layer = 2 if bins[k].visible else 0
 
+func _clear_sorting_intake_props() -> void:
+    for path in ["ModelInteriors/MarbleBust_01", "ModelInteriors/BustPedestal_01", "Decor/Plant_00", "Decor/Plant_01", "CasinoAtmosphere/BustHighlight"]:
+        var node := hall.get_node_or_null(path)
+        if node != null:
+            node.free()
+
 func _build_partition() -> void:
     var wall_body := _body(work, Vector3(CUT_X, 3.0, -6.5), Vector3(0.35, 6.0, 13.4))
     wall_body.name = "WestWingPartition"
@@ -418,17 +431,19 @@ func _spawn_chip(at: Vector3, yaw: float, surface: String) -> void:
 func _build_stations() -> void:
     var layout := ChipLayout.poses(state.shift, state.wave, SOURCE_Z, true)
     for station in range(SOURCE_Z.size()):
-        var z_center: float = SOURCE_Z[station]
-        var source := _bench(Vector3(-3.55, 0.47, z_center))
+        var table_x: float = ChipLayout.REAR_TABLE_X[station]
+        var source := _bench(Vector3(table_x, 0.47, ChipLayout.REAR_TABLE_Z))
+        source.rotation.y = PI / 2.0
         source.name = "SourceTable_%02d" % (station + 1)
         _bench_plate(source, "%s %02d" % [Loc.t("sorting.source", self), station + 1], 1.0)
-        _work_light(-3.55, z_center)
+        _work_light(table_x, ChipLayout.REAR_TABLE_Z)
         for local_id in range(120):
             var pose: Transform3D = layout[station * 120 + local_id]
             _spawn_chip(pose.origin, pose.basis.get_euler().y, "table_%d" % station)
     for id in range(360, layout.size()):
         var pose: Transform3D = layout[id]
-        _spawn_chip(pose.origin, pose.basis.get_euler().y, "floor" if id < State.TOTAL else "upper_floor")
+        var surface := "floor" if id < State.TOTAL else ("upper_floor" if id < State.EXPANDED_BATCH else ("upper_west" if id < 3600 else "upper_annex"))
+        _spawn_chip(pose.origin, pose.basis.get_euler().y, surface)
     assert(chips.size() == State.MAX_BATCH)
 
 
@@ -528,12 +543,15 @@ func _sync_special_marker(id: int, available: bool) -> void:
         marker.visible = available
 
 func _build_equipment() -> void:
-    var shop := _body(work, Vector3(3.55, 0.61, 0.75), Vector3(1.05, 1.22, 1.24), 3)
+    var shop := _body(work, Vector3(-4.10, 0.61, 4.35), Vector3(1.20, 1.22, 3.36), 3)
     shop.name = "EquipmentDesk"
+    shop.rotation.y = PI
     shop.set_meta("sorting_shop", true)
     shop_body = shop
     dressing.build_shop(shop)
-    _plate(shop, Loc.t("sorting.shop", self), Vector3(-0.53, 0.25, 0), -PI / 2.0, Vector2(1.04, 0.17))
+    store_stock = dressing.build_shop_wings(shop)
+    _plate(shop, Loc.t("sorting.shop", self), Vector3(-0.63, 1.48, 0), -PI / 2.0, Vector2(2.65, 0.30))
+    _work_light(-4.10, 4.35)
 
     var first := work.get_child_count()
     var machine := _body(work, Vector3(-5.10, 0.66, 1.22), Vector3(1.10, 1.56, 1.40), 3)
@@ -571,7 +589,6 @@ func _build_equipment() -> void:
     machine_light.position = Vector3(0.65, 0.41, 0)
     machine_light.omni_range = 1.25
     machine.add_child(machine_light)
-    _work_light(3.55, 0.75)
     _work_light(-5.10, 1.22)
     _group_station("sorter", first, Vector3.ZERO)
 
@@ -992,13 +1009,28 @@ func _build_shop(root: Control) -> void:
         career_steps.append(title)
         career_step_bars.append(UI.progress(column, int(quest["target"]), Color("#77bfa0")))
     UI.label(career_page, Loc.t("sorting.career.guide", self), 12, UI.MUTED).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    UI.divider(nav)
+    UI.label(nav, Loc.t("sorting.shop.equipment_section", self), 12, UI.GOLD)
     for category in ["Transport", "Collection", "Automation", "Services", "Workspace", "Cosmetics"]:
         var page := _shop_page(category, Loc.t("sorting.content.category." + category, self), "settings", nav)
         shop_category_tabs[category] = shop_pages[category]
-        UI.label(page, Loc.t("sorting.content.category." + category, self), 22, UI.GOLD)
-        UI.label(page, Loc.t("sorting.ui.catalog_hint", self), 12, UI.MUTED).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+        var category_header := UI.hud_panel(page, 12)
+        var category_column := UI.column(category_header, 5)
+        UI.label(category_column, Loc.t("sorting.content.category." + category, self), 23, UI.GOLD)
+        shop_category_summary[category] = UI.label(category_column, "", 13, UI.PALE)
+        var filter_row := UI.row(category_column, 6)
+        for filter_index in range(3):
+            var filter_button := UI.button(filter_row, Loc.t("sorting.shop.filter.%d" % filter_index, self), "settings", _set_shop_filter.bind(filter_index))
+            filter_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+            filter_button.custom_minimum_size.y = 34
+            filter_button.add_theme_font_size_override("font_size", 12)
+            filter_button.set_meta("catalog_filter", filter_index)
+            shop_filter_buttons.append(filter_button)
+        var empty := UI.label(page, Loc.t("sorting.shop.empty", self), 14, UI.MUTED)
+        empty.hide()
+        shop_empty[category] = empty
         var grid := GridContainer.new()
-        grid.columns = 2
+        grid.columns = 1
         grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
         grid.add_theme_constant_override("h_separation", 10)
         grid.add_theme_constant_override("v_separation", 8)
@@ -1010,18 +1042,25 @@ func _build_shop(root: Control) -> void:
             var card := UI.panel(grid, false, 8)
             shop_cards[id] = card
             card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-            var content := UI.column(card, 6)
-            content.custom_minimum_size.x = 248
-            UI.label(content, Loc.t("sorting.content.name." + str(id), self), 16).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-            var description := UI.label(content, Loc.t("sorting.content.desc." + str(id), self), 13, UI.MUTED)
+            var content := UI.row(card, 12)
+            UI.icon(content, "settings", UI.GOLD, 29)
+            var details := UI.column(content, 4)
+            details.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+            details.custom_minimum_size.x = 260
+            UI.label(details, Loc.t("sorting.content.name." + str(id), self), 17).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+            var description := UI.label(details, Loc.t("sorting.content.desc." + str(id), self), 13, UI.MUTED)
             description.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-            description.size_flags_vertical = Control.SIZE_EXPAND_FILL
-            UI.divider(content)
-            shop_status[id] = UI.label(content, "", 12, UI.MUTED)
+            shop_status[id] = UI.label(details, "", 12, UI.MUTED)
             shop_status[id].autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-            var button := UI.button(content, "", "install", _buy.bind(str(id)), "green")
-            button.custom_minimum_size.y = 36
+            shop_unlock_bars[id] = UI.progress(details, maxi(1, state.unlock_work(str(id))), Color("#d2b779"))
+            var actions := UI.column(content, 5)
+            actions.custom_minimum_size.x = 155
+            UI.label(actions, "%d CR" % int(spec["cost"]), 15, UI.GOLD)
+            var button := UI.button(actions, "", "install", _buy.bind(str(id)), "green")
+            button.custom_minimum_size.y = 38
             shop_buttons[id] = button
+    UI.divider(nav)
+    UI.label(nav, Loc.t("sorting.shop.records_section", self), 12, UI.GOLD)
     var jobs := _shop_page("contracts", Loc.t("sorting.content.contracts", self), "credits", nav)
     shop_jobs_tab = shop_pages["contracts"]
     UI.label(jobs, Loc.t("sorting.content.contract.subtitle", self), 18, UI.GOLD).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -1125,6 +1164,10 @@ func _claim_contract(index: int) -> void:
         _show_shop_notice(Loc.t("sorting.ui.contract_claimed", self))
         Motion.pulse(contract_rows[index], Color(1.20, 1.35, 1.16))
 
+func _set_shop_filter(value: int) -> void:
+    shop_filter = value
+    _refresh_shop()
+
 func _refresh_shop() -> void:
     _refresh_career_shop()
     shop_summary.text = Loc.t("sorting.content.summary", self) % [state.staff_level(), Loc.t("sorting.content.rank." + state.staff_rank(), self), Loc.t("sorting.content.shift." + state.shift_type(), self), state.shift_total()]
@@ -1169,6 +1212,10 @@ func _refresh_shop() -> void:
         var requirement: String = spec["requires"]
         button.text = Loc.t("sorting.purchase", self) % int(spec["cost"])
         button.disabled = not state.can_buy(str(id))
+        var meter: ProgressBar = shop_unlock_bars[id]
+        var goal_work := state.unlock_work(str(id))
+        meter.visible = not state.upgrades.has(id) and not state.upgrade_milestone_met(str(id)) and goal_work > 0
+        Motion.range_to(meter, maxi(1, goal_work), mini(goal_work, state.manual_total + state.machine_total))
         if state.upgrades.has(id):
             button.text = Loc.t("sorting.owned", self)
             status.text = Loc.t("sorting.active", self)
@@ -1206,6 +1253,7 @@ func _set_shop(value: bool) -> void:
     player.call("set_interaction_locked", value)
     Input.mouse_mode = Input.MOUSE_MODE_VISIBLE if value else Input.MOUSE_MODE_CAPTURED
     if value:
+        shop_filter = 0
         last_shop_page = -1
         career_tabs.current_tab = 0
         _refresh_shop()
@@ -1814,6 +1862,10 @@ func _refresh_hud() -> void:
     trophy_label.text = Loc.t("sorting.plate.collection", self) % state.collectibles_total
     for i in range(trophy_chips.size()):
         trophy_chips[i].visible = i < state.collectibles_total
+    for stock_id in store_stock:
+        var light: StandardMaterial3D = store_stock[stock_id]
+        light.emission = Color("#75c899") if state.upgrades.has(stock_id) else (Color("#d4ac6c") if state.can_buy(str(stock_id)) else Color("#675b4b"))
+        light.emission_energy_multiplier = 0.85 if state.upgrades.has(stock_id) else 0.30
     if state.upgrades.has("gravity_feed"):
         feed_label.text = "%s\n%d / %d" % [Loc.t("sorting.upper.chute", self), state.queued.size(), state.sorter_capacity()]
     if state.upgrades.has("sorter"):
@@ -1898,15 +1950,32 @@ func _refresh_career_shop() -> void:
         bar.visible = step_index == index
         Motion.range_to(bar, int(step["target"]), done)
     var available_categories: Dictionary = {}
+    var counts_by_category: Dictionary = {}
+    for category in shop_category_tabs:
+        counts_by_category[category] = [0, 0, 0, 0]
     for id in State.UPGRADES:
         var card: Control = shop_cards[id]
-        # Show upcoming upgrades once their prerequisite is owned, so milestones are discoverable.
         var spec: Dictionary = State.UPGRADES[id]
         var prerequisite := str(spec["requires"])
-        card.visible = state.upgrade_introduced(str(id)) or (not prerequisite.is_empty() and state.upgrades.has(prerequisite))
-        if card.visible:
-            available_categories[State.UPGRADES[id]["category"]] = true
+        var known := state.upgrade_introduced(str(id)) or (not prerequisite.is_empty() and state.upgrades.has(prerequisite))
+        var owned := state.upgrades.has(id)
+        var can_purchase := state.can_buy(str(id))
+        var tally: Array = counts_by_category[spec["category"]]
+        tally[0] += 1
+        tally[1] += 1 if owned else 0
+        tally[2] += 1 if can_purchase else 0
+        card.visible = known and (shop_filter == 0 or (shop_filter == 1 and not owned) or (shop_filter == 2 and owned))
+        tally[3] += 1 if card.visible else 0
+        if known:
+            available_categories[spec["category"]] = true
+    for filter_button in shop_filter_buttons:
+        filter_button.call("set_accent", "gold", int(filter_button.get_meta("catalog_filter")) == shop_filter)
     for category in shop_category_tabs:
+        var tally: Array = counts_by_category[category]
+        var summary: Label = shop_category_summary[category]
+        summary.text = Loc.t("sorting.shop.category_summary", self) % [tally[1], tally[0], tally[2]]
+        var empty: Label = shop_empty[category]
+        empty.visible = tally[3] == 0
         var tab: Control = shop_category_tabs[category]
         var available := available_categories.has(category)
         career_tabs.set_tab_hidden(career_tabs.get_tab_idx_from_control(tab), not available)

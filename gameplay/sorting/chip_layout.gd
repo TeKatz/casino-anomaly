@@ -3,6 +3,8 @@ extends RefCounted
 ## Chips stay flat, separated, and individually selectable.
 const State = preload("res://gameplay/sorting/state.gd")
 const GAP := 0.145
+const REAR_TABLE_X := [-3.60, 0.0, 3.60]
+const REAR_TABLE_Z := 12.60
 
 static func _shuffle(points: Array[Vector3], rng: RandomNumberGenerator) -> void:
     for i in range(points.size() - 1, 0, -1):
@@ -75,9 +77,13 @@ static func poses(shift: int, wave: int, source_z: Array, expanded: bool = false
     var rng := RandomNumberGenerator.new()
     rng.seed = State.BATCH_SEED + 9137 + shift * 7919 + wave * 104729
     var output: Array[Transform3D] = []
-    for center in source_z:
-        for point in table_points(float(center), rng):
-            output.append(Transform3D(Basis(Vector3.UP, rng.randf_range(-PI, PI)), point))
+    for station in range(source_z.size()):
+        var center := float(source_z[station])
+        for point in table_points(center, rng):
+            var at := point
+            if expanded:
+                at = Vector3(float(REAR_TABLE_X[station]) + point.z - center, point.y, REAR_TABLE_Z - (point.x + 3.55))
+            output.append(Transform3D(Basis(Vector3.UP, rng.randf_range(-PI, PI)), at))
     for point in floor_points(rng):
         output.append(Transform3D(Basis(Vector3.UP, rng.randf_range(-PI, PI)), point))
     if expanded:
@@ -88,4 +94,14 @@ static func poses(shift: int, wave: int, source_z: Array, expanded: bool = false
         _shuffle(upper, rng)
         for point in upper:
             output.append(Transform3D(Basis(Vector3.UP, rng.randf_range(-PI, PI)), point))
+        # Two separate spill bays. Keep their access aisles clear and preserve
+        # the previous 2400 IDs for migrated deliveries.
+        for bay in [Vector2(-32.8, 2.2), Vector2(-32.8, 14.0)]:
+            var points: Array[Vector3] = []
+            for row in range(30):
+                for col in range(40):
+                    points.append(Vector3(bay.x + float(col) * 0.17 + rng.randf_range(-0.012, 0.012), 3.225, bay.y + float(row) * 0.17 + rng.randf_range(-0.012, 0.012)))
+            _shuffle(points, rng)
+            for point in points:
+                output.append(Transform3D(Basis(Vector3.UP, rng.randf_range(-PI, PI)), point))
     return output
