@@ -85,7 +85,17 @@ const UPGRADES := {
     "cleaner_pro": {"cost":12500,"requires":"cleaner_plus","shift":1,"work":24000,"category":"Services","name":"Ultrasonic Retrofit","desc":"Clean full hand much faster; +3 CR per dirty chip"},
     "inspection_pro": {"cost":14500,"requires":"inspection_plus","shift":1,"work":30000,"category":"Services","name":"Optical Scan Array","desc":"Inspect full hand much faster; +3 CR per suspect chip"},
     "returns_pro": {"cost":11000,"requires":"inspection_pro","shift":1,"work":40000,"category":"Services","name":"Bulk Returns","desc":"Process full hand; +4 CR per damaged or foreign chip"},
-    "packaging_pro": {"cost":12000,"requires":"packaging_plus","shift":1,"work":28000,"category":"Services","name":"Rack Press","desc":"Pack every ready rack; +20 CR per rack"}
+    "packaging_pro": {"cost":12000,"requires":"packaging_plus","shift":1,"work":28000,"category":"Services","name":"Rack Press","desc":"Pack every ready rack; +20 CR per rack"},
+    "selective_collector": {"cost":90000,"requires":"collector_elite","shift":1,"work":200000,"category":"Collection","name":"Selective Collection","desc":"Switch between bulk pickup and matching denomination / service pickup."},
+    "prewash_module": {"cost":120000,"requires":"sorter_pro","shift":1,"work":320000,"category":"Automation","name":"Inline Prewash","desc":"Clean dirty chips during sorting; no separate cleaning trip."},
+    "audit_module": {"cost":160000,"requires":"precision_scanner","shift":1,"work":480000,"category":"Automation","name":"Authentication Gate","desc":"Authenticate unknown chips and eject counterfeits automatically."},
+    "reclaim_module": {"cost":225000,"requires":"sorter_elite","shift":1,"work":750000,"category":"Automation","name":"Rejection Chute","desc":"Process damaged and foreign chips through the sorter."},
+    "cleaner_lab": {"cost":95000,"requires":"cleaner_pro","shift":1,"work":185000,"category":"Cleaning","name":"Adaptive Wash","desc":"Heavy cleaning loads process in half the time."},
+    "inspection_lab": {"cost":110000,"requires":"inspection_pro","shift":1,"work":225000,"category":"Inspection","name":"Spectral Analysis","desc":"Inspection cycles are twice as fast; premium audit pay."},
+    "dispatch_line": {"cost":180000,"requires":"packaging_pro","shift":1,"work":400000,"category":"Packaging","name":"Dispatch Conveyor","desc":"Automatically packs ready racks during ongoing sorting."},
+    "crate_seal": {"cost":260000,"requires":"dispatch_line","shift":1,"work":900000,"category":"Packaging","name":"Certified Crates","desc":"Every ten packed racks earn an additional 200 CR."},
+    "premium_service": {"cost":300000,"requires":"contract_bonus_plus","shift":1,"work":600000,"category":"Services","name":"Executive Contract","desc":"Specialized shift contracts pay an additional 1,000 CR."},
+    "showroom_finish": {"cost":350000,"requires":"premium_trim","shift":1,"work":1000000,"category":"Cosmetics","name":"Signature Workshop","desc":"Cool showroom lighting and platinum tray accents."}
 }
 const RANKS := ["Trainee", "Casino Attendant", "Sorting Specialist", "Floor Supervisor", "Operations Manager", "Casino Director", "Senior Director", "Casino Executive", "Legend"]
 const CONTRACT_TARGETS := [200, 150, 16, 10, 3, 24, 600, 300, 24, 30, 1, 500, 6, 40]
@@ -98,6 +108,83 @@ const SIDE_UPGRADES := ["dice_batch", "cash_batch"]
 # Never introduced, purchasable or playable in the chip-only career.
 const RETIRED_UPGRADES := ["card_kit", "card_kit_plus", "dice_station", "dice_batch", "cash_station", "cash_batch"]
 const RETIRED_CONTRACTS := [2, 5, 8, 9]
+
+# Depth additions are opt-in per delivery schedule; migration never rewrites an active shift.
+const ARCHIVE_NAMES := ["Founders", "Ruby Gala", "Midnight", "Golden Crown", "Jade Club", "Silver Jubilee", "Royal Flush", "Blue Moon", "Grand Prix", "Ivory Reserve", "Black Diamond", "Centenary"]
+const AWARDS := [
+    {"metric":"work","target":20000,"reward":2500},
+    {"metric":"quality","target":3000,"reward":4000},
+    {"metric":"pack","target":500,"reward":7500},
+    {"metric":"archive","target":6,"reward":12000},
+    {"metric":"machine","target":150000,"reward":15000},
+    {"metric":"work","target":500000,"reward":25000},
+    {"metric":"pack","target":5000,"reward":35000},
+    {"metric":"archive","target":12,"reward":50000},
+    {"metric":"work","target":1000000,"reward":50000},
+    {"metric":"work","target":2000000,"reward":100000}
+]
+var depth_after := LEGACY_SCHEDULE
+var archive: Dictionary = {}
+var depth_awards: Dictionary = {}
+var selective_pickup := false
+
+func depth_active() -> bool:
+    return shift > depth_after
+
+func archive_variant(id: int) -> int:
+    return (id * 17 + shift * 7 + wave * 5 + kind(id) * 3) % ARCHIVE_NAMES.size()
+
+func mastery_value(metric: String) -> int:
+    match metric:
+        "work": return manual_total + machine_total
+        "machine": return machine_total
+        "quality": return career_quality
+        "pack": return packed_total
+        "archive": return archive.size()
+    return 0
+
+func award_progress(index: int) -> int:
+    return mastery_value(str(AWARDS[index]["metric"]))
+
+func grant_mastery() -> int:
+    if depth_after == LEGACY_SCHEDULE:
+        return 0
+    var reward := 0
+    for i in range(AWARDS.size()):
+        if not depth_awards.has(i) and award_progress(i) >= int(AWARDS[i]["target"]):
+            depth_awards[i] = true
+            reward += int(AWARDS[i]["reward"])
+    if reward > 0:
+        _bonus(reward)
+    return reward
+
+func matches_pickup(anchor: int, candidate: int) -> bool:
+    if not selective_pickup or not upgrades.has("selective_collector"):
+        return true
+    var service := service_category(anchor)
+    return service_category(candidate) == service and (not service.is_empty() or kind(anchor) == kind(candidate))
+
+func machine_accepts(id: int) -> bool:
+    if not needs_service(id):
+        return true
+    match condition(id):
+        "Dirty": return upgrades.has("prewash_module")
+        "Suspect": return upgrades.has("precision_scanner") or upgrades.has("audit_module")
+        "Counterfeit": return upgrades.has("audit_module")
+        "Damaged", "Foreign": return upgrades.has("reclaim_module")
+    return false
+
+func shift_focus() -> String:
+    if not depth_active() or content_tier() < 3:
+        return "standard"
+    match shift_type():
+        "Weekend Rush": return "bulk"
+        "Tournament Cleanup": return "low"
+        "VIP Night": return "vip"
+        "Maintenance Shift": return "wash"
+        "Grand Casino Event": return "audit"
+        "Jackpot Aftermath": return "rare"
+    return "standard"
 
 var kinds: Array[int] = []
 var held: Array[int] = []
@@ -255,6 +342,7 @@ func start_expanded_career() -> void:
     large_schedule_after = 0
     mega_schedule_after = 0
     long_schedule_after = 0
+    depth_after = 0
     _reset_batch()
 
 func wave_count() -> int:
@@ -311,6 +399,19 @@ func _build_quotas() -> void:
         var transfer := mini(45, target_counts[source])
         target_counts[source] -= transfer
         target_counts[destination] += transfer
+    if depth_active() and content_tier() >= 5:
+        # Distinct loads within a shift, without changing its total or active body count.
+        var from_kind := 5 if wave % 2 == 0 else 0
+        var to_kind := 0 if wave % 2 == 0 else 6
+        if shift_focus() == "low":
+            from_kind = 4
+            to_kind = 1
+        elif shift_focus() in ["vip", "rare"]:
+            from_kind = 1
+            to_kind = 7 if content_tier() >= 8 else 6
+        var transfer := mini(80, target_counts[from_kind])
+        target_counts[from_kind] -= transfer
+        target_counts[to_kind] += transfer
     _scale_quotas()
 
 func _scale_quotas() -> void:
@@ -351,9 +452,14 @@ func package_racks() -> int:
         packed += amount
         remaining -= amount
     if packed > 0:
+        var previous_crates := floori(float(packed_total) / 10.0)
         packed_total += packed
         pack_shift += packed
+        if upgrades.has("crate_seal"):
+            _bonus((floori(float(packed_total) / 10.0) - previous_crates) * 200)
         _bonus(packed * (10 + (20 if upgrades.has("packaging") else 0) + (30 if upgrades.has("packaging_plus") else 0) + (20 if upgrades.has("packaging_pro") else 0)))
+    if packed > 0:
+        grant_mastery()
     return packed
 
 func rejected_by_kind(k: int) -> int:
@@ -425,17 +531,46 @@ func condition(id: int) -> String:
         return ""
     var roll := (id * 73 + shift * 31 + (wave - 1) * 17) % 100
     var threshold := 18 if shift_type() == "Maintenance Shift" else 8
+    var suspects := 6
+    var damage := 4
+    var foreign := 3
+    var rare_period := 997
+    var vip_threshold := 96 if shift_type() == "VIP Night" else 99
+    if depth_active():
+        match shift_focus():
+            "bulk":
+                threshold = 3
+                suspects = 3
+            "low":
+                threshold = 5
+                damage = 8
+            "vip":
+                threshold = 4
+                vip_threshold = 88
+                rare_period = 383
+            "wash":
+                threshold = 30 if wave % 2 == 1 else 22
+                suspects = 4
+            "audit":
+                suspects = 15
+                foreign = 8
+            "rare":
+                rare_period = 173
+                suspects = 10
+        # The archive has priority over ordinary quality outcomes. It remains rare.
+        if content_tier() >= 5 and (id * 193 + shift * 137 + wave * 31) % rare_period == 0:
+            return "Commemorative"
     if roll < threshold:
         return "Dirty"
-    if roll < threshold + 6:
-        return "Counterfeit" if content_tier() >= 5 and roll == threshold + 1 else "Suspect"
-    if content_tier() >= 4 and roll < threshold + 10:
+    if roll < threshold + suspects:
+        return "Counterfeit" if content_tier() >= 5 and (roll == threshold + 1 or (depth_active() and shift_focus() == "audit" and roll == threshold + 4)) else "Suspect"
+    if content_tier() >= 4 and roll < threshold + suspects + damage:
         return "Damaged"
-    if content_tier() >= 6 and roll < threshold + 13:
+    if content_tier() >= 6 and roll < threshold + suspects + damage + foreign:
         return "Foreign"
-    if content_tier() >= 5 and (id * 193 + shift * 137 + wave * 31) % 997 == 0:
+    if not depth_active() and content_tier() >= 5 and (id * 193 + shift * 137 + wave * 31) % 997 == 0:
         return "Commemorative"
-    if roll >= (96 if shift_type() == "VIP Night" else 99):
+    if roll >= vip_threshold:
         return "VIP"
     return ""
 
@@ -490,6 +625,7 @@ func service_held(service: String = "", eligible: Array[int] = []) -> int:
         else:
             remaining.append(id)
     held = remaining
+    grant_mastery()
     return count
 
 func ready_matching(target_kind: int) -> int:
@@ -531,7 +667,12 @@ func contract_reward(index: int) -> int:
     var scale_bonus := maxi(0, contract_target(index) - CONTRACT_TARGETS[index]) if index in [6, 7, 11, 12, 13] else 0
     if index == 10:
         scale_bonus = floori(float(shift_total()) * 0.12)
-    return CONTRACT_REWARDS[index] + scale_bonus + (140 if index == 2 and card_count() > 16 else 0) + (50 if upgrades.has("contract_bonus") else 0) + (100 if upgrades.has("contract_bonus_plus") else 0)
+    var specialty_bonus := 0
+    if depth_active():
+        var focus := shift_focus()
+        if (index in [3, 13] and focus in ["wash", "audit"]) or (index in [4, 12] and focus == "bulk") or (index == 1 and focus == "low") or (index in [6, 7] and focus in ["vip", "rare"]):
+            specialty_bonus = 500 + (1000 if upgrades.has("premium_service") else 0)
+    return CONTRACT_REWARDS[index] + specialty_bonus + scale_bonus + (140 if index == 2 and card_count() > 16 else 0) + (50 if upgrades.has("contract_bonus") else 0) + (100 if upgrades.has("contract_bonus_plus") else 0)
 
 func contract_available(index: int) -> bool:
     if index < 0 or index >= CONTRACT_TARGETS.size() or index in RETIRED_CONTRACTS:
@@ -639,6 +780,7 @@ func buy(id: String) -> bool:
     wallet -= int(UPGRADES[id]["cost"])
     spent += int(UPGRADES[id]["cost"])
     upgrades[id] = true
+    grant_mastery()
     return true
 
 func pick(id: int) -> bool:
@@ -674,16 +816,26 @@ func _mark_sorted(id: int, by_machine: bool = false) -> void:
     match condition(id):
         "Dirty": _bonus((2 if upgrades.has("cleaner") else 0) + (2 if upgrades.has("cleaner_plus") else 0) + (3 if upgrades.has("cleaner_pro") else 0))
         "Suspect", "Counterfeit", "Damaged", "Foreign":
-            _bonus((2 if upgrades.has("inspection") else 0) + (3 if upgrades.has("inspection_plus") else 0) + (3 if upgrades.has("inspection_pro") else 0) + (4 if upgrades.has("returns_pro") and condition(id) in ["Damaged", "Foreign"] else 0))
+            _bonus((2 if upgrades.has("inspection") else 0) + (3 if upgrades.has("inspection_plus") else 0) + (3 if upgrades.has("inspection_pro") else 0) + (2 if upgrades.has("inspection_lab") else 0) + (4 if upgrades.has("returns_pro") and condition(id) in ["Damaged", "Foreign"] else 0))
         "VIP":
             vip_total += 1
             _bonus(5)
         "Commemorative":
             collectibles_total += 1
+            var variant := archive_variant(id)
+            if depth_active():
+                if not archive.has(variant):
+                    _bonus(250)
+                archive[variant] = int(archive.get(variant, 0)) + 1
             _bonus(20)
     if is_shift_complete():
         completed_shifts += 1
         _credit(SHIFT_BONUS)
+        if depth_active():
+            _bonus(maxi(40, floori(float(shift_total()) * 0.025)))
+    if upgrades.has("dispatch_line") and (sorted.size() % 100 == 0 or is_complete()):
+        package_racks()
+    grant_mastery()
 
 func deposit(target_kind: int) -> Array[int]:
     var moved: Array[int] = []
@@ -705,10 +857,12 @@ func enqueue() -> int:
     var amount := 0
     var remaining: Array[int] = []
     for id in held:
-        if queued.size() >= sorter_capacity() or (needs_service(id) and not (condition(id) == "Suspect" and upgrades.has("precision_scanner"))):
+        if queued.size() >= sorter_capacity() or not machine_accepts(id):
             remaining.append(id)
             continue
-        if needs_service(id):
+        # Old precision scanner keeps its immediate treatment; new modules
+        # resolve their work when the chip is actually processed.
+        if needs_service(id) and condition(id) == "Suspect" and upgrades.has("precision_scanner") and not upgrades.has("audit_module"):
             treated[id] = true
             quality_shift += 1
             career_quality += 1
@@ -721,6 +875,13 @@ func process_one() -> int:
     if queued.is_empty() or not upgrades.has("sorter"):
         return -1
     var id: int = queued.pop_front()
+    if needs_service(id):
+        treated[id] = true
+        quality_shift += 1
+        career_quality += 1
+        if condition(id) in ["Counterfeit", "Damaged", "Foreign"]:
+            rejected[id] = true
+            rejected_total += 1
     _mark_sorted(id, true)
     return id
 
@@ -756,6 +917,10 @@ func reset() -> void:
     large_schedule_after = LEGACY_SCHEDULE
     mega_schedule_after = LEGACY_SCHEDULE
     long_schedule_after = LEGACY_SCHEDULE
+    depth_after = LEGACY_SCHEDULE
+    archive.clear()
+    depth_awards.clear()
+    selective_pickup = false
     rack_backlog = 0
     packed_total = 0
     career_quality = 0
@@ -812,7 +977,7 @@ func _reset_batch(new_shift: bool = true) -> void:
 ## JSON-safe snapshot. Economy is derived from completed work and purchases
 ## on restore, so a partially written or inconsistent save cannot double-pay.
 func snapshot() -> Dictionary:
-    return {"schema": 7, "long_schedule_after": long_schedule_after, "rack_backlog": rack_backlog, "total": TOTAL, "shift": shift, "wave": wave, "legacy_until": legacy_until, "expansion_after": expansion_after, "large_schedule_after": large_schedule_after, "mega_schedule_after": mega_schedule_after, "value25_shift": value25_shift, "packed_counts": packed_counts.duplicate(), "packed_total": packed_total, "pack_shift": pack_shift, "quality_shift": quality_shift, "career_quality": career_quality, "rejected": rejected.keys(), "rejected_total": rejected_total, "collectibles_total": collectibles_total, "vip_total": vip_total, "deck_packed": deck_packed, "decks_total": decks_total,
+    return {"schema": 7, "depth_after": depth_after, "archive": archive.duplicate(), "depth_awards": depth_awards.keys(), "selective_pickup": selective_pickup, "long_schedule_after": long_schedule_after, "rack_backlog": rack_backlog, "total": TOTAL, "shift": shift, "wave": wave, "legacy_until": legacy_until, "expansion_after": expansion_after, "large_schedule_after": large_schedule_after, "mega_schedule_after": mega_schedule_after, "value25_shift": value25_shift, "packed_counts": packed_counts.duplicate(), "packed_total": packed_total, "pack_shift": pack_shift, "quality_shift": quality_shift, "career_quality": career_quality, "rejected": rejected.keys(), "rejected_total": rejected_total, "collectibles_total": collectibles_total, "vip_total": vip_total, "deck_packed": deck_packed, "decks_total": decks_total,
         "side_held": side_held.duplicate(), "side_held_job": side_held_job, "side_sorted": [side_sorted[0].keys(), side_sorted[1].keys()], "side_totals": side_totals.duplicate(), "spent": spent, "extra_earned": extra_earned,
         "manual_total": manual_total, "machine_total": machine_total, "cards_total": cards_total, "manual_shift": manual_shift,
         "treated": treated.keys(), "claimed": claimed.keys(), "legacy_batch": legacy_batch,
@@ -994,7 +1159,34 @@ func restore(data: Variant) -> bool:
         return false
     if next_deck_packed and clean_cards.size() != saved_card_limit:
         return false
+    var next_depth: Variant = data.get("depth_after", next_shift_number if int(large_after) != LEGACY_SCHEDULE else LEGACY_SCHEDULE)
+    if not _integer(next_depth, 0, LEGACY_SCHEDULE) or (int(next_depth) > next_shift_number and int(next_depth) != LEGACY_SCHEDULE):
+        return false
+    var raw_archive: Variant = data.get("archive", {})
+    var raw_awards: Variant = data.get("depth_awards", [])
+    var next_selective: Variant = data.get("selective_pickup", false)
+    if not raw_archive is Dictionary or raw_archive.size() > ARCHIVE_NAMES.size() or not raw_awards is Array or raw_awards.size() > AWARDS.size() or not next_selective is bool:
+        return false
+    var clean_archive: Dictionary = {}
+    var archive_total := 0
+    for key in raw_archive:
+        var variant := str(key)
+        if not variant.is_valid_int() or not _integer(int(variant), 0, ARCHIVE_NAMES.size() - 1) or clean_archive.has(int(variant)) or not _integer(raw_archive[key], 1, int(next_collectibles)):
+            return false
+        clean_archive[int(variant)] = int(raw_archive[key])
+        archive_total += int(raw_archive[key])
+    if archive_total > int(next_collectibles):
+        return false
+    var clean_awards: Dictionary = {}
+    for value in raw_awards:
+        if not _integer(value, 0, AWARDS.size() - 1) or clean_awards.has(int(value)):
+            return false
+        clean_awards[int(value)] = true
     # Validation is complete. Only now replace the live state.
+    depth_after = int(next_depth)
+    archive = clean_archive
+    depth_awards = clean_awards
+    selective_pickup = bool(next_selective) and next_upgrades.has("selective_collector")
     shift = next_shift_number
     wave = int(next_wave)
     legacy_until = int(cutoff)

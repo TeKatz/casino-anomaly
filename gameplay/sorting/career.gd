@@ -29,7 +29,17 @@ const QUESTS := [
     {"id":"sorter_pro", "target":1, "route":"shop", "upgrade":"sorter_pro"},
     {"id":"executive", "target":100000, "route":"chips"},
     {"id":"chip_master", "target":150000, "route":"chips"},
-    {"id":"legend", "target":250000, "route":"chips"}
+    {"id":"legend", "target":250000, "route":"chips"},
+    {"id":"selective_master", "target":1, "route":"shop", "upgrade":"selective_collector"},
+    {"id":"prewash_master", "target":1, "route":"shop", "upgrade":"prewash_module"},
+    {"id":"dispatch_master", "target":1, "route":"shop", "upgrade":"dispatch_line"},
+    {"id":"archive_curator", "target":6, "route":"chips"},
+    {"id":"audit_master", "target":1, "route":"shop", "upgrade":"audit_module"},
+    {"id":"reclaim_master", "target":1, "route":"shop", "upgrade":"reclaim_module"},
+    {"id":"crate_master", "target":5000, "route":"pack"},
+    {"id":"signature_master", "target":1, "route":"shop", "upgrade":"showroom_finish"},
+    {"id":"archive_complete", "target":12, "route":"chips"},
+    {"id":"legacy_master", "target":2000000, "route":"chips"}
 ]
 
 static func progress(state, quest: Dictionary) -> int:
@@ -37,7 +47,9 @@ static func progress(state, quest: Dictionary) -> int:
         return 1 if state.upgrades.has(quest["upgrade"]) else 0
     match str(quest["id"]):
         "first_chips", "packing_intro", "chip_master", "director", "veteran", "executive", "legend": return state.manual_total + state.machine_total
-        "first_rack": return state.packed_total
+        "legacy_master": return state.manual_total + state.machine_total
+        "archive_curator", "archive_complete": return state.archive.size()
+        "crate_master", "first_rack": return state.packed_total
         "first_shift": return 1 if state.completed_shifts > 0 or (state.large_schedule_after != State.LEGACY_SCHEDULE and state.manual_total + state.machine_total >= 1000) else 0
         "machine_work", "machine_master": return state.machine_total
         "quality_intro": return state.content_tier()

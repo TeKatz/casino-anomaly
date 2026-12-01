@@ -14,6 +14,9 @@ func _fail(reason: String) -> void:
     quit(1)
 
 func _run() -> void:
+    if not _verify_depth():
+        _fail("Sorting depth specialization, archive or mastery regression")
+        return
     var layout := ChipLayout.poses(1, 1, [3.1, 6.6, 10.1])
     if layout.size() != State.TOTAL or layout != ChipLayout.poses(1, 1, [3.1, 6.6, 10.1]) or layout == ChipLayout.poses(2, 1, [3.1, 6.6, 10.1]):
         _fail("Chip layout must be complete, stable on reload and vary by shift")
@@ -798,5 +801,44 @@ func _verify_quality_station_flow(scene: Node3D) -> bool:
     scene.call("_restart")
     if rows["Dirty"].visible or rows["Suspect"].visible or cleaner.is_visible_in_tree() or inspector.is_visible_in_tree():
         _fail("Quality visuals did not reset with career")
+        return false
+    return true
+
+func _verify_depth() -> bool:
+    var s := State.new()
+    s.start_expanded_career()
+    s.shift = 6
+    s.call("_reset_batch")
+    if s.shift_focus() != "wash":
+        return false
+    var dirty := -1
+    for id in range(s.batch_size()):
+        if s.condition(id) == "Dirty":
+            dirty = id
+            break
+    if dirty < 0 or s.machine_accepts(dirty):
+        return false
+    s.upgrades["sorter"] = true
+    s.upgrades["prewash_module"] = true
+    if not s.pick(dirty) or s.enqueue() != 1 or s.process_one() != dirty or s.career_quality != 1 or not s.sorted.has(dirty):
+        return false
+    var before := s.wallet
+    s.manual_total = 20000
+    if s.grant_mastery() != 2500 or s.wallet != before + 2500 or s.grant_mastery() != 0:
+        return false
+    s.upgrades["selective_collector"] = true
+    s.selective_pickup = true
+    if not s.matches_pickup(dirty, dirty):
+        return false
+    var fresh := State.new()
+    fresh.start_expanded_career()
+    fresh.shift = 3
+    fresh.call("_reset_batch")
+    var rare := -1
+    for id in range(fresh.batch_size()):
+        if fresh.condition(id) == "Commemorative":
+            rare = id
+            break
+    if rare < 0 or not fresh.pick(rare) or fresh.deposit(fresh.kind(rare)).size() != 1 or fresh.archive.size() != 1:
         return false
     return true

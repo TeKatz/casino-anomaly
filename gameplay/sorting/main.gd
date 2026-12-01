@@ -154,6 +154,11 @@ var contract_rows: Array[PanelContainer] = []
 var contract_labels: Array[Label] = []
 var contract_bars: Array[ProgressBar] = []
 var stat_values: Array[Label] = []
+var archive_labels: Array[Label] = []
+var archive_header: Label
+var mastery_labels: Array[Label] = []
+var shift_focus_label: Label
+var selective_button: Button
 var milestone_bars: Array[ProgressBar] = []
 var last_shop_page := -1
 var hud_root: Control
@@ -980,6 +985,9 @@ func _build_shop(root: Control) -> void:
         UI.label(category_column, Loc.t("sorting.tech.legend", self), 12, UI.MUTED)
         if category == "Automation":
             UI.label(category_column, Loc.t("sorting.tech.sorter_link", self), 12, UI.GOLD)
+        if category == "Collection":
+            selective_button = UI.button(category_column, "", "settings", _toggle_selective, "green")
+            selective_button.hide()
         var empty := UI.label(page, Loc.t("sorting.shop.empty", self), 14, UI.MUTED)
         empty.hide()
         shop_empty[category] = empty
@@ -1021,6 +1029,8 @@ func _build_shop(root: Control) -> void:
     var jobs := _shop_page("contracts", Loc.t("sorting.content.contracts", self), "credits", nav)
     shop_jobs_tab = shop_pages["contracts"]
     UI.label(jobs, Loc.t("sorting.content.contract.subtitle", self), 18, UI.GOLD).autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+    shift_focus_label = UI.label(jobs, "", 14, UI.GOLD)
+    shift_focus_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
     contract_summary = UI.label(jobs, "", 15, Color("#a5e8b3"))
     contract_summary.hide()
     for index in range(State.CONTRACT_TARGETS.size()):
@@ -1053,6 +1063,14 @@ func _build_shop(root: Control) -> void:
         UI.label(column, Loc.t("sorting.ui.chip_goal", self) % target, 13, UI.MUTED)
         milestone_bars.append(UI.progress(column, target, Color("#77bfa0")))
     milestone_label = UI.label(stats, "", 12, UI.MUTED)
+    UI.divider(stats)
+    archive_header = UI.label(stats, "", 20, UI.GOLD)
+    for i in range(State.ARCHIVE_NAMES.size()):
+        archive_labels.append(UI.label(stats, "", 14))
+    UI.divider(stats)
+    UI.label(stats, Loc.t("sorting.depth.awards", self), 20, UI.GOLD)
+    for i in range(State.AWARDS.size()):
+        mastery_labels.append(UI.label(stats, "", 14, UI.PALE))
     tabs.tab_changed.connect(_on_shop_page_changed)
     var notice_slot := Control.new()
     notice_slot.custom_minimum_size.y = 22
@@ -1121,8 +1139,31 @@ func _claim_contract(index: int) -> void:
         _show_shop_notice(Loc.t("sorting.ui.contract_claimed", self))
         Motion.pulse(contract_rows[index], Color(1.20, 1.35, 1.16))
 
+func _toggle_selective() -> void:
+    if not state.upgrades.has("selective_collector"):
+        return
+    state.selective_pickup = not state.selective_pickup
+    _mark_dirty()
+    _refresh_shop()
+
 func _refresh_shop() -> void:
     _refresh_career_shop()
+    selective_button.visible = state.upgrades.has("selective_collector")
+    selective_button.text = Loc.t("sorting.depth.selective" if state.selective_pickup else "sorting.depth.bulk", self)
+    shift_focus_label.text = Loc.t("sorting.depth.focus." + state.shift_focus(), self)
+    archive_header.visible = state.station_open("collection")
+    archive_header.text = Loc.t("sorting.depth.archive", self) % [state.archive.size(), State.ARCHIVE_NAMES.size()]
+    for i in range(archive_labels.size()):
+        var entry := archive_labels[i]
+        entry.visible = state.station_open("collection")
+        entry.text = "%s  ·  ×%d" % [State.ARCHIVE_NAMES[i], int(state.archive[i])] if state.archive.has(i) else Loc.t("sorting.depth.undiscovered", self)
+        entry.modulate = Color("#d9bd79") if state.archive.has(i) else UI.MUTED
+    var show_mastery := state.mastery_value("work") >= 10000
+    for i in range(mastery_labels.size()):
+        var spec: Dictionary = State.AWARDS[i]
+        var entry := mastery_labels[i]
+        entry.visible = show_mastery and (state.depth_awards.has(i) or state.award_progress(i) >= int(spec["target"]) / 4.0)
+        entry.text = "%s  %d/%d  ·  %s%d CR" % [Loc.t("sorting.depth.metric." + str(spec["metric"]), self), mini(state.award_progress(i), int(spec["target"])), int(spec["target"]), "✓ " if state.depth_awards.has(i) else "+", int(spec["reward"])]
     shop_summary.text = Loc.t("sorting.content.summary", self) % [state.staff_level(), Loc.t("sorting.content.rank." + state.staff_rank(), self), Loc.t("sorting.content.shift." + state.shift_type(), self), state.shift_total()]
     for index in range(contract_buttons.size()):
         var button := contract_buttons[index]
@@ -1471,7 +1512,7 @@ func _collect(id: int) -> int:
     for other in candidates:
         if state.held.size() >= state.capacity():
             break
-        if _pick_one(other):
+        if state.matches_pickup(id, other) and _pick_one(other):
             picked += 1
     return picked
 
@@ -1601,8 +1642,12 @@ func _start_service(service: String) -> void:
     var kit := "cleaner" if service == "Dirty" else "inspection"
     var per_chip := (0.13 if service == "Dirty" else 0.20) * (0.55 if state.upgrades.has(kit + "_plus") else 1.0)
     var duration := minf(22.0, (1.8 if service == "Dirty" else 2.4) + per_chip * ids.size())
+    if service == "Dirty" and state.shift_focus() == "wash":
+        duration *= 1.35
     if state.upgrades.has(kit + "_pro"):
         duration = minf(5.0, maxf(0.9, duration * 0.22))
+    if state.upgrades.has("cleaner_lab" if service == "Dirty" else "inspection_lab"):
+        duration = maxf(0.45, duration * 0.5)
     service_jobs[service] = {"ids": ids, "remaining": duration}
     quality_fx.activate(service, sample_kinds, 0, duration)
     sfx.play_event("clean_start" if service == "Dirty" else "scan_start")
@@ -1648,8 +1693,14 @@ func _sort_one(refresh: bool = true) -> void:
     if id < 0:
         return
     var k := state.kind(id)
-    _stack_chip(id, k, state.counts[k] - 1 - state.rejected_by_kind(k))
-    bin_flash[k] = 0.45
+    if not state.rejected.has(id):
+        _stack_chip(id, k, state.counts[k] - 1 - state.rejected_by_kind(k))
+        bin_flash[k] = 0.45
+    else:
+        chips[id].hide()
+        chips[id].collision_layer = 0
+        field.show_chip(id, false)
+        _sync_special_marker(id, false)
     _mark_dirty()
     sfx.play_event("machine_tick", true)
     if refresh:
@@ -1760,8 +1811,10 @@ func _refresh_hud() -> void:
     packaging_ready = racks_ready > 0
     pack_label.text = Loc.t("sorting.plate.pack", self) % racks_ready
     trophy_label.text = Loc.t("sorting.plate.collection", self) % state.collectibles_total
+    if state.depth_active():
+        trophy_label.text += "  ·  %d/%d" % [state.archive.size(), State.ARCHIVE_NAMES.size()]
     for i in range(trophy_chips.size()):
-        trophy_chips[i].visible = i < state.collectibles_total
+        trophy_chips[i].visible = i < (state.archive.size() if state.depth_active() else state.collectibles_total)
     for stock_id in store_stock:
         var stock_node := shop_body.get_node_or_null("EquipmentShowroom/Stock_" + str(stock_id)) as Node3D
         if stock_node != null:
@@ -1789,7 +1842,7 @@ func _refresh_hud() -> void:
             body_mesh.material_override = visuals.colors[state.kind(state.queued[i])]
     for lamp in task_lights:
         lamp.light_energy = 1.45 if state.upgrades.has("work_lighting") else 1.10
-        lamp.light_color = Color("#ffd199") if state.upgrades.has("luxury_lighting") else Color("#ffe4c5")
+        lamp.light_color = Color("#c4dcff") if state.upgrades.has("showroom_finish") else (Color("#ffd199") if state.upgrades.has("luxury_lighting") else Color("#ffe4c5"))
     machine_status_material.albedo_color = machine_light.light_color
     machine_status_material.emission = machine_light.light_color
     # Refit changed strings immediately; light animation runs in _process.
