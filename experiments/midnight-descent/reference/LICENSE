@@ -1,0 +1,164 @@
+THE MIDNIGHT CLUB
+Proprietary project license / Proprietäre Projektlizenz
+Version 1.0 — 2026-12-08
+
+Copyright (c) 2026 The Midnight Club project and the respective rights holders.
+All rights reserved to the extent protected by applicable law.
+Project maintained by TeKatz: https://github.com/TeKatz/blackjack-casino
+
+ENGLISH
+
+1. Scope and reserved rights
+
+The Midnight Club is proprietary software, not an open-source project.
+This notice applies only to original project materials in which the project
+rights holders possess applicable rights, including protected source code,
+compiled software, illustrations, audiovisual content and documentation.
+It does not claim copyright in unprotected material or rights belonging to
+third parties. Public visibility is not an unrestricted reuse license.
+
+Except as expressly permitted below, by a separate applicable license,
+by written permission of the relevant rights holder, or by law, no
+permission is granted to copy, modify, distribute, sublicense, sell or
+otherwise exploit protected project code or assets. In particular, the
+unauthorized redistribution or sale of copies, reuse of protected code in
+other projects, commercial clones using that code, and separate extraction
+and distribution or sale of protected project assets are not permitted.
+Independent implementations that do not infringe applicable rights are
+not prohibited by this notice.
+
+2. Lawful copies of the game
+
+A person who lawfully obtains an official game build may install and run
+that copy for personal gameplay, including private backups consistent
+with applicable law. This permission does not authorize distribution of
+the game or source code to others or operation as a commercial software
+service. The separate community-content permissions below are unaffected.
+Future commercial distribution and applicable end-user terms will be
+addressed separately. This notice does not impose a new payment or
+retroactive condition on previously lawfully obtained copies.
+
+3. Public repository
+
+Viewing and forking within GitHub remain permitted as provided by the
+applicable GitHub Terms of Service. No additional general source-code
+reuse or redistribution license is granted. Build instructions in the
+repository are technical documentation, not an independent authorization
+to reuse protected project source outside the rights granted here.
+Additional source-code use requires permission unless permitted by law
+or the applicable license of a particular component.
+
+4. Community content
+
+The separate docs/legal/COMMUNITY-CONTENT.md (COMMUNITY-CONTENT.md in the distributed game) grants permission for defined
+gameplay recordings, screenshots, livestreams (including monetized
+creator content), and noncommercial fan art, subject to its scope.
+Those permissions do not authorize redistribution of the game, reuse of
+its protected source, or distribution of extracted protected assets.
+Modding and mod distribution are not covered by a general additional
+license; separate permissions may be introduced later.
+
+5. Third-party and AI-generated material
+
+Third-party components remain governed by their own applicable terms.
+See docs/legal/THIRD-PARTY-NOTICES.txt (THIRD-PARTY-NOTICES.txt in the distributed game), the asset register and bundled license files.
+Nothing here restricts rights granted under CC0, Creative Commons, MIT,
+OFL or other applicable third-party licenses. Rights in AI-assisted or
+AI-generated material are reserved only where such rights exist and are
+held by the relevant project rights holder. No exclusive copyright claim
+is made solely because content was generated using AI.
+
+6. Mandatory rights and contact
+
+Nothing in this notice restricts mandatory consumer rights, lawful
+exceptions to copyright (including applicable software-use, backup,
+observation and interoperability rights), exhaustion of rights, or
+permissions already granted by applicable third-party terms or law.
+This notice is not a replacement for a separately agreed end-user
+license, purchase contract, privacy notice or statutory obligations.
+
+For permissions beyond this scope, contact the project maintainer through
+https://github.com/TeKatz/blackjack-casino.
+Do not post personal or confidential information in public issues.
+
+DEUTSCH
+
+1. Geltungsbereich und Rechtevorbehalt
+
+The Midnight Club ist proprietäre Software und kein Open-Source-Projekt.
+Dieser Hinweis betrifft ausschließlich eigene Projektinhalte, an denen
+die jeweiligen Projektberechtigten tatsächlich Rechte besitzen, etwa
+geschützten Quellcode, kompilierte Software, Grafiken, audiovisuelle
+Inhalte und Dokumentation. Er beansprucht keine Rechte an ungeschützten
+Inhalten oder Rechte Dritter. Öffentliche Einsicht ist keine allgemeine
+Freigabe zur Weiterverwendung.
+
+Soweit nicht nachstehend, durch eine gesondert anwendbare Lizenz, durch
+schriftliche Erlaubnis des jeweiligen Rechteinhabers oder gesetzlich
+gestattet, wird keine Erlaubnis zur Vervielfältigung, Bearbeitung,
+Verbreitung, Unterlizenzierung, zum Verkauf oder zur sonstigen Verwertung
+geschützter Projektinhalte eingeräumt. Insbesondere sind unbefugte
+Weiterverbreitung und Verkauf von Kopien, die Übernahme geschützten
+Quellcodes in andere Projekte, kommerzielle Nachbauten unter Verwendung
+dieses Codes sowie die separate Extraktion und Verbreitung oder der
+Verkauf geschützter Projektassets nicht gestattet. Eigenständige,
+nicht rechtsverletzende Implementierungen werden nicht untersagt.
+
+2. Rechtmäßig erworbene Spielkopien
+
+Wer eine offizielle Spielversion rechtmäßig erhält, darf diese für das
+persönliche Spielen installieren und ausführen sowie im gesetzlichen
+Rahmen private Sicherungskopien erstellen. Diese Erlaubnis umfasst keine
+Weitergabe des Spiels oder Quellcodes an Dritte und keinen Betrieb als
+kommerziellen Softwaredienst. Die gesonderten Erlaubnisse für
+Community-Inhalte bleiben unberührt. Künftiger kommerzieller Vertrieb
+und anwendbare Endnutzerbedingungen werden gesondert geregelt.
+Dieser Hinweis führt weder eine neue Zahlungspflicht noch rückwirkende
+Bedingungen für zuvor rechtmäßig erhaltene Kopien ein.
+
+3. Öffentliches Repository
+
+Die Einsichtnahme und das Forken innerhalb von GitHub bleiben nach den
+anwendbaren GitHub-Nutzungsbedingungen gestattet. Eine darüber
+hinausgehende allgemeine Lizenz zur Nutzung oder Weiterverbreitung des
+Quellcodes wird nicht eingeräumt. Build-Anleitungen sind technische
+Dokumentation und keine eigenständige Erlaubnis zur weitergehenden
+Nutzung geschützten Projektcodes. Zusätzliche Quellcode-Nutzung bedarf
+einer Erlaubnis, soweit sie nicht gesetzlich oder nach der Lizenz eines
+bestimmten Bestandteils gestattet ist.
+
+4. Community-Inhalte
+
+Die gesonderte docs/legal/COMMUNITY-CONTENT.md (COMMUNITY-CONTENT.md im Spielpaket) gestattet im dort definierten Umfang
+Gameplay-Aufnahmen, Screenshots, Livestreams (einschließlich
+monetarisierter Creator-Inhalte) und nichtkommerzielle Fan-Art.
+Dies gestattet weder die Weiterverbreitung des Spiels noch die
+Weiterverwendung seines geschützten Quellcodes oder die Verbreitung
+extrahierter geschützter Assets. Für Modding und die Verbreitung von
+Mods besteht keine allgemeine zusätzliche Freigabe; gesonderte
+Erlaubnisse können später eingeführt werden.
+
+5. Drittanbieter- und KI-generierte Inhalte
+
+Drittanbieterbestandteile unterliegen weiterhin ihren eigenen Bedingungen.
+Siehe docs/legal/THIRD-PARTY-NOTICES.txt (THIRD-PARTY-NOTICES.txt im Spielpaket), das Asset-Lizenzregister und die beiliegenden
+Lizenztexte. Rechte aus CC0, Creative Commons, MIT, OFL oder anderen
+anwendbaren Fremdlizenzen werden hierdurch nicht eingeschränkt.
+Rechte an KI-unterstützten oder KI-generierten Inhalten bleiben nur
+insoweit vorbehalten, wie sie tatsächlich bestehen und den jeweiligen
+Projektberechtigten zustehen. Allein aus der KI-Erzeugung wird kein
+ausschließliches Urheberrecht beansprucht.
+
+6. Zwingende Rechte und Kontakt
+
+Zwingende Verbraucherrechte, gesetzliche urheberrechtliche Erlaubnisse
+(insbesondere gegebenenfalls anwendbare Rechte zur Programmnutzung,
+Sicherung, Beobachtung und Interoperabilität), die Erschöpfung von
+Rechten und Rechte aus Fremdlizenzen oder dem Gesetz bleiben unberührt.
+Dieser Hinweis ersetzt keine gesondert vereinbarte Endnutzerlizenz,
+keinen Kaufvertrag, keine Datenschutzerklärung und keine gesetzlichen
+Pflichten.
+
+Für weitergehende Genehmigungen: Kontakt über die Projektverwaltung
+unter https://github.com/TeKatz/blackjack-casino.
+Keine persönlichen oder vertraulichen Angaben in öffentlichen Issues.

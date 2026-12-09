@@ -1,0 +1,118 @@
+name: Godot game smoke
+
+on:
+  push:
+    branches: [dev, main, "migration/**"]
+    paths:
+      - 'games/midnight-descent/**'
+      - 'games/manor-bonus-3d/**'
+      - 'games/shared/**'
+      - 'games/godot-version.txt'
+      - 'tools/*godot*.py'
+      - 'tools/*godot*.ps1'
+      - 'tools/build_manor_bonus_web.ps1'
+      - 'tools/build_midnight_descent.ps1'
+      - '.github/actions/godot-toolchain-cache/**'
+      - 'frontend/public/cursor/**'
+      - 'src/BlackjackCasino.NativeShell/NativeDescentLaunch.cs'
+      - '.github/workflows/midnight-descent.yml'
+  pull_request:
+    paths:
+      - 'games/midnight-descent/**'
+      - 'games/manor-bonus-3d/**'
+      - 'games/shared/**'
+      - 'games/godot-version.txt'
+      - 'tools/*godot*.py'
+      - 'tools/*godot*.ps1'
+      - 'tools/build_manor_bonus_web.ps1'
+      - 'tools/build_midnight_descent.ps1'
+      - '.github/actions/godot-toolchain-cache/**'
+      - 'frontend/public/cursor/**'
+      - 'src/BlackjackCasino.NativeShell/NativeDescentLaunch.cs'
+      - '.github/workflows/midnight-descent.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  godot-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate fullscreen launch from Blackjack Casino
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          launcher = Path("src/BlackjackCasino.NativeShell/NativeDescentLaunch.cs").read_text(encoding="utf-8")
+          game = Path("games/midnight-descent/project.godot").read_text(encoding="utf-8")
+          assert launcher.count('start.ArgumentList.Add("--fullscreen");') == 1, "NativeShell must request Godot fullscreen"
+          assert launcher.index('start.ArgumentList.Add("--fullscreen");') < launcher.index('start.ArgumentList.Add("--");'), "Godot fullscreen engine argument must precede user-argument separator"
+          assert "window/size/mode=3" in game, "Godot project must default to fullscreen as fallback"
+          print("Midnight Descent fullscreen host launch contract PASS")
+          PY
+      - name: Install pinned Godot editor
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(tr -d '\r\n' < games/godot-version.txt)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          curl -fL --retry 3 -o /tmp/godot.zip "https://github.com/godotengine/godot-builds/releases/download/$version-stable/Godot_v$version-stable_linux.x86_64.zip"
+          unzip -q /tmp/godot.zip -d /tmp/descent-godot
+          chmod +x "/tmp/descent-godot/Godot_v$version-stable_linux.x86_64"
+          echo "GODOT_EDITOR=/tmp/descent-godot/Godot_v$version-stable_linux.x86_64" >> "$GITHUB_ENV"
+      - name: Import, parse and exercise both actual scenes
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot="$GODOT_EDITOR"
+          project=games/midnight-descent
+          mkdir -p artifacts/descent-smoke
+          run_checked() {
+            local name="$1"
+            shift
+            "$godot" --headless --path "$project" "$@" 2>&1 | tee "artifacts/descent-smoke/$name.log"
+            if grep -Eq 'SCRIPT ERROR:|Parse Error:|Failed to load script' "artifacts/descent-smoke/$name.log"; then
+              echo "::error::Godot script error in $name"
+              # Direct compilation exposes the failing source line instead of
+              # only the menu.gd "Could not preload pixel_world.gd" symptom.
+              "$godot" --headless --path "$project" --script res://pixel_world.gd --check-only 2>&1 | tee "artifacts/descent-smoke/pixel-world-parse.log" || true
+              exit 1
+            fi
+          }
+          run_checked import --editor --import
+          run_checked menu --quit-after 240 -- --smoke-test
+          grep -Fq "Midnight Descent menu smoke PASS" artifacts/descent-smoke/menu.log
+          grep -Fq "Midnight Descent run smoke PASS" artifacts/descent-smoke/menu.log
+          run_checked gameplay --quit-after 240 res://run.tscn -- --run-smoke
+          grep -Fq "Midnight Descent gameplay scene smoke PASS" artifacts/descent-smoke/gameplay.log
+      - name: Verify shared cursor and Manor scene contracts
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 tools/sync_godot_cursor.py --check
+          mkdir -p artifacts/manor-smoke
+          run_manor() {
+            local name="$1"
+            shift
+            "$GODOT_EDITOR" --headless --path games/manor-bonus-3d "$@" 2>&1 | tee "artifacts/manor-smoke/$name.log"
+            if grep -Eq 'SCRIPT ERROR:|Parse Error:|Failed to load script|^ERROR:' "artifacts/manor-smoke/$name.log"; then
+              echo "::error::Godot Manor script/import error in $name"
+              exit 1
+            fi
+          }
+          run_manor import --editor --import
+          run_manor scene --script res://smoke_test.gd
+          grep -Fq "Manor 3D web bonus smoke PASS" artifacts/manor-smoke/scene.log
+          run_manor geometry --script res://room_geometry_test.gd
+          grep -Fq "Manor 3D room geometry PASS" artifacts/manor-smoke/geometry.log
+      - name: Upload Godot diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: godot-game-smoke
+          path: |
+            artifacts/descent-smoke
+            artifacts/manor-smoke
+          if-no-files-found: ignore

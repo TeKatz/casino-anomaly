@@ -1,0 +1,32 @@
+extends Node
+## Build matching native cursor textures directly from the source vector art.
+## Godot can parse this autoload before imported SVG resources become available.
+const NORMAL_SVG := """@@NORMAL_SVG@@"""
+const PRESSED_SVG := """@@PRESSED_SVG@@"""
+var _normal_texture: Texture2D
+var _pressed_texture: Texture2D
+var _pressed := false
+
+func _ready() -> void:
+    _normal_texture = _make_texture(NORMAL_SVG)
+    _pressed_texture = _make_texture(PRESSED_SVG)
+    _apply(false)
+
+func _make_texture(source: String) -> Texture2D:
+    var picture := Image.new()
+    if picture.load_svg_from_string(source, 1.0) != OK:
+        return null
+    return ImageTexture.create_from_image(picture)
+
+func _process(_delta: float) -> void:
+    var down := Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+    if down != _pressed:
+        _apply(down)
+
+func _apply(down: bool) -> void:
+    _pressed = down
+    var texture := _pressed_texture if down else _normal_texture
+    if texture == null:
+        return
+    Input.set_custom_mouse_cursor(texture, Input.CURSOR_ARROW, Vector2(4, 2))
+    Input.set_custom_mouse_cursor(texture, Input.CURSOR_POINTING_HAND, Vector2(4, 2))

@@ -20,3 +20,7 @@ models/sketchfab/
 
 # Do not commit the redundant source ZIP; game-ready WAVs are tracked directly.
 /source_assets/audio_drop/Casino_Anomaly_Footsteps.zip
+
+# Independent paused Godot projects
+/experiments/*/.godot/
+/experiments/*/build/

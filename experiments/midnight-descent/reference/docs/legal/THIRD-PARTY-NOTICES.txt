@@ -1,0 +1,180 @@
+THE MIDNIGHT CLUB — THIRD-PARTY NOTICES / DRITTANBIETERHINWEISE
+
+These notices identify third-party material, not a license grant for The Midnight Club itself.
+Die folgenden Hinweise lizenzieren nicht das Gesamtspiel.
+
+ASSET CREDITS / ASSET-NACHWEISE
+
+Midnight Gambit: Game-Icons — Lorc
+License: CC-BY-3.0 — https://creativecommons.org/licenses/by/3.0/
+Source: https://github.com/game-icons/icons/tree/82d948812bfe3f269ef8f731dcdb07b08160edc4/lorc
+Changes / notes: Original SVGs; interface colors and composition applied. Icons distributed by Game-Icons.net (https://game-icons.net/); author https://lorcblog.blogspot.com/.
+
+Midnight Gambit: Spell Animation Spritesheets — Viktor Hahn
+License: CC-BY-4.0 — https://creativecommons.org/licenses/by/4.0/
+Source: https://opengameart.org/content/spell-animation-spritesheets
+Changes / notes: Original media unchanged; paths normalized.
+
+Midnight Hotline: Messy storage room with boxes.jpg — i ♥ happy!!
+License: CC-BY-2.0 — https://creativecommons.org/licenses/by/2.0/
+Source: https://commons.wikimedia.org/wiki/File:Messy_storage_room_with_boxes.jpg
+Changes / notes: Converted to lossless WebP; displayed as full image and detail crop; fictional case, no endorsement.
+
+Midnight Hotline: Abandonded Vol 1 (166993195).jpeg — Tim Zjagadsky
+License: CC-BY-3.0 — https://creativecommons.org/licenses/by/3.0/
+Source: https://commons.wikimedia.org/wiki/File:Abandonded_Vol_1_(166993195).jpeg
+Changes / notes: Converted to lossless WebP; displayed as full image and detail crop; fictional case, no endorsement.
+
+Midnight Descent: Alegreya Sans Regular / Bold — Alegreya Sans Project Authors
+License: OFL-1.1 — https://openfontlicense.org/open-font-license-official-text/
+Source: https://github.com/huertatipografica/Alegreya-Sans
+Changes / notes: Copyright 2013; original font binaries.
+
+Midnight Descent: Cinzel Variable — Cinzel Project Authors
+License: OFL-1.1 — https://openfontlicense.org/open-font-license-official-text/
+Source: https://github.com/NDISCOVER/Cinzel
+Changes / notes: Copyright 2020; original font binary.
+
+Midnight Gambit: OpenDuelyst units, maps and icons — Counterplay Games / OpenDuelyst
+License: CC0-1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+Source: https://github.com/open-duelyst/duelyst/tree/df697549cad25dae6f7a2a863989e2e380841a5b
+Changes / notes: Pinned atlases and cropped icon frames; some retained source art not rendered.
+
+Midnight Gambit: Classic Dark Fantasy RPG UI Kit — Amompharetus
+License: CC0-1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+Source: https://amompharetus.itch.io/classic-dark-fantasy-rpg-ui-kit
+Changes / notes: Adapted SVG geometry.
+
+Midnight Gambit: RPG Ability Icons Collection v1.2.1 — Wildan R (frosty_rabbid)
+License: CC0-1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+Source: https://frosty-rabbid.itch.io/rpg-ability-icons
+Changes / notes: Repacked atlas.
+
+Midnight Gambit: Pixel Magic Effects — lordfitoi / Foozle
+License: CC0-1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+Source: https://foozlecc.itch.io/pixel-magic-sprite-effects
+Changes / notes: Repacked atlas.
+
+Midnight Gambit: Sideview Fantasy Patreon Collection — Luis Zuno / Ansimuz
+License: CC0-1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+Source: https://opengameart.org/content/sideview-fantasy-patreon-collection
+Changes / notes: Selected environments.
+
+Midnight Gambit: Gothicvania Town — Luis Zuno / Ansimuz
+License: CC0-1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+Source: https://opengameart.org/content/gothicvania-town
+Changes / notes: Selected town sprites and layers; demo music excluded.
+
+Midnight Gambit: Gothicvania Church Pack — Luis Zuno / Ansimuz
+License: CC0-1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+Source: https://opengameart.org/content/gothicvania-church-pack
+Changes / notes: Composited window, altar and columns; demo music excluded.
+
+Midnight Gambit: Gothicvania Patreons Collection — Luis Zuno / Ansimuz
+License: CC0-1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+Source: https://opengameart.org/content/gothicvania-patreons-collection
+Changes / notes: Crops, compositing and color grading; see story-art/credits.json.
+
+Midnight Gambit: Gipsy character sprites — Atari Boy
+License: CC0-1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+Source: https://atari-boy.itch.io/merchant
+Changes / notes: Cropped sprite frames; detailed archive evidence in story-art/credits.json.
+
+Midnight Gambit: Fantasy NPC sprites — kiddolink
+License: CC0-1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+Source: https://kiddolink.itch.io/fantasy-npc-non-playable-characters-pack
+Changes / notes: Selected sprites; detailed archive evidence in story-art/credits.json.
+
+Midnight Gambit: 80 CC0 RPG SFX — rubberduck
+License: CC0-1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+Source: https://opengameart.org/content/80-cc0-rpg-sfx
+Changes / notes: Paths normalized.
+
+Midnight Gambit: Card Template — Cethiel
+License: CC0-1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+Source: https://opengameart.org/content/card-template-0
+Changes / notes: Paths normalized.
+
+Midnight Gambit: Weapon Slash Effect — Cethiel
+License: CC0-1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+Source: https://opengameart.org/content/weapon-slash-effect
+Changes / notes: Paths normalized.
+
+Midnight Gambit: Fantasy Action Icons and Card Design — zonked & Wolfo
+License: CC0-1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+Source: https://opengameart.org/content/fantasy-action-icons-and-card-design
+Changes / notes: Paths normalized.
+
+Midnight Gambit: Dark Cavern Ambient — Paul Wortmann
+License: CC0-1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+Source: https://opengameart.org/content/dark-cavern-ambient
+
+Midnight Gambit: Dungeon Ambience — yd
+License: CC0-1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+Source: https://opengameart.org/content/dungeon-ambience
+
+Midnight Gambit: Great Labyrinth — MintoDog
+License: CC0-1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+Source: https://opengameart.org/content/great-labyrinthorchestral-dungeon-music
+
+Midnight Valley: Free Pixel UI Pack — Pixemith / ArslanEren-Dev
+License: CC0-1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+Source: https://arslaneren-dev.itch.io/free-pixel-ui-pack
+
+Midnight Hotline: Gate creak — StarSoundzzz
+License: CC0-1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+Source: https://freesound.org/people/StarSoundzzz/sounds/880851/
+Changes / notes: Mono Ogg Opus conversion.
+
+Midnight Hotline: distant sawing, cutting, industrial noises — Johnmode
+License: CC0-1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+Source: https://freesound.org/people/Johnmode/sounds/861796/
+Changes / notes: Short excerpt, mono Ogg Opus conversion.
+
+Midnight Manor: Creepy Forest (F) — Augmentality (Brandon Morris)
+License: CC0-1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+Source: https://opengameart.org/content/creepy-forest-f
+Changes / notes: Original forest.ogg; transcoded to MP3; CC0 selected from OGA-BY 3.0 / CC0.
+
+Casino Lobby: Pretty Little Lies — HoliznaCC0
+License: CC0-1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+Source: https://freemusicarchive.org/music/holiznacc0/lo-fi-and-chill/pretty-little-lies-1/
+Changes / notes: Original MP3 retained.
+
+Chill Lounge: Glad To Be Stuck Inside — HoliznaCC0
+License: CC0-1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+Source: https://freemusicarchive.org/music/holiznacc0/lo-fi-and-chill/glad-to-be-stuck-insidemp3/
+Changes / notes: Ogg source transcoded to MP3.
+
+Midnight Dice: Everything You Ever Dreamed. — HoliznaCC0
+License: CC0-1.0 — https://creativecommons.org/publicdomain/zero/1.0/
+Source: https://freemusicarchive.org/music/holiznacc0/lo-fi-and-chill/everything-you-ever-dreamed/
+Changes / notes: Original MP3 retained.
+
+Casino Music: GeneralUser GS 2.0.3 — S. Christian Collins
+License: GeneralUser GS License 2.0
+Source: https://github.com/mrbumpy409/GeneralUser-GS/tree/684543d5e5efaef08d02be50dcda8d552478fa60
+Changes / notes: Only finished original recordings shipped; sample provenance caveat in full license.
+
+AUDIO IDENTITY EVIDENCE
+All four imported CC0 soundtracks match their documented source recordings (two byte-identical SHA-256 matches and two full-length acoustic matches). Licenses/ASSET-LICENSES.json records the verified package audio hashes and comparison evidence.
+
+PROJECT-ORIGINAL MATERIAL / PROJEKTEIGENE INHALTE
+
+Project owner declaration, 2026-12-08: previously undocumented project-generated graphics in Collection, Jigsaw, Chill Lounge, older lobby art, Tower Defense, Midnight Manor 3D and Midnight Descent were generated using ChatGPT (OpenAI). Existing third-party licenses and source records are unaffected. See Licenses/ASSET-LICENSES.json. This is a provenance statement, not an open license or a claim of exclusive copyright.
+
+ASTER Hotline: Yuki and Sora photographs were taken by the project owner, who confirmed commercial use in The Midnight Club on 2026-12-08. This permission does not grant a standalone open license to the photos.
+
+SOFTWARE AND FULL LICENSES
+
+Godot: MIT and bundled third-party notices, ModernFrontend/manor3d/GODOT-LICENSE.txt and GODOT-COPYRIGHT.txt; also in MidnightDescent.
+Fonts: Licenses/OFL-AlegreyaSans.txt and Licenses/OFL-Cinzel.txt (also next to Midnight Descent).
+SoundFont: Licenses/GeneralUser-GS-license.txt.
+Frontend: ModernFrontend/licenses/frontend-dependencies.txt contains the actual installed production package notices.
+Native runtime: Licenses/Native/manifest.json records the actual resolved Windows .NET runtime, Windows Desktop runtime, apphost and WebView2 SDK package versions for NativeShell, compatibility launcher and updater. Original license and third-party notice files are preserved under Licenses/Native/<package>/<version>/. Microsoft .NET Library License terms may apply to Windows binary distributions. The WebView2 SDK and the system-installed Evergreen browser runtime are separate products. No browser runtime installer is bundled by this patch.
+https://dotnet.microsoft.com/en-us/dotnet_library_license.htm
+https://privacy.microsoft.com/privacystatement
+https://github.com/dotnet/runtime/blob/main/LICENSE.TXT
+https://github.com/dotnet/runtime/blob/main/THIRD-PARTY-NOTICES.TXT
+https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution
+Detailed original Gambit notices remain under ModernFrontend/gambit/; Valley notice under ModernFrontend/valley/ui/.
